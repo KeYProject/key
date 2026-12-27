@@ -43,6 +43,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
+import javafx.stage.Window;
 
 import de.uka.ilkd.key.control.AutoModeListener;
 import de.uka.ilkd.key.control.ProofControl;
@@ -317,16 +318,32 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
      * C20: linearized proof tree mode (Swing {@code ProofTreeView.linearizedMode}): at a split
      * where the applied rule's last goal template is tagged {@code "main"} the main branch is
      * continued on the same indentation level (Swing {@code GUIBranchNode.fillChildrenCache}).
-     * Not persisted (Swing keeps it as a view instance flag).
+     * Persisted in the shared {@link ViewSettings} ({@code ProofTreeLinearized}).
      */
-    private boolean linearizedMode;
+    private static boolean isLinearizedMode() {
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeLinearized();
+    }
+
+    private void setLinearizedMode(boolean active) {
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setProofTreeLinearized(active);
+    }
 
     /**
-     * C21: whether whole-tree "Expand All" also expands the one-step-simplification protocol
-     * children (Swing {@code ProofTreeView.expandOSSNodes}); default {@code false} — OSS nodes
-     * stay collapsed and may be expanded manually.
+     * C21: whether the one-step-simplification protocol children are displayed expanded (Swing
+     * {@code ProofTreeView.expandOSSNodes}); persisted in the shared {@link ViewSettings}
+     * ({@code ProofTreeExpandOSSNodes}).
      */
-    private boolean expandOSSNodes;
+    private static boolean isExpandOSSNodes() {
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeExpandOSSNodes();
+    }
+
+    private static void setExpandOSSNodes(boolean expand) {
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setProofTreeExpandOSSNodes(expand);
+    }
 
     /**
      * C27: the open goals recorded in {@link #autoModeStarted}; the prover may work on those
@@ -473,6 +490,10 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
      * and adds it to the dock control); {@code null} before the wiring.
      */
     private Consumer<Node> openNodeInSeparateBuffer;
+
+    /** Called when a view-setting toggle that affects the sequent view was changed. */
+    private Runnable onSequentDisplaySettingChanged = () -> {
+    };
 
     /**
      * Listens to structural changes of the displayed proof and schedules a coalesced rebuild on
@@ -1066,8 +1087,8 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
             return "no proof";
         }
         List<String> problems = new ArrayList<>();
-        boolean wasLinearized = linearizedMode;
-        boolean wasExpandOss = expandOSSNodes;
+        boolean wasLinearized = isLinearizedMode();
+        boolean wasExpandOss = isExpandOSSNodes();
         boolean wasIntermediate = hideIntermediateSteps();
         boolean wasAutomode = hideAutomodeSteps();
         boolean wasClosed = hideClosedSubtrees();
@@ -1076,8 +1097,8 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
         collectExpandedBranches(tree.getRoot(), originallyExpanded);
         try {
             // baseline: all filters off, both P3a toggles off
-            linearizedMode = false;
-            expandOSSNodes = false;
+            setLinearizedMode(false);
+            setExpandOSSNodes(false);
             setHideIntermediateSteps(false);
             setHideAutomodeSteps(false);
             setHideClosedSubtrees(false);
@@ -1091,11 +1112,11 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
 
             // C20: linearized mode folds "main"-tagged splits into the chain — the entry count
             // must not grow and the structure must stay consistent
-            linearizedMode = true;
+            setLinearizedMode(true);
             refresh();
             int linearized = countEntries();
             String linearizedStructure = verifyTreeStructure();
-            linearizedMode = false;
+            setLinearizedMode(false);
             refresh();
             int restored = countEntries();
             if (linearized > baseline || restored != baseline
@@ -1121,10 +1142,10 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
             collapseEntireTree();
             expandEntireTree();
             long collapsedOssParents = countExpandedOssParents(tree.getRoot());
-            expandOSSNodes = true;
+            setExpandOSSNodes(true);
             expandEntireTree();
             long expandedOssParents = countExpandedOssParents(tree.getRoot());
-            expandOSSNodes = false;
+            setExpandOSSNodes(false);
             // proofs without one-step simplifications vacuous-pass (the demo's stored proof
             // only gains OSS nodes once the strategy applies OneStepSimplifier)
             boolean ossOk = true;
@@ -1191,8 +1212,8 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
             }
         } finally {
             // restore the state found on entry
-            linearizedMode = wasLinearized;
-            expandOSSNodes = wasExpandOss;
+            setLinearizedMode(wasLinearized);
+            setExpandOSSNodes(wasExpandOss);
             setHideIntermediateSteps(wasIntermediate);
             setHideAutomodeSteps(wasAutomode);
             setHideClosedSubtrees(wasClosed);
@@ -1478,6 +1499,10 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
                             stepItem.getChildren().add(new TreeItem<>(Entry.oss(current, step,
                                 formulaNr)));
                         }
+                        // Swing 9e092f9f0b: the expand-OSS option controls whether OSS nodes
+                        // are displayed expanded on every rendered branch, not only during
+                        // "Expand All"
+                        stepItem.setExpanded(isExpandOSSNodes());
                     }
                 }
             }
@@ -1497,7 +1522,7 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
                 break;
             }
             if (nextN.size() > 1) {
-                if (linearizedMode && isMainTaggedTacletSplit(current)) {
+                if (isLinearizedMode() && isMainTaggedTacletSplit(current)) {
                     // C20: continue the main branch on the same level; the other children become
                     // branch folders below (Swing GUIBranchNode.fillChildrenCache:85-101)
                     for (int i = 1; i < nextN.size(); i++) {
@@ -1556,7 +1581,7 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
         if (node.childrenCount() == 1) {
             return List.of(node.child(0));
         }
-        if (!globalFilterActive() && !linearizedMode) {
+        if (!globalFilterActive() && !isLinearizedMode()) {
             return List.of();
         }
         List<Node> visible = new ArrayList<>();
@@ -1731,17 +1756,23 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
         // C20/C21 (P3a): the linearized mode and the OSS expansion toggles (Swing
         // ProofTreeSettingsMenuFactory creates both as checkboxes of the "Settings" gear menu)
         CheckMenuItem linearizeItem = new CheckMenuItem("Linearize Proof Tree");
-        linearizeItem.setSelected(linearizedMode);
+        linearizeItem.setSelected(isLinearizedMode());
         linearizeItem.setOnAction(e -> {
-            boolean isChange = linearizedMode != linearizeItem.isSelected();
-            linearizedMode = linearizeItem.isSelected();
+            boolean isChange = isLinearizedMode() != linearizeItem.isSelected();
+            setLinearizedMode(linearizeItem.isSelected());
             if (isChange) {
                 refresh();
             }
         });
         CheckMenuItem expandOssItem = new CheckMenuItem("Expand One Step Simplifications nodes");
-        expandOssItem.setSelected(expandOSSNodes);
-        expandOssItem.setOnAction(e -> expandOSSNodes = expandOssItem.isSelected());
+        expandOssItem.setSelected(isExpandOSSNodes());
+        expandOssItem.setOnAction(e -> {
+            boolean changed = isExpandOSSNodes() != expandOssItem.isSelected();
+            setExpandOSSNodes(expandOssItem.isSelected());
+            if (changed) {
+                refresh();
+            }
+        });
         // C22 (P3a): whole-tree actions (Swing ProofTreeSettingsMenuFactory createExpandAll /
         // createCollapseAll, operating on the whole tree instead of one subtree)
         MenuItem expandAllItem = actionItem("Expand All", IconFactoryF.Key.PLUS,
@@ -1758,7 +1789,17 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
         // ProofTreePopupFactory.initMacroMenu, ProofTreePopupFactory.java:98-103). The items are
         // (re)populated per popup-open from the invoked node, see populateStrategyMacros().
         strategyMacrosMenu = new Menu("Strategy Macros");
-        MenuItem notesItem = actionItem("Edit Notes...", null, this::editNotes);
+        CheckMenuItem showTacletInfoItem = new CheckMenuItem("Show taclet info (inner nodes only)");
+        showTacletInfoItem.setSelected(ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isShowTacletInfo());
+        showTacletInfoItem.setOnAction(e -> {
+            ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                    .setShowTacletInfo(showTacletInfoItem.isSelected());
+            onSequentDisplaySettingChanged.run();
+        });
+        MenuItem gotoNodeItem = actionItem("Go to Node…", IconFactoryF.Key.GOTO_NODE,
+            this::showGotoNodeDialog);
+        MenuItem notesItem = actionItem("Set bookmark/Annotate ...", null, this::editNotes);
         MenuItem subtreeStatsItem = actionItem("Show Subtree Statistics",
             IconFactoryF.Key.STATISTICS, this::showSubtreeStatistics);
         // D34 (P3c): Swing ProofTreePopupFactory adds OpenCurrentNodeAction as the final popup
@@ -1768,9 +1809,11 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
                 openNodeInSeparateBuffer.accept(popupNode);
             }
         });
-        ContextMenu menu = new ContextMenu(hideIntermediateItem, onlyInteractiveItem,
+        ContextMenu menu = new ContextMenu(gotoNodeItem, new SeparatorMenuItem(),
+            hideIntermediateItem, onlyInteractiveItem,
             new SeparatorMenuItem(), hideClosedItem, hideInteractiveItem, linearizeItem,
-            expandOssItem, new SeparatorMenuItem(), expandAllItem, collapseAllItem,
+            expandOssItem, showTacletInfoItem, new SeparatorMenuItem(), expandAllItem,
+            collapseAllItem,
             new SeparatorMenuItem(), applyStrategyItem, pruneItem, strategyMacrosMenu,
             new SeparatorMenuItem(), notesItem,
             new SeparatorMenuItem(),
@@ -1793,11 +1836,14 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
             for (int i = 0; i < filters.size(); i++) {
                 filterItems.get(i).setSelected(filters.get(i).isActive());
             }
-            linearizeItem.setSelected(linearizedMode);
-            expandOssItem.setSelected(expandOSSNodes);
+            linearizeItem.setSelected(isLinearizedMode());
+            expandOssItem.setSelected(isExpandOSSNodes());
+            showTacletInfoItem.setSelected(
+                ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings().isShowTacletInfo());
             // C23: enablement mirrors the Swing popup — Apply Strategy needs a proof, Prune only
             // makes sense on an inner node whose subtree still has something to prune, Notes and
             // the statistics need a proof
+            gotoNodeItem.setDisable(proof == null);
             applyStrategyItem.setDisable(proof == null);
             notesItem.setDisable(proof == null);
             subtreeStatsItem.setDisable(proof == null);
@@ -1892,7 +1938,7 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
     /**
      * C22 (P3a): expands the whole tree (Swing {@code ProofTreeSettingsMenuFactory}
      * {@code CreateExpandAll} / {@code ProofTreeExpansionState.expandAll}): everything except
-     * the one-step-simplification nodes unless {@link #expandOSSNodes} is set — their protocol
+     * the one-step-simplification nodes unless {@link #isExpandOSSNodes()} is set — their protocol
      * rows stay collapsed like in Swing's default ({@code ProofTreePopupFactory.ossPathFilter}).
      */
     void expandEntireTree() {
@@ -1930,7 +1976,7 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
     /**
      * Recursively expands the item and its children; an OSS node row (a proof node whose applied
      * rule is the one-step simplifier) and its protocol rows are only expanded when
-     * {@link #expandOSSNodes} is set (Swing {@code ProofTreeExpansionState.expandAll} with the
+     * {@link #isExpandOSSNodes()} is set (Swing {@code ProofTreeExpansionState.expandAll} with the
      * OSS path filter {@code ProofTreePopupFactory.ossPathFilter}).
      */
     private void expandRec(TreeItem<Entry> item) {
@@ -1940,7 +1986,7 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
         if (item.getValue() != null && !item.getValue().isBranch()
                 && item.getValue().node() != null
                 && item.getValue().node().getAppliedRuleApp() instanceof OneStepSimplifierRuleApp
-                && !expandOSSNodes) {
+                && !isExpandOSSNodes()) {
             return; // OSS protocol rows stay collapsed unless "Expand OSS nodes" is set
         }
         item.setExpanded(true);
@@ -2113,6 +2159,16 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
      */
     public void setOpenNodeInSeparateBuffer(Consumer<Node> openNode) {
         this.openNodeInSeparateBuffer = openNode;
+    }
+
+    /**
+     * Sets the callback invoked after the taclet-info checkbox changed the shared view setting.
+     *
+     * @param callback the callback, may be {@code null}
+     */
+    public void setOnSequentDisplaySettingChanged(Runnable callback) {
+        this.onSequentDisplaySettingChanged = callback == null ? () -> {
+        } : callback;
     }
 
     /**
@@ -2315,6 +2371,19 @@ public class ProofTreeViewF extends BorderPane implements AutoModeListener {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Opens the "Go to Node" dialog (Swing {@code GotoNodeAction} /
+     * {@code ProofTreeView.showGotoNodeDialog}): selects a proof node by serial number or
+     * from the list of bookmarked nodes.
+     */
+    public void showGotoNodeDialog() {
+        if (selectionModel == null) {
+            return;
+        }
+        Window owner = getScene() == null ? null : getScene().getWindow();
+        new GotoNodeDialogF(selectionModel, owner).show();
     }
 
     /**

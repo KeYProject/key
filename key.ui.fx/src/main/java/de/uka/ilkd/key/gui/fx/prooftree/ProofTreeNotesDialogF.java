@@ -41,7 +41,11 @@ public final class ProofTreeNotesDialogF {
     public ProofTreeNotesDialogF(String original, Node node) {
         this.node = node;
         textArea.setPromptText("Attach a note to this proof node...");
-        textArea.setText(original == null ? "" : original);
+        String initial = original;
+        if (initial == null || initial.isBlank()) {
+            initial = "Bookmark " + node.serialNr();
+        }
+        textArea.setText(initial);
         textArea.getStyleClass().addAll("proof-tree-notes-area");
 
         Label nodeLabel = new Label("Annotate proof node " + node.serialNr()

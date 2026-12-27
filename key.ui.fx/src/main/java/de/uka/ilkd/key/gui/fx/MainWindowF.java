@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.fx;
 
+import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,10 +30,12 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.SimpleObjectProperty;
@@ -294,6 +297,10 @@ public final class MainWindowF {
     private final Stage stage;
     private final DockWorkspace workspace = new DockWorkspace();
     private final DockLayoutStore layoutStore;
+
+    /** Main-window bounds preferences (Swing PreferenceSaver parity). */
+    private final PreferenceSaverF prefSaver =
+        new PreferenceSaverF(Preferences.userNodeForPackage(MainWindowF.class));
     private final Map<String, Dockable> dockables = new LinkedHashMap<>();
 
     // docking: layout slots, maximize toggle, shutdown persistence and self test (Swing
@@ -496,6 +503,10 @@ public final class MainWindowF {
      */
     private javafx.scene.control.SplitMenuButton smtToolbarButton;
 
+    /** The union currently selected in the SMT toolbar split button. */
+    private final ObjectProperty<SolverTypeCollection> smtSelectedUnion =
+        new SimpleObjectProperty<>();
+
 
     /**
      * Last directory of the open/save dialogs (Swing {@code OpenFileAction.lastSelectedPath}).
@@ -674,6 +685,8 @@ public final class MainWindowF {
             exitApplication();
         });
         stage.setScene(scene);
+        prefSaver.load(stage, "mainWindow");
+        installQuitHandler();
         // reviewer request: JavaFX shows a black window for a short fraction of time when the
         // stage appears — the window becomes visible before the first rendered frame is
         // composited (also JDK-8088179). Showing the stage visually transparent and fading it
@@ -699,9 +712,23 @@ public final class MainWindowF {
         // menu: MP7 — honor a persisted non-zero auto-save period at startup (Swing: the saver is
         // active whenever the period is > 0, KeYMediator.java:87 + :148-150); the saver must be
         // armed before the demo load so the load-success selection hands it the proof
-        applyAutoSave(ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
-                .autoSavePeriod());
+        int cliAutoSave = de.uka.ilkd.key.core.fx.MainEx.consumeStartupAutoSaveSteps();
+        applyAutoSave(cliAutoSave != 0 ? cliAutoSave
+                : ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
+                        .autoSavePeriod());
         startDemoProofLoad();
+        List<Path> startupFiles = de.uka.ilkd.key.core.fx.MainEx.consumeStartupFiles();
+        for (Path startupFile : startupFiles) {
+            openProofFile(startupFile);
+        }
+        if (startupFiles.isEmpty()) {
+            if (de.uka.ilkd.key.core.fx.MainEx.consumeStartupLoadRecent()) {
+                reloadLastFile();
+            }
+            if (de.uka.ilkd.key.core.fx.MainEx.consumeStartupShowExamples()) {
+                openExampleChooser();
+            }
+        }
         // proofmgmt: the Loaded Proofs view's clicks and the Proof Management dialog route the
         // active-proof switch through the selection model (the Swing mediator path)
         proofManager.setActivationHandler(this::activateProof);
@@ -911,6 +938,13 @@ public final class MainWindowF {
     }
 
     /**
+     * @return the source view of the main window
+     */
+    public SourceViewF getSourceView() {
+        return sourceView;
+    }
+
+    /**
      * @return the mediator of the window (Swing {@code MainWindow.getMediator()})
      */
     public KeYMediatorF getMediator() {
@@ -980,6 +1014,9 @@ public final class MainWindowF {
         // mediator (Swing StrategySelectionView constructor wiring)
         strategyView.attachMediator(mediator);
         sourceView.attach(selectionModel);
+        proofTreeView.setOnSequentDisplaySettingChanged(sequentView::refreshTacletInfo);
+        sequentView.hoveredPosProperty().addListener(
+            (obs, oldPos, newPos) -> sourceView.highlightOrigin(newPos));
         loadedProofs.attach(selectionModel); // proofmgmt: row highlight follows the active proof
         // extension: P4 (D36) — the KeyboardShortcuts extension seam: bind the view-scoped
         // shortcuts of every KeYGuiExtensionF.KeyboardShortcutsF provider as key filters on the
@@ -1099,6 +1136,9 @@ public final class MainWindowF {
      */
     private void startProofLoad(Path location, boolean demo, @Nullable Path proofFilename,
             @Nullable LoadOptions options, boolean autoProve) {
+        if (!demo) {
+            updateLastUsedPath(location);
+        }
         // pure .key problems carry no Java source; the source view then shows the problem file.
         // Proof bundles carry their own sources (or none) — never show the bundle zip as text
         if (proofFilename == null) {
@@ -1634,6 +1674,33 @@ public final class MainWindowF {
     // file menu actions: open / reload / recent files / save (M3/M4)
     // ------------------------------------------------------------------
 
+    /** Updates the shared last-used path and the chooser directory. */
+    private void updateLastUsedPath(Path location) {
+        if (location == null) {
+            return;
+        }
+        Path absolute = location.toAbsolutePath();
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
+                .setLastUsedPath(absolute.toString());
+        Path parent = Files.isDirectory(absolute) ? absolute : absolute.getParent();
+        if (parent != null && Files.isDirectory(parent)) {
+            lastSelectedDir = parent;
+        }
+    }
+
+    /** @return the directory the open/save chooser should start in, or {@code null} */
+    private @Nullable File initialDirectory() {
+        File last = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
+                .getLastUsedPathEnsureFolder();
+        if (last != null && last.isDirectory()) {
+            return last;
+        }
+        if (lastSelectedDir != null && Files.isDirectory(lastSelectedDir)) {
+            return lastSelectedDir.toFile();
+        }
+        return null;
+    }
+
     /**
      * The Open File action (Swing {@code OpenFileAction}): a file chooser for problem, proof and
      * Java files, remembering the last directory like the Swing original.
@@ -1641,8 +1708,9 @@ public final class MainWindowF {
     private void openFileChooser() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Select file to load proof or problem");
-        if (lastSelectedDir != null && Files.isDirectory(lastSelectedDir)) {
-            chooser.setInitialDirectory(lastSelectedDir.toFile());
+        File initialDir = initialDirectory();
+        if (initialDir != null) {
+            chooser.setInitialDirectory(initialDir);
         }
         // Swing KeYFileChooser.DEFAULT_FILTER
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
@@ -1654,9 +1722,7 @@ public final class MainWindowF {
         if (file == null) {
             return;
         }
-        if (file.getParentFile() != null) {
-            lastSelectedDir = file.getParentFile().toPath();
-        }
+        updateLastUsedPath(file.toPath());
         // smalldialogs: loading options (Swing KeYFileChooserLoadingOptions accessory, read by
         // OpenFileAction on approve, OpenFileAction.java:70-76). The JavaFX FileChooser has no
         // accessory, so the options are collected in a pre-load dialog; Cancel aborts the load
@@ -2114,8 +2180,9 @@ public final class MainWindowF {
         }
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Choose filename to save proof");
-        if (lastSelectedDir != null && Files.isDirectory(lastSelectedDir)) {
-            chooser.setInitialDirectory(lastSelectedDir.toFile());
+        File initialDir = initialDirectory();
+        if (initialDir != null) {
+            chooser.setInitialDirectory(initialDir);
         }
         chooser.setInitialFileName(initialSaveFileName(proof, ".proof"));
         // Swing KeYFileChooser offers the COMPRESSED_FILTER ("compressed proof files
@@ -2128,9 +2195,7 @@ public final class MainWindowF {
         if (file == null) {
             return;
         }
-        if (file.getParentFile() != null) {
-            lastSelectedDir = file.getParentFile().toPath();
-        }
+        updateLastUsedPath(file.toPath());
         Path target = file.toPath().toAbsolutePath();
         // compression by file name: Swing KeYFileChooser.useCompression() checks the selected
         // file name for the ".proof.gz" extension and uses the GZipProofSaver in that case
@@ -2211,8 +2276,9 @@ public final class MainWindowF {
         }
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Choose filename to save proof");
-        if (lastSelectedDir != null && Files.isDirectory(lastSelectedDir)) {
-            chooser.setInitialDirectory(lastSelectedDir.toFile());
+        File initialDir = initialDirectory();
+        if (initialDir != null) {
+            chooser.setInitialDirectory(initialDir);
         }
         // Swing KeYFileChooser.PROOF_BUNDLE_FILTER
         chooser.getExtensionFilters()
@@ -2222,9 +2288,7 @@ public final class MainWindowF {
         if (file == null) {
             return;
         }
-        if (file.getParentFile() != null) {
-            lastSelectedDir = file.getParentFile().toPath();
-        }
+        updateLastUsedPath(file.toPath());
         Path target = file.toPath().toAbsolutePath();
         ProofBundleSaver saver = new ProofBundleSaver(proof, target);
         try {
@@ -4077,7 +4141,8 @@ public final class MainWindowF {
         // getMenuPath() into existing or new menus of the bar (first segment matched by text,
         // deeper segments by sub-menu text — the Swing sortActionIntoMenu semantics). Extensions
         // with the empty path keep the above default. The five built-in menus' item sets stay
-        // untouched: key.fx.verify.menuparity keeps asserting 16/24/12/7/5.
+        // untouched except for the added Go to Node item (Proof 25): key.fx.verify.menuparity
+        // asserts the built-in menu item tables.
         KeYGuiExtensionFacadeF.installMenus(this, menuBar, mediator);
         return menuBar;
     }
@@ -4536,6 +4601,10 @@ public final class MainWindowF {
             "de.uka.ilkd.key.gui.actions.SearchInProofTreeAction",
             IconFactoryF.Key.PROOF_TREE, proofTreeView::showSearchBar);
         searchInTree.disableProperty().bind(proofLoaded.not());
+        MenuItem gotoNode = menuItem("Go to Node…",
+            "de.uka.ilkd.key.gui.actions.GotoNodeAction",
+            IconFactoryF.Key.GOTO_NODE, proofTreeView::showGotoNodeDialog);
+        gotoNode.disableProperty().bind(proofLoaded.not());
         MenuItem searchInSequent = menuItem("Search in Sequent",
             "de.uka.ilkd.key.gui.actions.SearchInSequentAction",
             IconFactoryF.Key.SEARCH, sequentView::showSearchBar);
@@ -4594,7 +4663,7 @@ public final class MainWindowF {
         proof.getItems().addAll(automation, new SeparatorMenuItem(),
             goalBackMenuItem, pruneMenuItem,
             abandonProof, new SeparatorMenuItem(),
-            searchInTree, searchInSequent, searchNext, searchPrevious, searchMode,
+            searchInTree, gotoNode, searchInSequent, searchNext, searchPrevious, searchMode,
             new SeparatorMenuItem(),
             usedContracts, activeSettings, proofStatistics, knownTypes);
         // P3b/B11: refresh the Goal Back text when the Proof menu opens (Swing's MenuListener
@@ -4706,6 +4775,7 @@ public final class MainWindowF {
         // selectedProofChanged, KeYSelectionModel.java:89-115); updateProofStatus then sets
         // proofLoaded=false, which re-enables the proof-gated menu items
         selectionModel.setSelectedProof(null);
+        NotificationCenterF.getInstance().fireAbandonTask();
         NotificationManagerF.getInstance().notify("Proof abandoned.", Kind.INFO);
     }
 
@@ -4764,6 +4834,7 @@ public final class MainWindowF {
         { "Abandon Proof" },
         { "---" },
         { "Search in Proof Tree" },
+        { "Go to Node…" },
         { "Search in Sequent" },
         { "Search Next" },
         { "Search Previous" },
@@ -5355,6 +5426,8 @@ public final class MainWindowF {
      * the event is fired above.
      */
     private void exitApplicationWithoutInteraction() {
+        saveWindowPreferences();
+        NotificationCenterF.getInstance().fireExitKeY();
         recentFiles.save();
         // WP-1: the mediator shutdown event (Swing
         // ExitMainAction.exitMainWithoutInteraction, ExitMainAction.java:83 — the Swing
@@ -5366,6 +5439,29 @@ public final class MainWindowF {
         LOGGER.info("Have a nice day.");
         Platform.exit();
         System.exit(0);
+    }
+
+    /** Persists the main-window bounds before exiting (Swing {@code PreferenceSaver}). */
+    private void saveWindowPreferences() {
+        prefSaver.save(stage, "mainWindow");
+        prefSaver.flush();
+    }
+
+    /**
+     * Lets a quit request of the desktop (macOS Cmd+Q and the application/Dock Quit entries) take
+     * the normal exit path instead of ending KeY without saving (Swing {@code ExitMainAction}
+     * {@code installQuitHandler}, {@code d047a3eb7f}).
+     */
+    private void installQuitHandler() {
+        if (!System.getProperty("os.name", "").startsWith("Mac")
+                || !Desktop.isDesktopSupported()
+                || !Desktop.getDesktop().isSupported(Desktop.Action.APP_QUIT_HANDLER)) {
+            return;
+        }
+        Desktop.getDesktop().setQuitHandler((event, response) -> {
+            response.cancelQuit();
+            Platform.runLater(this::exitApplication);
+        });
     }
 
     /**
@@ -5959,28 +6055,8 @@ public final class MainWindowF {
         smtToolbarButton
                 .setTooltip(new Tooltip(
                     "Run the selected SMT solver union on all open goals (choose solvers under Options | SMT Solvers)"));
-        ObjectProperty<SolverTypeCollection> selectedUnion = new SimpleObjectProperty<>();
-        Collection<SolverTypeCollection> unions =
-            ProofIndependentSettings.DEFAULT_INSTANCE.getSMTSettings().getUsableSolverUnions();
-        for (SolverTypeCollection union : unions) {
-            CheckMenuItem item = new CheckMenuItem(union.name());
-            item.setSelected(union == selectedUnion.get());
-            item.setOnAction(ev -> {
-                selectedUnion.set(union);
-                // Swing SMTInvokeAction selection listener: the chosen union becomes the
-                // active solver union of the settings
-                ProofIndependentSettings.DEFAULT_INSTANCE.getSMTSettings()
-                        .setActiveSolverUnion(union);
-                for (MenuItem other : smtToolbarButton.getItems()) {
-                    if (other instanceof CheckMenuItem check) {
-                        check.setSelected(other == item);
-                    }
-                }
-            });
-            smtToolbarButton.getItems().add(item);
-        }
-        smtToolbarButton.setOnAction(e -> launchSmt(selectedUnion.get()));
-        smtToolbarButton.disableProperty().bind(proofLoaded.not());
+        smtToolbarButton.setOnAction(e -> launchSmt(smtSelectedUnion.get()));
+        updateSMTSelectMenu();
 
         // P3b/B11+B15: goal back + prune keep the static Swing tooltips (GoalBackAction
         // SHORT_DESCRIPTION "Undo the last rule application.", PruneProofAction
@@ -6001,6 +6077,52 @@ public final class MainWindowF {
                 .addAll(automationToolbarButton, smtToolbarButton, goalBackToolbarButton,
                     pruneToolbarButton);
         return bar;
+    }
+
+    /**
+     * Rebuilds the SMT solver-union dropdown from the current settings (Swing
+     * {@code MainWindow.updateSMTSelectMenu}): called at toolbar creation and after the SMT
+     * settings / per-solver options have been applied.
+     */
+    public void updateSMTSelectMenu() {
+        if (smtToolbarButton == null) {
+            return;
+        }
+        Collection<SolverTypeCollection> unions =
+            ProofIndependentSettings.DEFAULT_INSTANCE.getSMTSettings().getUsableSolverUnions();
+        smtToolbarButton.getItems().clear();
+        SolverTypeCollection current = smtSelectedUnion.get();
+        SolverTypeCollection selected = null;
+        for (SolverTypeCollection union : unions) {
+            if (current != null && current.name().equals(union.name())) {
+                selected = union;
+            }
+            CheckMenuItem item = new CheckMenuItem(union.name());
+            item.setSelected(union == selected);
+            item.setOnAction(ev -> {
+                smtSelectedUnion.set(union);
+                ProofIndependentSettings.DEFAULT_INSTANCE.getSMTSettings()
+                        .setActiveSolverUnion(union);
+                for (MenuItem other : smtToolbarButton.getItems()) {
+                    if (other instanceof CheckMenuItem check) {
+                        check.setSelected(other == item);
+                    }
+                }
+            });
+            smtToolbarButton.getItems().add(item);
+        }
+        if (selected == null && !unions.isEmpty()) {
+            selected = unions.iterator().next();
+        }
+        smtSelectedUnion.set(selected);
+        for (MenuItem item : smtToolbarButton.getItems()) {
+            if (item instanceof CheckMenuItem check) {
+                check.setSelected(selected != null && selected.name().equals(check.getText()));
+            }
+        }
+        smtToolbarButton.disableProperty().bind(Bindings.createBooleanBinding(
+            () -> smtSelectedUnion.get() == null || !proofLoaded.get(), smtSelectedUnion,
+            proofLoaded));
     }
 
     /**

@@ -10,10 +10,14 @@ import java.util.List;
 import java.util.Map;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.TextField;
 
 import de.uka.ilkd.key.gui.fx.MainWindowF;
 import de.uka.ilkd.key.settings.FeatureSettings;
 import de.uka.ilkd.key.settings.ProofIndependentSMTSettings;
+import de.uka.ilkd.key.settings.ProofIndependentSMTSettings.ProgressMode;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.smt.solvertypes.SolverType;
 import de.uka.ilkd.key.smt.solvertypes.SolverTypes;
@@ -32,6 +36,41 @@ import de.uka.ilkd.key.smt.solvertypes.SolverTypes;
  * applySettings} ({@code settings.copy}) pair, SMTSettingsProvider.java:172-183.
  */
 public class SMTSettingsProviderF extends SettingsPanelF implements SettingsProviderF {
+
+    public static final String PROGRESS_MODE_USER =
+        "Progress dialog remains open after executing solvers";
+    public static final String PROGRESS_MODE_CLOSE =
+        "Close progress dialog after all solvers have finished";
+    public static final String PROGRESS_MODE_CLOSE_FIRST =
+        "Close progress dialog after the first solver has finished";
+    public static final String INFO_BOUND =
+        "Bitvector size for this type. Use a value larger than 0.";
+    public static final String INFO_SAVE_TO_FILE_PANEL =
+        """
+                Activate this option to store the translations that are handed over to the externals solvers:
+                        1. Choose the folder.
+                        2. Specify the filename:
+                             %s: the solver's name
+                             %d: date
+                             %t: time
+                             %i: the goal's number
+                           Example: /home/translations/%d_%t_%i_%s.txt"
+                Remark: After every restart of KeY this option is deactivated.""";
+    public static final String INFO_PROGRESS_MODE_BOX =
+        """
+                1. Option: The progress dialog remains open after executing the solvers so that the user can decide whether he wants to accept the results.
+                2. Option: The progress dialog is closed once the external provers have done their work or the time limit has been exceeded.""";
+    public static final String INFO_CHECK_FOR_SUPPORT =
+        """
+                If this option is activated, each time before a solver is started it is checked whether the version of that solver is supported. If the version is not supported, a warning is presented in the progress dialog.""";
+    public static final String INFO_MAX_PROCESSES =
+        "Maximal number or processes that are allowed to run concurrently";
+    public static final String INFO_TIMEOUT_FIELD =
+        """
+                Timeout for the external solvers in seconds. Fractions of a second are allowed. Example: 6.5
+                """;
+    private static final String[] PROGRESS_MODE_LABELS = { PROGRESS_MODE_USER, PROGRESS_MODE_CLOSE,
+        PROGRESS_MODE_CLOSE_FIRST };
 
     /**
      * One check box per solver type, in the {@code SolverTypes.getSolverTypes()} order.
@@ -66,6 +105,16 @@ public class SMTSettingsProviderF extends SettingsPanelF implements SettingsProv
      */
     private CheckBox chkEnableOnLoad;
 
+    private TextField saveToFileField;
+    private ComboBox<String> progressModeBox;
+    private Spinner<Integer> maxProcessesField;
+    private Spinner<Double> timeoutField;
+    private Spinner<Integer> intBoundField;
+    private Spinner<Integer> seqBoundField;
+    private Spinner<Integer> objectBoundField;
+    private Spinner<Integer> locsetBoundField;
+    private CheckBox chkCheckForSupport;
+
     /** Creates the provider and builds the form once (the panel is reused). */
     public SMTSettingsProviderF() {
         setHeaderText(getDescription());
@@ -84,14 +133,23 @@ public class SMTSettingsProviderF extends SettingsPanelF implements SettingsProv
         chkStoreTacletTranslationToFile =
             addCheckBox("Store taclet translation to file", "", false);
         chkEnableOnLoad = addCheckBox("Enable SMT solvers when loading proofs", "", true);
-
-        // menu: KNOWN-DEFERRED — the remaining Swing options of SMTSettingsProvider are not
-        // ported: the progress-dialog mode, the global timeout, the concurrent-process count,
-        // the int/seq/object/locset bounds and the store-translation file path panel
-        // (SMTSettingsProvider.java:105-158, 185-256). The per-solver command/parameters/timeout
-        // and support panels (Swing SolverOptions) are ported as child providers
-        // ({@link SolverOptionsF}, see children); the four persisted toggles above and the
-        // solver selection are the functional core; the rest is left for the SMT milestone.
+        saveToFileField = addFileChooserPanel("Store translation to file:", "",
+            INFO_SAVE_TO_FILE_PANEL, true, null);
+        progressModeBox = addComboBox("", INFO_PROGRESS_MODE_BOX, PROGRESS_MODE_LABELS);
+        timeoutField = addDoubleNumberField("Timeout:", 0.0, (double) Long.MAX_VALUE, 1.0, 0.0,
+            INFO_TIMEOUT_FIELD, null);
+        maxProcessesField = addIntNumberField("Concurrent processes:", 0, Integer.MAX_VALUE, 1,
+            0, INFO_MAX_PROCESSES, null);
+        intBoundField = addIntNumberField("Integer bound:", 0, Integer.MAX_VALUE, 1, 0,
+            INFO_BOUND, null);
+        seqBoundField = addIntNumberField("Seq bound:", 0, Integer.MAX_VALUE, 1, 0, INFO_BOUND,
+            null);
+        objectBoundField = addIntNumberField("Object bound:", 0, Integer.MAX_VALUE, 1, 0,
+            INFO_BOUND, null);
+        locsetBoundField = addIntNumberField("LocSet bound:", 0, Integer.MAX_VALUE, 1, 0,
+            INFO_BOUND, null);
+        chkCheckForSupport = addCheckBox("Check for support when a solver is started",
+            INFO_CHECK_FOR_SUPPORT, false);
 
         refreshFromSettings();
 
@@ -173,6 +231,21 @@ public class SMTSettingsProviderF extends SettingsPanelF implements SettingsProv
         chkStoreSMTTranslationToFile.setSelected(settings.isStoreSMTTranslationToFile());
         chkStoreTacletTranslationToFile.setSelected(settings.isStoreTacletTranslationToFile());
         chkEnableOnLoad.setSelected(settings.isEnableOnLoad());
+        saveToFileField.setText(settings.getPathForSMTTranslation());
+        int mode = settings.getModeOfProgressDialog().ordinal();
+        progressModeBox.getSelectionModel()
+                .select(mode >= 0 && mode < PROGRESS_MODE_LABELS.length ? mode : 0);
+        timeoutField.getValueFactory().setValue(((double) settings.getTimeout()) / 1000.0);
+        maxProcessesField.getValueFactory().setValue(settings.getMaxConcurrentProcesses());
+        intBoundField.getValueFactory().setValue(clampBound(settings.getIntBound()));
+        seqBoundField.getValueFactory().setValue(clampBound(settings.getSeqBound()));
+        objectBoundField.getValueFactory().setValue(clampBound(settings.getObjectBound()));
+        locsetBoundField.getValueFactory().setValue(clampBound(settings.getLocsetBound()));
+        chkCheckForSupport.setSelected(settings.isCheckForSupport());
+    }
+
+    private static int clampBound(long bound) {
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, bound));
     }
 
     @Override
@@ -193,6 +266,22 @@ public class SMTSettingsProviderF extends SettingsPanelF implements SettingsProv
         settings.setStoreSMTTranslationToFile(chkStoreSMTTranslationToFile.isSelected());
         settings.setStoreTacletTranslationToFile(chkStoreTacletTranslationToFile.isSelected());
         settings.setEnableOnLoad(chkEnableOnLoad.isSelected());
+        settings.setPathForSMTTranslation(saveToFileField.getText());
+        ProgressMode[] modes = ProgressMode.values();
+        int modeIndex = progressModeBox.getSelectionModel().getSelectedIndex();
+        if (modeIndex >= 0 && modeIndex < modes.length) {
+            settings.setModeOfProgressDialog(modes[modeIndex]);
+        }
+        settings.setTimeout((long) Math.floor(timeoutField.getValue() * 1000.0));
+        settings.setMaxConcurrentProcesses(maxProcessesField.getValue());
+        settings.setIntBound(intBoundField.getValue().longValue());
+        settings.setSeqBound(seqBoundField.getValue().longValue());
+        settings.setObjectBound(objectBoundField.getValue().longValue());
+        settings.setLocsetBound(locsetBoundField.getValue().longValue());
+        settings.setCheckForSupport(chkCheckForSupport.isSelected());
+        if (window != null) {
+            window.updateSMTSelectMenu();
+        }
     }
 
     // menu: MP4 — no priority override, like the Swing SMTSettingsProvider (the default

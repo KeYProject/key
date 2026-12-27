@@ -15,6 +15,7 @@ import javafx.scene.control.TextField;
 
 import de.uka.ilkd.key.gui.fx.MainWindowF;
 import de.uka.ilkd.key.settings.NewSMTTranslationSettings;
+import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.smt.newsmt2.SMTHandlerProperty;
 import de.uka.ilkd.key.smt.newsmt2.SMTHandlerProperty.BooleanProperty;
 import de.uka.ilkd.key.smt.newsmt2.SMTHandlerProperty.EnumProperty;
@@ -70,10 +71,8 @@ final class NewTranslationOptionsF extends SettingsPanelF implements SettingsPro
     public javafx.scene.Node getPanel(MainWindowF window) {
         NewSMTTranslationSettings newSMTSettings = SettingsManagerF.getNewSmtSettings(window);
         for (PropertyControl component : components) {
-            String val = newSMTSettings.get(component.property().getIdentifier());
-            if (val != null) {
-                setControlValue(component, val);
-            }
+            setControlValue(component,
+                getValue(newSMTSettings, component.property()));
         }
         return this;
     }
@@ -81,12 +80,26 @@ final class NewTranslationOptionsF extends SettingsPanelF implements SettingsPro
     @Override
     public void apply(MainWindowF window) {
         NewSMTTranslationSettings newSMTSettings = SettingsManagerF.getNewSmtSettings(window);
+        NewSMTTranslationSettings defaults = ProofSettings.DEFAULT_SETTINGS.getNewSMTSettings();
         for (PropertyControl component : components) {
             String val = controlValue(component);
             if (val != null) {
-                newSMTSettings.put(component.property().getIdentifier(), val);
+                SMTHandlerProperty<?> property = component.property();
+                if (!val.equals(getValue(newSMTSettings, property))) {
+                    newSMTSettings.put(property.getIdentifier(), val);
+                    defaults.put(property.getIdentifier(), val);
+                }
             }
         }
+    }
+
+    /**
+     * @return the stored value of the property, or its default when it is not set
+     */
+    private static String getValue(NewSMTTranslationSettings settings,
+            SMTHandlerProperty<?> prop) {
+        final String value = settings.get(prop.getIdentifier());
+        return value != null ? value : prop.defaultValue().toString();
     }
 
     /**
@@ -124,16 +137,15 @@ final class NewTranslationOptionsF extends SettingsPanelF implements SettingsPro
      * integer spinner to a text field, which crashes — the FX port sets the spinner value).
      */
     private static void setControlValue(PropertyControl component, String val) {
-        if (component.property() instanceof EnumProperty<?>) {
+        if (component.property() instanceof EnumProperty<?> enumProp) {
             if (component.control() instanceof ComboBox<?> rawBox) {
                 @SuppressWarnings("unchecked")
                 ComboBox<Object> box = (ComboBox<Object>) rawBox;
-                for (Object item : box.getItems()) {
-                    if (String.valueOf(item).equals(val)) {
-                        box.getSelectionModel().select(item);
-                        break;
-                    }
+                Object value = enumProp.fromString(val);
+                if (value == null) {
+                    value = enumProp.defaultValue();
                 }
+                box.getSelectionModel().select(value);
             }
         } else if (component.property() instanceof IntegerProperty) {
             if (component.control() instanceof Spinner<?> spinner) {

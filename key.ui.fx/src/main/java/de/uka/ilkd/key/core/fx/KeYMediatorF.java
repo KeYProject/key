@@ -51,11 +51,9 @@ import org.slf4j.LoggerFactory;
  * suspended by the core ({@code Proof#suspendNonEssentialListeners}) and the views refresh from
  * the final state on {@code autoModeStopped}.
  * <p>
- * Deliberately deferred: notifications ({@code ProofClosedNotificationEvent} needs the Swing
- * notification events of key.ui — the FX notification arrives with M3), user
- * action listeners and the task/progress plumbing of the Swing mediator. The auto saver is
- * wired since MP7 ({@link #setAutoSave(int)} / {@link #getAutoSaver()}, mirroring the Swing
- * mediator).
+ * Notifications are ported via the FX notification framework; user action listeners and the
+ * task/progress plumbing of the Swing mediator follow the same seam. The auto saver is wired
+ * since MP7 ({@link #setAutoSave(int)} / {@link #getAutoSaver()}, mirroring the Swing mediator).
  */
 public final class KeYMediatorF implements KeYSelectionModel.ProofBinder {
 
@@ -769,6 +767,10 @@ public final class KeYMediatorF implements KeYSelectionModel.ProofBinder {
         @Override
         public void proofClosed(ProofTreeEvent e) {
             LOGGER.info("Proof closed: {}", e.getSource().name());
+            de.uka.ilkd.key.gui.fx.notification.NotificationCenterF.getInstance()
+                    .handleNotificationEvent(
+                        new de.uka.ilkd.key.gui.fx.notification.events.ProofClosedNotificationEventF(
+                            e.getSource()));
         }
 
         @Override

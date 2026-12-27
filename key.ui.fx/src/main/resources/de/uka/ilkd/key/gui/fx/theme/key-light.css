@@ -491,6 +491,37 @@
     -fx-fill: -key-success;
 }
 
+.source-number {
+    -fx-fill: -key-hl-java;
+}
+
+.source-symbex-line {
+    -rtfx-background-color: #c2f5c2;
+}
+
+.source-symbex-recent {
+    -rtfx-background-color: #39d251;
+}
+
+.source-origin-line {
+    -rtfx-background-color: rgba(255, 200, 0, 0.45);
+}
+
+.source-origin-subterm-line {
+    -rtfx-background-color: rgba(255, 140, 0, 0.35);
+}
+
+.source-hover-line {
+    -rtfx-background-color: rgba(110, 85, 181, 0.18);
+}
+
+.source-view-status {
+    -fx-background-color: -key-background;
+    -fx-text-fill: -key-text-secondary;
+    -fx-padding: 3 8 3 8;
+    -fx-border-color: -key-border transparent transparent transparent;
+}
+
 .source-annotation {
     -fx-fill: -key-warning;
 }
@@ -1147,4 +1178,19 @@
  */
 .button:hover {
     -fx-opacity: 1;
+}
+
+/* inner-node rule application / assumes formula highlights and taclet info */
+.sequent-ruleapp-highlight {
+    -fx-fill: rgba(128, 255, 128, 0.40);
+}
+
+.sequent-ifformula-highlight {
+    -fx-fill: rgba(204, 255, 204, 0.50);
+}
+
+.sequent-taclet-info {
+    -fx-font-family: monospace;
+    -fx-background-color: -key-surface;
+    -fx-text-fill: -key-text;
 }

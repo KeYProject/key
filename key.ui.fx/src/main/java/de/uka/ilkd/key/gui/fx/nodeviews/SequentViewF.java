@@ -30,17 +30,21 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -91,13 +95,21 @@ import de.uka.ilkd.key.pp.VisibleTermLabels;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.rule.IBuiltInRuleApp;
+import de.uka.ilkd.key.rule.Taclet;
+import de.uka.ilkd.key.rule.TacletApp;
+import de.uka.ilkd.key.rule.inst.GenericSortInstantiations;
 import de.uka.ilkd.key.settings.GeneralSettings;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ViewSettings;
+import de.uka.ilkd.key.smt.SMTRuleApp;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.PosInTerm;
 import org.key_project.logic.Term;
+import org.key_project.prover.rules.RuleApp;
+import org.key_project.prover.rules.instantiation.AssumesFormulaInstSeq;
+import org.key_project.prover.rules.instantiation.AssumesFormulaInstantiation;
 import org.key_project.prover.sequent.FormulaChangeInfo;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.Semisequent;
@@ -276,8 +288,16 @@ public class SequentViewF extends BorderPane {
      */
     private final Pane heatmapOverlay = new Pane();
 
+    /** Overlay for the rule-application and assumes-formula highlights of inner nodes. */
+    private final Pane innerNodeOverlay = new Pane();
+
     /** number of heatmap rectangles of the current printing (verification, WP-2). */
     private int heatmapRectCount;
+
+    /** The taclet information shown below the sequent of an inner node. */
+    private final TextArea tacletInfo = new TextArea();
+    /** The bottom stack holding taclet info above the search bar. */
+    private final javafx.scene.layout.VBox bottomBox = new javafx.scene.layout.VBox();
 
     private final HBox searchBar = new HBox(4);
     private final TextField searchField = new TextField();
@@ -444,9 +464,12 @@ public class SequentViewF extends BorderPane {
         userSelectionOverlay.getStyleClass().add("sequent-overlay");
         userSelectionOverlay.setMouseTransparent(true);
         userSelectionOverlay.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        innerNodeOverlay.getStyleClass().add("sequent-overlay");
+        innerNodeOverlay.setMouseTransparent(true);
+        innerNodeOverlay.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         StackPane content =
-            new StackPane(heatmapOverlay, updateOverlay, userSelectionOverlay, hoverOverlay,
-                textFlow);
+            new StackPane(heatmapOverlay, updateOverlay, userSelectionOverlay, innerNodeOverlay,
+                hoverOverlay, textFlow);
         scrollPane.setContent(content);
         setCenter(scrollPane);
         textFlow.getStyleClass().add("sequent-view-flow");
@@ -454,6 +477,7 @@ public class SequentViewF extends BorderPane {
         textFlow.setOnMouseClicked(this::handleMouseClick);
         textFlow.setOnMouseMoved(this::handleMouseMove);
         textFlow.setOnMouseExited(this::handleMouseExited);
+        installDragAndDropHandlers();
         // recompute the overlay rectangles when the layout changes (viewport resize); the prints
         // rebuild them directly
         textFlow.layoutBoundsProperty()
@@ -479,7 +503,14 @@ public class SequentViewF extends BorderPane {
         setTop(hideWarning);
 
         createSearchBar();
-        setBottom(searchBar);
+        tacletInfo.getStyleClass().add("sequent-taclet-info");
+        tacletInfo.setEditable(false);
+        tacletInfo.setWrapText(true);
+        tacletInfo.setPrefRowCount(5);
+        tacletInfo.setVisible(false);
+        tacletInfo.setManaged(false);
+        bottomBox.getChildren().addAll(tacletInfo, searchBar);
+        setBottom(bottomBox);
         searchBar.setVisible(false);
         searchBar.setManaged(false);
         // shortcuts (P1): Swing SequentViewSearchBar opens via the SearchInSequentAction menu
@@ -830,6 +861,7 @@ public class SequentViewF extends BorderPane {
         // recalculateUserSelectionRange, invoked after every reprint by the
         // SequentViewChangeListener, SequentViewChangeListener.java:47)
         recalculateUserSelectionRange();
+        updateTacletInfo();
     }
 
     /**
@@ -1076,7 +1108,11 @@ public class SequentViewF extends BorderPane {
                 rebuildRuns();
                 onPosSelected.accept(pos);
                 if (canOpenTermMenu()) {
-                    showTermMenu(event, pos);
+                    if (menuMediator != null && menuMediator.getSelectedGoal() != null) {
+                        showTermMenu(event, pos);
+                    } else {
+                        showInnerNodeMenu(event, pos);
+                    }
                 }
             }
             return;
@@ -1146,6 +1182,32 @@ public class SequentViewF extends BorderPane {
     }
 
     /**
+     * Shows the reduced menu of an inner-node sequent — extension contributions, a separator and
+     * "Copy to clipboard" — as Swing {@code InnerNodeViewListener.InnerNodeViewMenu} does since
+     * {@code e7a711818e}.
+     */
+    private void showInnerNodeMenu(MouseEvent event, PosInSequent pos) {
+        if (menuMediator == null || pos == null) {
+            return;
+        }
+        ContextMenu menu = new ContextMenu();
+        List<MenuItem> extensions =
+            KeYGuiExtensionFacadeF.getSequentContextItems(menuMediator, null, pos);
+        menu.getItems().addAll(extensions);
+        menu.getItems().add(new SeparatorMenuItem());
+        MenuItem copy = new MenuItem("Copy to clipboard");
+        copy.setOnAction(e -> {
+            String text = getHighlightedText(pos).replace('\u00A0', ' ');
+            ClipboardContent content = new ClipboardContent();
+            content.putString(text);
+            Clipboard.getSystemClipboard().setContent(content);
+        });
+        menu.getItems().add(copy);
+        stampMenuOnHidden(menu);
+        menu.show(textFlow, event.getScreenX() - 5, event.getScreenY() - 5);
+    }
+
+    /**
      * termmenu: builds and shows the taclet term menu at the given position and mouse location
      * (Swing {@code CurrentGoalViewMenu} built in CurrentGoalViewListener.mouseClicked:68-86 and
      * shown at the mouse with a {@code -5, -5} offset by SequentViewListener.showPopup,78-103).
@@ -1201,12 +1263,13 @@ public class SequentViewF extends BorderPane {
         if (menuMediator == null || menuProofControl == null) {
             return;
         }
-        Goal goal = menuMediator.getSelectedGoal();
-        if (goal == null) {
-            return;
-        }
         PosInSequent pos = getSequentPosAt(charIndexOf(event));
         if (pos == null) {
+            return;
+        }
+        Goal goal = menuMediator.getSelectedGoal();
+        if (goal == null) {
+            showInnerNodeMenu(event, pos);
             return;
         }
         List<SequentMenuModelF.Entry> entries =
@@ -1557,6 +1620,9 @@ public class SequentViewF extends BorderPane {
     // has no context menu yet)
     private PosInSequent lastClickedPos;
 
+    /** The position a drag-and-drop gesture started at (null when no drag is active). */
+    private PosInSequent dragSourcePos;
+
     /**
      * @return the position of the last clicked term, or {@code null} if nothing was clicked or
      *         the click missed a position
@@ -1601,6 +1667,66 @@ public class SequentViewF extends BorderPane {
         return table.getPosInSequent(charIndex, filter);
     }
     // termmenu: end
+
+    /**
+     * Wires drag-and-drop taclet instantiation between two sequent positions (Swing
+     * {@code CurrentGoalViewListener.dragGestureRecognized} + {@code DragNDropInstantiator}).
+     */
+    private void installDragAndDropHandlers() {
+        textFlow.setOnDragDetected(event -> {
+            if (menuMediator == null || menuProofControl == null
+                    || menuMediator.getSelectedGoal() == null) {
+                return;
+            }
+            PosInSequent pos = getSequentPosAt(charIndexAt(event.getSceneX(), event.getSceneY()));
+            if (pos == null || pos.isSequent()) {
+                return;
+            }
+            dragSourcePos = pos;
+            Dragboard db = textFlow.startDragAndDrop(TransferMode.COPY);
+            ClipboardContent content = new ClipboardContent();
+            content.putString(getHighlightedText(pos));
+            db.setContent(content);
+            event.consume();
+        });
+        textFlow.setOnDragOver(event -> {
+            if (dragSourcePos != null) {
+                event.acceptTransferModes(TransferMode.COPY);
+                event.consume();
+            }
+        });
+        textFlow.setOnDragDropped(event -> {
+            PosInSequent source = dragSourcePos;
+            PosInSequent target =
+                getSequentPosAt(charIndexAt(event.getSceneX(), event.getSceneY()));
+            boolean done = false;
+            if (source != null && target != null && menuMediator != null
+                    && menuProofControl != null) {
+                Goal goal = menuMediator.getSelectedGoal();
+                if (goal != null) {
+                    DragNDropInstantiatorF.applyDragAndDrop(source, target, menuMediator,
+                        menuProofControl, goal, textFlow, event.getScreenX(), event.getScreenY(),
+                        this::printSequent);
+                    done = true;
+                }
+            }
+            event.setDropCompleted(done);
+            event.consume();
+            dragSourcePos = null;
+        });
+        textFlow.setOnDragDone(event -> dragSourcePos = null);
+    }
+
+    private int charIndexAt(double sceneX, double sceneY) {
+        InitialPositionTable table = getInitialPositionTable();
+        if (table == null || printed == null) {
+            return -1;
+        }
+        Point2D local = textFlow.sceneToLocal(sceneX, sceneY);
+        HitInfo hit = textFlow.getHitInfo(local);
+        int charIndex = hit == null ? -1 : hit.getCharIndex();
+        return charIndex >= 0 && charIndex < printed.length() ? charIndex : -1;
+    }
 
     // -----------------------------------------------------------------------
     // Hover highlight + tooltip (Swing SequentViewInputListener.mouseMoved /
@@ -1743,8 +1869,137 @@ public class SequentViewF extends BorderPane {
     private void rebuildOverlays() {
         rebuildHeatmapOverlays();
         rebuildUpdateOverlays();
+        rebuildInnerNodeOverlays();
         rebuildUserSelectionOverlay();
         rebuildHoverOverlay();
+    }
+
+    /**
+     * Highlights the rule application (and assumes formulas) of an inner node, mirroring Swing
+     * {@code InnerNodeView.highlightRuleAppPosition}.
+     */
+    private void rebuildInnerNodeOverlays() {
+        innerNodeOverlay.getChildren().clear();
+        if (printed == null || selectedNode == null) {
+            return;
+        }
+        if (selectionModel != null && selectionModel.getSelectedGoal() != null) {
+            return; // open goals have no applied rule highlight
+        }
+        RuleApp app = selectedNode.getAppliedRuleApp();
+        if (selectionModel != null && selectionModel.getSelectedRuleApp() != null) {
+            app = selectionModel.getSelectedRuleApp();
+        }
+        if (app == null) {
+            return;
+        }
+        InitialPositionTable table = getInitialPositionTable();
+        if (table == null) {
+            return;
+        }
+        textFlow.applyCss();
+        textFlow.layout();
+        paintInnerNodePosition(table, app.posInOccurrence(), "sequent-ruleapp-highlight");
+        if (app instanceof TacletApp tapp) {
+            ImmutableList<AssumesFormulaInstantiation> ifs = tapp.assumesFormulaInstantiations();
+            if (ifs != null) {
+                for (AssumesFormulaInstantiation inst2 : ifs) {
+                    if (inst2 instanceof AssumesFormulaInstSeq inst) {
+                        PosInOccurrence pos = new PosInOccurrence(inst.getSequentFormula(),
+                            PosInTerm.getTopLevel(), inst.inAntecedent());
+                        paintInnerNodePosition(table, pos, "sequent-ifformula-highlight");
+                    }
+                }
+            }
+        } else if (app instanceof IBuiltInRuleApp bapp) {
+            ImmutableList<PosInOccurrence> ifs = bapp.assumesInsts();
+            if (app instanceof SMTRuleApp && ifs.isEmpty()) {
+                for (int i = 0; i < selectedNode.sequent().size(); i++) {
+                    PosInOccurrence pio = PosInOccurrence.findInSequent(selectedNode.sequent(),
+                        i + 1, PosInTerm.getTopLevel());
+                    paintInnerNodePosition(table, pio, "sequent-ifformula-highlight");
+                }
+            } else {
+                for (PosInOccurrence pio : ifs) {
+                    paintInnerNodePosition(table, pio, "sequent-ifformula-highlight");
+                }
+            }
+        }
+    }
+
+    private void paintInnerNodePosition(InitialPositionTable table, PosInOccurrence pio,
+            String styleClass) {
+        if (pio == null) {
+            return;
+        }
+        ImmutableList<Integer> path = table.pathForPosition(pio, filter);
+        if (path == null) {
+            return;
+        }
+        Range range = table.rangeForPath(path);
+        if (range == null) {
+            return;
+        }
+        int start = Math.clamp(range.start(), 0, printed.length());
+        int end = Math.clamp(range.end(), start, printed.length());
+        if (end > start) {
+            innerNodeOverlay.getChildren().add(rectForRange(start, end, styleClass));
+        }
+    }
+
+    /**
+     * Updates the inner-node taclet information pane (Swing
+     * {@code InnerNodeView.makeTacletInfoVisible}
+     * / {@code updateTacletInfo}); no-op for open goals or while the view setting is off.
+     */
+    private void updateTacletInfo() {
+        if (!ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings().isShowTacletInfo()
+                || selectedNode == null || proof == null
+                || (selectionModel != null && selectionModel.getSelectedGoal() != null)) {
+            tacletInfo.setVisible(false);
+            tacletInfo.setManaged(false);
+            return;
+        }
+        RuleApp app = selectedNode.getAppliedRuleApp();
+        String text;
+        if (app == null) {
+            text = "No rule was applied on this node.";
+        } else {
+            StringBuilder s =
+                new StringBuilder("The following rule was applied on this node: \n\n");
+            if (app.rule() instanceof Taclet taclet) {
+                NotationInfo notationInfo = new NotationInfo();
+                ViewSettings vs = ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings();
+                var services = selectedNode.proof().getServices();
+                notationInfo.refresh(services, vs.isUsePretty(), vs.isUseUnicode(),
+                    vs.isHidePackagePrefix());
+                SequentViewLogicPrinter logicPrinter = SequentViewLogicPrinter.purePrinter(
+                    Math.max(1, lineWidth), notationInfo, services, visibleTermLabels);
+                logicPrinter.printTaclet(taclet);
+                s.append(logicPrinter.result());
+            } else {
+                s.append(app.rule());
+            }
+            if (app instanceof TacletApp tapp
+                    && tapp.instantiations()
+                            .getGenericSortInstantiations() != GenericSortInstantiations.EMPTY_INSTANTIATIONS) {
+                s.append("\n\nWith sorts:\n");
+                s.append(tapp.instantiations().getGenericSortInstantiations());
+            }
+            text = s.toString();
+        }
+        tacletInfo.setText(text);
+        tacletInfo.setVisible(true);
+        tacletInfo.setManaged(true);
+    }
+
+    /** Refreshes the taclet-info pane after its view setting changed. */
+    public void refreshTacletInfo() {
+        if (FxUtil.isFxThread()) {
+            updateTacletInfo();
+        } else {
+            FxUtil.runLater(this::updateTacletInfo);
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -2588,6 +2843,8 @@ public class SequentViewF extends BorderPane {
     }
 
     private void printPlaceholder() {
+        tacletInfo.setVisible(false);
+        tacletInfo.setManaged(false);
         clearHover();
         removeUserSelectionHighlight();
         updateHideWarning();

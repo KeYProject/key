@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  * {@link #afterAutoModeFinished(Proof, boolean)} (called from the FX auto-mode-stop hook);
  * the exception routing (termmenu/S4: {@code ExceptionFailureEventF} dispatch in
  * {@code MainWindowF.setOnFailed}, the task registered in {@link #setDefaultNotifications()})
- * is wired; the exit/abandon triggers are not ported yet.
+ * is wired; exit and abandon also dispatch their events from the FX main window.
  */
 public final class NotificationCenterF {
 
@@ -152,6 +152,16 @@ public final class NotificationCenterF {
         }
     }
 
+    /** Dispatches the exit notification event (Swing {@code ExitMainAction}). */
+    public void fireExitKeY() {
+        handleNotificationEvent(new ExitKeYEventF());
+    }
+
+    /** Dispatches the abandon-task notification event (Swing {@code AbandonTaskAction}). */
+    public void fireAbandonTask() {
+        handleNotificationEvent(new AbandonTaskEventF());
+    }
+
     /**
      * The minimal FX wiring of the app-level notification triggers that Swing performs after an
      * automatic strategy run (called from the FX auto-mode-stop hook,
@@ -174,9 +184,8 @@ public final class NotificationCenterF {
         if (proof == null || proof.isDisposed()) {
             return;
         }
-        if (proof.closed()) {
-            handleNotificationEvent(new ProofClosedNotificationEventF(proof));
-        }
+        // the proof-closed event itself is fired by the mediator's proof-tree listener
+        // (KeYMediatorF.MediatorProofTreeListener.proofClosed), like in Swing
         String mode =
             ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings().notificationAfterMacro();
         if (mode.equals(ViewSettings.NOTIFICATION_NEVER)) {

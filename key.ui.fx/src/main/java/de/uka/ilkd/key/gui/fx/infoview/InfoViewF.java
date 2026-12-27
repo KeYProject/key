@@ -55,9 +55,9 @@ import org.key_project.util.javafx.FxUtil;
  * </ul>
  * <p>
  * Deliberately deferred to later milestones: the rule/symbol/choice browser of the Swing
- * {@code InfoNodeFactory}, node-level details, live refresh while the prover applies rules, and
- * background computation of the statistics (currently a synchronous tree walk on the FX thread,
- * which is fine for small demo proofs).
+ * {@code InfoNodeFactory}, node-level details and background computation of the statistics
+ * (currently a synchronous tree walk on the FX thread, which is fine for small demo proofs).
+ * Statistics refresh on both proof and node changes.
  * <p>
  * Style classes (see {@code key-light.css}/{@code key-dark.css}, section "info view"):
  * {@code .info-view} (this scroll pane), {@code .info-view-content}, {@code .info-view-title},
@@ -95,6 +95,15 @@ public class InfoViewF extends ScrollPane {
         @Override
         public void selectedProofChanged(KeYSelectionEvent<Proof> event) {
             display(event.getSource().getSelectedProof());
+        }
+
+        @Override
+        public void selectedNodeChanged(KeYSelectionEvent<Node> event) {
+            // refresh the statistics after interactive rule applications and selection changes
+            // (Swing InfoView observes selectedNodeChanged as well)
+            if (proof != null) {
+                display(proof);
+            }
         }
     };
 
@@ -158,7 +167,7 @@ public class InfoViewF extends ScrollPane {
 
     /**
      * Registers this view as a selection listener on the given model and displays the currently
-     * selected proof, if any. Only {@code selectedProofChanged} is observed; this version is
+     * selected proof, if any. Both proof and node changes refresh the statistics; this version is
      * proof-level and shows no node details.
      *
      * @param model the selection model to observe

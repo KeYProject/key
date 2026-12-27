@@ -30,10 +30,8 @@ import de.uka.ilkd.key.smt.solvertypes.SolverType;
  * {@link SolverType#setSolverTimeout} in {@link #apply(MainWindowF)}
  * (SolverOptions.java:205-224).
  * <p>
- * menu: KNOWN-DEFERRED — the Swing {@code applySettings} additionally calls
- * {@code MainWindow.updateSMTSelectMenu()} (SolverOptions.java:218) to rebuild the SMT solver
- * combo box; the FX main window has no SMT select menu yet (MainWindowF has no
- * {@code updateSMTSelectMenu} counterpart), so this refresh is not applicable here.
+ * Applies the edited command, parameters and timeout and refreshes the main window's SMT
+ * toolbar select menu (Swing {@code SolverOptions.applySettings}, SolverOptions.java:218).
  */
 public class SolverOptionsF extends SettingsPanelF implements SettingsProviderF {
 
@@ -126,8 +124,9 @@ public class SolverOptionsF extends SettingsPanelF implements SettingsProviderF 
         solverType.setSolverCommand(command);
         solverType.setSolverParameters(params);
         solverType.setSolverTimeout(timeout);
-        // menu: KNOWN-DEFERRED — the Swing original calls window.updateSMTSelectMenu() here
-        // (SolverOptions.java:218); the FX main window has no SMT select menu counterpart yet.
+        if (window != null) {
+            window.updateSMTSelectMenu();
+        }
 
         refreshFromSettings(); // refresh gui
     }

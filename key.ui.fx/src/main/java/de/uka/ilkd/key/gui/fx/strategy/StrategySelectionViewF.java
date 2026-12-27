@@ -246,6 +246,9 @@ public class StrategySelectionViewF extends ScrollPane {
      */
     private boolean updating;
 
+    /** guards the slider's value listener while the spinner drives the slider position. */
+    private boolean adjustingMaxStepsSlider;
+
     private final KeYSelectionListener selectionListener = new KeYSelectionListener() {
         @Override
         public void selectedProofChanged(KeYSelectionEvent<Proof> event) {
@@ -314,6 +317,9 @@ public class StrategySelectionViewF extends ScrollPane {
                 .addListener((obs, oldValue, newValue) -> handleMaxStepsChange());
         configureMaxStepsSlider();
         maxStepsSlider.valueProperty().addListener((obs, oldValue, newValue) -> {
+            if (updating || adjustingMaxStepsSlider) {
+                return;
+            }
             int pos = (int) Math.round(maxStepsSlider.getValue());
             int value = (pos % 9 + 1) * (int) Math.pow(10, pos / 9);
             Integer current = maxStepsSpinner.getValue();
@@ -325,7 +331,13 @@ public class StrategySelectionViewF extends ScrollPane {
         });
         maxStepsSpinner.valueProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue != null) {
-                maxStepsSlider.setValue(sliderPos(newValue));
+                boolean previous = adjustingMaxStepsSlider;
+                adjustingMaxStepsSlider = true;
+                try {
+                    maxStepsSlider.setValue(sliderPos(newValue));
+                } finally {
+                    adjustingMaxStepsSlider = previous;
+                }
             }
         });
         maxStepsSlider.setValue(sliderPos(maxStepsSpinner.getValue()));
@@ -679,6 +691,7 @@ public class StrategySelectionViewF extends ScrollPane {
             return;
         }
         proof.getSettings().getStrategySettings().setMaxSteps(entry.maxSteps());
+        ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setMaxSteps(entry.maxSteps());
         predefChanged = false;
         updateStrategySettings(FACTORY.name().toString(), entry.properties());
         refresh(proof);

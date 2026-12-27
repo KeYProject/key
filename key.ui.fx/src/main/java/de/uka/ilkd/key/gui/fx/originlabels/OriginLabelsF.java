@@ -48,8 +48,7 @@ import org.slf4j.LoggerFactory;
  * Prefix"),</li>
  * <li>the "Origin Tracking" main-menu contribution of
  * {@code de.uka.ilkd.key.gui.originlabels.OriginTermLabelsExt} (the extension's MainMenu kind):
- * "Toggle Term Origin Tracking" (the Swing "Highlight Origins" second toggle is not ported,
- * see the deviations below).</li>
+ * "Toggle Term Origin Tracking" and "Highlight Origins".</li>
  * </ul>
  * This class assembles the corresponding items ({@link #install} — the legacy direct wiring of
  * the FX View menu, {@code MainWindowF#buildViewMenu} line 4275 — and {@link #extensionMenus},
@@ -72,9 +71,6 @@ import org.slf4j.LoggerFactory;
  * by Swing's {@code ToggleTermOriginTrackingAction}). The setting is flipped <em>before</em> the
  * reload so the re-created proof actually carries the new labels (in Swing the flip happens
  * after the reload, which cannot affect the reloaded proof).</li>
- * <li>The "Highlight Origins" toggle is not ported: it gates the sequent→source-view origin
- * highlight ({@code SequentViewInputListener.highlightOriginInSourceView}), which has no FX
- * counterpart yet (SourceViewF lacks the highlight API).</li>
  * <li>KNOWN-SIMPLIFIED: the installation is single-shot ({@link #installOnce}) — the first
  * caller (the legacy View-menu wiring coexisting with the SPI provider until the host edit,
  * then the provider alone) builds the items and wires the sequent view; repeated calls return
@@ -233,11 +229,7 @@ public final class OriginLabelsF {
     /**
      * The "Origin Tracking" submenu (Swing {@code OriginTermLabelsExt.getMainMenuActions},
      * OriginTermLabelsExt.java:63-69): "Toggle Term Origin Tracking" with the Swing reload
-     * dialog. Swing's second MainMenu action "Highlight Origins" is not ported (see the class
-     * javadoc); "Show Origin" is a Swing sequent context-menu contribution (ShowOriginAction,
-     * SEQUENT_VIEW kind) and is served by {@code OriginTermLabelsExtF.ContextMenuF} — the
-     * View-menu item of this port was the stopgap for the then-missing FX sequent context menu
-     * and is resolved.
+     * dialog and "Highlight Origins".
      */
     private static Menu createOriginTrackingMenu(MainWindowF mainWindow) {
         Menu menu = new Menu("Origin Tracking");
@@ -247,6 +239,26 @@ public final class OriginLabelsF {
             ProofIndependentSettings.DEFAULT_INSTANCE.getTermLabelSettings().getUseOriginLabels());
         tracking.setOnAction(e -> toggleTermOriginTracking(mainWindow, tracking));
         menu.getItems().add(tracking);
+
+        CheckMenuItem highlight = new CheckMenuItem("Highlight Origins");
+        highlight.setSelected(ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isHighlightOrigin());
+        highlight.setOnAction(e -> {
+            ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                    .setHighlightOrigin(highlight.isSelected());
+            if (!highlight.isSelected()) {
+                mainWindow.getSourceView().highlightOrigin(null);
+            }
+        });
+        ProofIndependentSettings.DEFAULT_INSTANCE.getTermLabelSettings()
+                .addPropertyChangeListener(ev -> {
+                    boolean useOriginLabels = ProofIndependentSettings.DEFAULT_INSTANCE
+                            .getTermLabelSettings().getUseOriginLabels();
+                    highlight.setDisable(!useOriginLabels);
+                });
+        highlight.setDisable(!ProofIndependentSettings.DEFAULT_INSTANCE.getTermLabelSettings()
+                .getUseOriginLabels());
+        menu.getItems().add(highlight);
         return menu;
     }
 

@@ -429,3 +429,27 @@ The sign-off is closed as part of WP-11 (endgame, `weigl/ocfx-wp11-endgame`):
   `key.fx.*` whitelist and the headless recipe), the Swing retirement checklist
   (`SWING-RETIREMENT.md`) and this close-out are WP-11 deliverables 2–4; the plan file's
   Status header is refreshed by the parent session.
+
+
+# Post-audit parity update (2026-12-27)
+
+The following Swing features/fixes merged into `key.ui` between the Oct 8 audit and Dec 21
+main were ported to `key.ui.fx`:
+`Go to Node` by serial number with bookmark list (`8c2b1d9d3a`, `4bda09e893`), `Ctrl+G`,
+`Set bookmark/Annotate ...` prefill; persisted proof-tree linearization/OSS/taclet-info view
+settings (`a3e5b28175`), OSS auto-expansion semantics (`9e092f9f0b`, `e35540a23e`,
+`c72e11fb66`, `c98d2eee77`); proof-settings/default-settings separation for SMT translation
+options and strategy presets (`a3c87f34a1`, `71dc31127c`) including the max-steps slider refresh
+guard; desktop quit handler (`d047a3eb7f`, `340b5d0a33`); inner-node sequent context menu
+(`e7a711818e`); javac Universe annotations (`5ce2948be4`); source-view number-literal
+highlighting (`5f4d40f5af`); last-used-path sync (`c8556a447a`); persisted window bounds with
+minimized/off-screen guard (`6df2b2fc8d`).
+
+Previously deferred features ported in the same update: multi-file source tabs with
+symbolic-execution highlights, click-to-jump, hover line highlight, branch status bar and
+origin cross-highlighting; sequent drag-and-drop taclet instantiation, inner-node rule/if
+highlights and the taclet-info pane; InfoView statistics refresh on node changes; SMT options
+(progress mode, timeout, concurrent processes, bounds, store translation path) and toolbar
+select-menu refresh; notification triggers for proof-closed, exit and abandon; complete CLI
+options with headless `--auto`/`--auto-loadonly` proving, macro/proof-script execution and
+proof/statistics saving.

@@ -138,7 +138,7 @@ verification harness sets them via `JAVA_TOOL_OPTIONS`):
 | `key.fx.verify.extensions` | extension SPI discovery: `discovered=19` (13 built-in + 6 keyext) with an exact-set pin (`extMissing`/`extUnexpected` empty), `statusControls` = built-ins + every `StatusLineF` contribution, `westDrawerItems=5+facadeTabs` |
 | `key.fx.verify.drawerlayout` | west drawer round trip (`west = 5 + facade left-panel tabs`) |
 | `key.fx.verify.drawer` | drawer switch/move interactions |
-| `key.fx.verify.menuparity` | menu parity counts (File 17 / Proof 24 / Options 12 / View 7 / About 5) |
+| `key.fx.verify.menuparity` | menu parity counts (File 17 / Proof 25 / Options 12 / View 7 / About 5) |
 | `key.fx.verify.rightclickmacro` | right-click macro menu |
 | `key.fx.verify.proofdiff` | proof-diff frame |
 

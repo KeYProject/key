@@ -62,6 +62,7 @@ public final class IconFactoryF {
         PROOF_TREE(FontAwesomeSolid.SITEMAP),
         INFO_VIEW(FontAwesomeSolid.INFO_CIRCLE),
         PROOF_SEARCH_STRATEGY(FontAwesomeSolid.COG),
+        GOTO_NODE(FontAwesomeSolid.CROSSHAIRS),
         // drawer toggle buttons (reviewer request: the drawer buttons need icons; the glyphs
         // mirror the tab icons of the Swing panels — GoalList.java FLAG_CHECKERED, Swing
         // SlicingLeftPanel SLICE_ICON ALIGN_JUSTIFY — and the extension identities for the

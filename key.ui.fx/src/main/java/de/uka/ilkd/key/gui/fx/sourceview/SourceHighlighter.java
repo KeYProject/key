@@ -29,9 +29,9 @@ import org.fxmisc.richtext.model.StyleSpansBuilder;
  * ({@code key-light.css} / {@code key-dark.css}), mirroring how the Swing lexer's token
  * attributes map onto theme colors.
  * <p>
- * Deliberately not ported (deferred): JML annotation markers with feature lists ({@code /*+@}),
- * JavaDoc distinct from comments, number literals, and the incremental re-parsing (the Swing
- * document re-parses on edits; this view is read-only).
+ * Deliberately not ported (deferred): JavaDoc distinct from comments and the incremental
+ * re-parsing (the Swing document re-parses on edits; this view is read-only). Number literals
+ * and JML feature-list markers ({@code /*+@}) are highlighted.
  */
 public final class SourceHighlighter {
 
@@ -46,6 +46,9 @@ public final class SourceHighlighter {
 
     /** Style class of string and character literals. */
     public static final String CLASS_STRING = "source-string";
+
+    /** Style class of numeric literals. */
+    public static final String CLASS_NUMBER = "source-number";
 
     /**
      * Style class of JML annotations ({@code /*@ ... *}{@code /}, {@code //@}) and Java annotations
@@ -107,12 +110,12 @@ public final class SourceHighlighter {
      */
     private static final Pattern TOKEN_PATTERN = Pattern
             .compile(String.join("|",
-                // 1: JML block annotation /*@ ... @*/ (lazy: stops at the first "*"+"/")
-                "(/\\*@[\\s\\S]*?\\*/)",
+                // 1: JML block annotation /*@ ... @*/ or feature list /*+@ ... @*/
+                "(/\\*\\+?@[\\s\\S]*?\\*/)",
                 // 2: block comment / JavaDoc /* ... */
                 "(/\\*[\\s\\S]*?\\*/)",
-                // 3: single-line JML annotation //@ ... (before plain //)
-                "(//@[^\n]*)",
+                // 3: single-line JML annotation //@ or //+@ ... (before plain //)
+                "(//\\+?@[^\n]*)",
                 // 4: line comment
                 "(//[^\n]*)",
                 // 5: string literal (no newline)
@@ -122,19 +125,21 @@ public final class SourceHighlighter {
                 // 7: Java annotation @Name.dotted
                 "(@[A-Za-z_$][A-Za-z0-9_$.]*)",
                 // 8: Java keyword
-                "\\b((?:" + String.join("|", JAVA_KEYWORDS) + "))\\b"));
+                "\\b((?:" + String.join("|", JAVA_KEYWORDS) + "))\\b",
+                // 9: numeric literal
+                "(\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|(?:\\d[\\d_]*(?:\\.[\\d_]*)?|\\.[\\d_]+)(?:[eE][+-]?\\d[\\d_]*)?)[fFdDlL]?\\b)"));
 
     /** Number of capturing groups in {@link #TOKEN_PATTERN}. */
-    private static final int GROUP_COUNT = 8;
+    private static final int GROUP_COUNT = 9;
 
     /** Style class per group index of {@link #TOKEN_PATTERN} (index 0 is unused). */
     private static final String[] CLASS_BY_GROUP = { null,
         CLASS_ANNOTATION, CLASS_COMMENT, CLASS_ANNOTATION, CLASS_COMMENT, CLASS_STRING,
-        CLASS_STRING, CLASS_ANNOTATION, CLASS_KEYWORD };
+        CLASS_STRING, CLASS_ANNOTATION, CLASS_KEYWORD, CLASS_NUMBER };
 
     /** Groups that are JML regions and therefore receive the JML keyword overlay. */
     private static final boolean[] JML_REGION_BY_GROUP = { false, true, false, true, false, false,
-        false, false, false };
+        false, false, false, false };
 
     /** JML keyword pattern, used on annotation region texts only. */
     private static final Pattern JML_KEYWORD_PATTERN = Pattern.compile(
@@ -168,6 +173,7 @@ public final class SourceHighlighter {
         int strings = 0;
         int annotations = 0;
         int jmlKeywords = 0;
+        int numbers = 0;
         int pos = 0;
         Matcher matcher = TOKEN_PATTERN.matcher(text);
         while (matcher.find()) {
@@ -202,6 +208,7 @@ public final class SourceHighlighter {
                 case 2, 4 -> comments++;
                 case 5, 6 -> strings++;
                 case 8 -> keywords++;
+                case 9 -> numbers++;
                 default -> {
                 }
             }
@@ -214,9 +221,9 @@ public final class SourceHighlighter {
         for (Span span : spans) {
             builder.add(span.classes(), span.to() - span.from());
         }
-        int total = keywords + comments + strings + annotations + jmlKeywords;
+        int total = keywords + comments + strings + annotations + jmlKeywords + numbers;
         return new Result(text.length(), keywords, comments, strings, annotations, jmlKeywords,
-            total, builder.create());
+            numbers, total, builder.create());
     }
 
     /**
@@ -259,15 +266,16 @@ public final class SourceHighlighter {
      * @param strings number of string/char literal tokens
      * @param annotations number of annotation tokens (JML blocks, //@ lines, @Words)
      * @param jmlKeywords number of JML keyword tokens inside annotation regions
+     * @param numbers number of numeric literal tokens
      * @param total sum of all token counts
      * @param spans the style spans covering the whole text ({@code null} only for
      *        {@link #EMPTY})
      */
     public record Result(int length, int keywords, int comments, int strings, int annotations,
-            int jmlKeywords, int total, StyleSpans<Collection<String>> spans) {
+            int jmlKeywords, int numbers, int total, StyleSpans<Collection<String>> spans) {
 
         /** The empty result (no text, no tokens, no spans). */
         public static final Result EMPTY =
-            new Result(0, 0, 0, 0, 0, 0, 0, null);
+            new Result(0, 0, 0, 0, 0, 0, 0, 0, null);
     }
 }

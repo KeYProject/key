@@ -141,6 +141,9 @@ final class TranslationOptionsF extends SettingsPanelF implements SettingsProvid
         settings.setUseConstantsForIntegers(useConstantsForIntegers.isSelected());
         settings.setMinInteger(minField.getValue());
         settings.setMaxInteger(maxField.getValue());
-        SettingsManagerF.getSmtPdSettings(window).copy(settings);
+        // this value is edited in the taclet translation options, applied before
+        settings.setMaxGenericSorts(
+            SettingsManagerF.getSmtPdSettings(window).getMaxGenericSorts());
+        SettingsManagerF.applySmtPdSettings(window, settings);
     }
 }

@@ -156,6 +156,7 @@ public final class KeyStrokeManagerF {
         // sequent search is Ctrl+F in Swing (KeyStrokeSettings.java:102
         // SearchInSequentAction.java:15 "Keyboard shortcut: STRG+F"); the former FX default was
         // the bare F, which hijacked typing F anywhere
+        defineDefault("de.uka.ilkd.key.gui.actions.GotoNodeAction", modifier() + "G");
         defineDefault("de.uka.ilkd.key.gui.actions.SearchInSequentAction", modifier() + "F");
         defineDefault("de.uka.ilkd.key.gui.actions.SearchNextAction", "F3");
         defineDefault("de.uka.ilkd.key.gui.actions.SearchPreviousAction", "SHIFT+F3");

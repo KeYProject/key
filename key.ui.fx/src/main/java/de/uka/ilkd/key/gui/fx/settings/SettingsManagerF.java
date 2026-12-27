@@ -171,6 +171,19 @@ public final class SettingsManagerF {
     }
 
     /**
+     * Applies the SMT settings edited by the user to the selected proof and to the default
+     * settings, which are saved. Matches Swing {@code SettingsManager.applySmtPdSettings}.
+     *
+     * @param window the main window
+     * @param edited an edited copy of {@link #getSmtPdSettings(MainWindowF)}
+     */
+    public static void applySmtPdSettings(MainWindowF window, ProofDependentSMTSettings edited) {
+        final ProofDependentSMTSettings current = getSmtPdSettings(window);
+        ProofSettings.DEFAULT_SETTINGS.getSMTSettings().copyChanges(current, edited);
+        current.copy(edited);
+    }
+
+    /**
      * The settings of the new SMT translation of the given window: the selected proof's
      * settings if a proof is loaded, otherwise the global defaults (Swing
      * {@code SettingsManager.getNewSmtSettings}, SettingsManager.java:81-89).
