@@ -26,7 +26,8 @@ Use the Gradle wrapper.
 ## Key Conventions
 - Spotless enforces style and file header.
 - Tests are written in JUnit 6 tests, AssertJ assertions allowed; avoid tags `owntest`, `interactive`, `performance` in normal suites
-- Test harness should state what is tested. 
+- Test harnesses should state what they are testing: add a comment (in the test class or the test resource file, e.g. proof test cases under `test/resources/testcase/...`) describing the property or scenario being verified. See review discussion on PR #4141.
+- Tests asserting on an old state (e.g. `\old(label, x)`) must modify the variable between the label/mark and the assertion, so the assertion actually distinguishes the old value from the current one. See review discussion on PR #4141.
 - Prover tests assume the single-threaded prover (`key.prover.parallel=false`); multi-threaded gates live in `testMt*` Gradle tasks
 - Install SMT z3 or CVC5 to run all tests
 
