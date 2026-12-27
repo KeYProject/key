@@ -25,7 +25,8 @@ Use the Gradle wrapper.
 
 ## Key Conventions
 - Spotless enforces style and file header.
-- Tests are written in JUnit 5 (Jupiter) tests, AssertJ assertions allowed; avoid tags `owntest`, `interactive`, `performance` in normal suites
+- Tests are written in JUnit 6 tests, AssertJ assertions allowed; avoid tags `owntest`, `interactive`, `performance` in normal suites
+- Test harness should state what is tested. 
 - Prover tests assume the single-threaded prover (`key.prover.parallel=false`); multi-threaded gates live in `testMt*` Gradle tasks
 - Install SMT z3 or CVC5 to run all tests
 
