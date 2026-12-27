@@ -195,6 +195,10 @@ public final class ScriptSequenceTools implements AgentToolProvider {
         List<String> allowed = ALLOWED_KEYS.get(command);
         for (Object keyObject : stepArgs.keySet()) {
             String key = String.valueOf(keyObject);
+            if ("goal".equals(key)) {
+                return "Error: run_script step " + i + " (" + command
+                    + "): put 'goal' on the step object, not inside its 'args'";
+            }
             if (!allowed.contains(key)) {
                 return "Error: run_script step " + i + " (" + command + "): unknown parameter '"
                     + key + "'; allowed: " + String.join(", ", allowed);

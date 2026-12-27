@@ -242,10 +242,22 @@ public final class ExploreProofTools implements AgentToolProvider {
                     : "with \"" + first.term() + "\" added to the ");
     }
 
+    /** A non-null error text for an exception (NPEs have a null message). */
+    private static String errorMessage(Throwable e) {
+        var msg = e.getMessage();
+        return msg != null && !msg.isBlank() ? msg : e.getClass().getSimpleName();
+    }
+
     static String runSideProof(String tool, Map<String, Object> args, Proof proof,
             Sequent sideSequent, boolean inAntec, String situation) {
         var steps = AgentTool.intArg(args, "steps");
         var timeout = AgentTool.intArg(args, "timeout");
+        if (steps != null && steps < 1) {
+            return "Error: '" + tool + "': 'steps' must be at least 1";
+        }
+        if (timeout != null && timeout < 1) {
+            return "Error: '" + tool + "': 'timeout' must be at least 1 second";
+        }
         try {
             var env = SideProofUtil.cloneProofEnvironmentWithOwnOneStepSimplifier(proof);
             var starter = SideProofUtil.createSideProof(env, sideSequent, tool + " side proof");
@@ -269,7 +281,7 @@ public final class ExploreProofTools implements AgentToolProvider {
                 + openGoalCount(result.getProof()) + " goal(s) remain open); the main proof is"
                 + " unchanged (side proof discarded).";
         } catch (Exception e) {
-            return "Error: " + tool + " failed: " + e.getMessage();
+            return "Error: " + tool + " failed: " + errorMessage(e);
         }
     }
 
@@ -338,7 +350,7 @@ public final class ExploreProofTools implements AgentToolProvider {
                 return applyCutEdit(tool, goal, proof, services, first.term(), second, inAntec,
                     "replaced \"" + find + "\" by \"" + replace + "\"");
             } catch (Exception e) {
-                return "Error: " + tool + " failed: " + e.getMessage();
+                return "Error: " + tool + " failed: " + errorMessage(e);
             }
         }
         var services = proof.getServices();
@@ -346,7 +358,7 @@ public final class ExploreProofTools implements AgentToolProvider {
             return applyCutEdit(tool, goal, proof, services, null, first.term(), inAntec,
                 "added \"" + first.term() + "\"");
         } catch (Exception e) {
-            return "Error: " + tool + " failed: " + e.getMessage();
+            return "Error: " + tool + " failed: " + errorMessage(e);
         }
     }
 
@@ -359,6 +371,14 @@ public final class ExploreProofTools implements AgentToolProvider {
     static String applyCutEdit(String tool, Goal goal, Proof proof, Services services,
             @Nullable JTerm find, JTerm newFormula, boolean inAntec, String what)
             throws Exception {
+        // validate the hide step BEFORE mutating the proof: if hide_left/hide_right is inactive
+        // or cannot match the occurrence, fail without leaving a cut and a disabled branch behind
+        if (find != null) {
+            var precheck = validateHide(tool, goal, proof, services, find, inAntec);
+            if (precheck != null) {
+                return precheck;
+            }
+        }
         var initConfig = proof.getEnv().getInitConfigForEnvironment();
         Taclet cut = initConfig.lookupActiveTaclet(new Name("cut"));
         if (cut == null) {
@@ -399,6 +419,34 @@ public final class ExploreProofTools implements AgentToolProvider {
             + " the new formula); " + open + " open goal(s) total, " + interactive
             + " of them interactive/disabled. The theorem is reframed - run auto on the kept"
             + " branch or prune the disabled branch before closing.";
+    }
+
+    /**
+     * Check-only counterpart of {@link #hideOnKeptBranch}: verifies the hide rule is active and
+     * matches the occurrence on the (pre-cut) goal without mutating anything.
+     */
+    private static @Nullable String validateHide(String tool, Goal goal, Proof proof,
+            Services services, JTerm find, boolean inAntec) {
+        var side = sideOf(goal, inAntec);
+        int idx = indexOf(side, find);
+        if (idx < 0) {
+            return "Error: " + tool + ": '" + find + "' does not occur on the "
+                + (inAntec ? "antecedent" : "succedent") + " of the targeted goal";
+        }
+        SequentFormula sf = side.asList().skip(idx).head();
+        String hideRule = inAntec ? "hide_left" : "hide_right";
+        Taclet t = proof.getEnv().getInitConfigForEnvironment().lookupActiveTaclet(
+            new Name(hideRule));
+        if (!(t instanceof FindTaclet hide)) {
+            return "Error: " + tool + ": the '" + hideRule + "' rule is not active in this proof";
+        }
+        var mc = hide.getMatcher().matchFind(sf.formula(), MatchConditions.EMPTY_MATCHCONDITIONS,
+            services);
+        if (mc == null) {
+            return "Error: " + tool + ": cannot match the '" + hideRule + "' rule at the"
+                + " occurrence";
+        }
+        return null;
     }
 
     /**

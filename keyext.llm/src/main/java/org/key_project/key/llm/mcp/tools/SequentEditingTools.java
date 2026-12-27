@@ -168,16 +168,28 @@ public final class SequentEditingTools implements AgentToolProvider {
                 "proof", proofParameter()),
             false,
             args -> {
+                var error = letAbbrevValidationError(args);
+                if (error != null) {
+                    return error;
+                }
                 var name = AgentTool.stringArg(args, "name");
                 var term = AgentTool.stringArg(args, "term");
                 var named = new HashMap<String, Object>();
-                if (name != null && !name.isBlank() && term != null && !term.isBlank()) {
-                    named.put("@" + name, term);
-                }
+                named.put("@" + name, term);
                 var command = new ScriptCommandAst(
                     AgentTool.boolArg(args, "force") ? "letf" : "let", named, List.of());
                 return ProofScriptRunner.run(args, TOOL_LET_ABBREV, List.of(command));
             });
+    }
+
+    /** Error text for missing {@code name}/{@code term} of {@code let_abbrev}, or {@code null}. */
+    static @Nullable String letAbbrevValidationError(Map<String, Object> args) {
+        var name = AgentTool.stringArg(args, "name");
+        var term = AgentTool.stringArg(args, "term");
+        if (name == null || name.isBlank() || term == null || term.isBlank()) {
+            return "Error: 'name' and 'term' are required";
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ shared goal handling

@@ -7,7 +7,6 @@ package org.key_project.key.llm.mcp.tools;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.util.SideProofUtil;
@@ -92,12 +91,25 @@ public final class ProofForkTools implements AgentToolProvider {
                         if (fork == null) {
                             return "Error: fork_proof: no fork proof was created";
                         }
-                        var mainWindow = MainWindow.getInstance();
-                        if (mainWindow == null) {
+                        var mainWindow = ProofSelector.mainWindowOrNull();
+                        if (mainWindow == null || mainWindow.getMediator() == null) {
                             return "Error: no main window available to fork a proof";
                         }
                         var opened = mainWindow.getMediator().getCurrentlyOpenedProofs();
-                        opened.add(fork);
+                        // register through the task tree (adds the proof to the opened list and
+                        // the proof-list UI); fall back to the raw list if the UI is unavailable
+                        var aggregate = de.uka.ilkd.key.proof.ProofAggregate
+                                .createProofAggregate(fork, name);
+                        try {
+                            if (javax.swing.SwingUtilities.isEventDispatchThread()) {
+                                mainWindow.getProofList().addProof(aggregate);
+                            } else {
+                                javax.swing.SwingUtilities.invokeAndWait(
+                                    () -> mainWindow.getProofList().addProof(aggregate));
+                            }
+                        } catch (Exception e) {
+                            opened.add(fork);
+                        }
                         int index = opened.indexOf(fork);
                         int openGoals = fork.openGoals().size();
                         String targetText = switch (target) {
@@ -109,7 +121,9 @@ public final class ProofForkTools implements AgentToolProvider {
                             + " open goal(s) and the original proof is unchanged. Pass the index"
                             + " as the 'proof' parameter to work on the fork.";
                     } catch (Exception e) {
-                        return "Error: fork_proof failed: " + e.getMessage();
+                        var msg = e.getMessage();
+                        return "Error: fork_proof failed: "
+                            + (msg != null && !msg.isBlank() ? msg : e.getClass().getSimpleName());
                     }
                 }));
     }

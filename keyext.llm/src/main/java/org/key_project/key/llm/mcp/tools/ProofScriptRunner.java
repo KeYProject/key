@@ -5,14 +5,12 @@
 package org.key_project.key.llm.mcp.tools;
 
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-import de.uka.ilkd.key.gui.MainWindow;
+import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
+import de.uka.ilkd.key.pp.AbbrevException;
 import de.uka.ilkd.key.proof.Goal;
-import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.scripts.ProofScriptEngine;
 import de.uka.ilkd.key.scripts.ScriptBlock;
@@ -20,7 +18,6 @@ import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.scripts.ScriptException;
 
 import org.key_project.key.llm.mcp.ProofSelector;
-import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -112,59 +109,15 @@ public final class ProofScriptRunner {
 
     /**
      * The open goals of a proof in the order the {@code select number:<n>} script command numbers
-     * them: a depth-first walk from the root that counts only the open, automatic goals.
-     * <p>
-     * This is the ordering behind the {@code goal} parameter of every proof tool: a {@code goal}
-     * index selects the goal at this position, {@code "branch"} the first one.
+     * them, i.e. {@link Proof#openEnabledGoals()}: every {@code goal} index of the proof tools
+     * addresses the goal at this position ({@code "branch"} the first one).
      */
     public static List<Goal> goalsInSelectOrder(Proof proof) {
-        List<Goal> ordered = new ArrayList<>();
-        ImmutableList<Goal> openGoals = proof.openGoals();
-        Deque<Node> choices = new LinkedList<>();
-        Node node = proof.root();
-        while (node != null) {
-            if (node.isClosed()) {
-                return ordered;
-            }
-            int childCount = node.childrenCount();
-            switch (childCount) {
-                case 0 -> {
-                    Goal goal = openGoalAt(openGoals, node);
-                    if (goal != null && goal.isAutomatic()) {
-                        ordered.add(goal);
-                    }
-                    node = choices.pollLast();
-                }
-                case 1 -> node = node.child(0);
-                default -> {
-                    Node next = null;
-                    for (int i = 0; i < childCount; i++) {
-                        Node child = node.child(i);
-                        if (!child.isClosed()) {
-                            if (next == null) {
-                                next = child;
-                            } else {
-                                choices.add(child);
-                            }
-                        }
-                    }
-                    if (next == null) {
-                        return ordered;
-                    }
-                    node = next;
-                }
-            }
+        var ordered = new ArrayList<Goal>();
+        for (Goal goal : proof.openEnabledGoals()) {
+            ordered.add(goal);
         }
         return ordered;
-    }
-
-    private static @Nullable Goal openGoalAt(ImmutableList<Goal> openGoals, Node node) {
-        for (Goal goal : openGoals) {
-            if (goal.node() == node) {
-                return goal;
-            }
-        }
-        return null;
     }
 
     /**
@@ -209,14 +162,26 @@ public final class ProofScriptRunner {
         if (proof == null) {
             return "Error: no proof selected"; // defensive; ProofSelector.proofRef covers this
         }
-        int before = proof.openGoals().size();
-        var mainWindow = MainWindow.getInstance();
+        var mainWindow = ProofSelector.mainWindowOrNull();
         if (mainWindow == null || mainWindow.getMediator() == null) {
             return "Error: no main window available to run proof scripts";
         }
-        var ui = mainWindow.getMediator().getUI();
+        return run(proof, mainWindow.getMediator().getUI(), summaryName, commands);
+    }
+
+    /**
+     * Runs the commands with the given UI control and reports the goal counts; package-private
+     * so tests can drive it with a headless environment.
+     */
+    static String run(Proof proof, AbstractUserInterfaceControl ui, String summaryName,
+            List<ScriptCommandAst> commands) {
+        int before = proof.openGoals().size();
         try {
-            new ProofScriptEngine(proof).execute(ui, commands);
+            var engine = new ProofScriptEngine(proof);
+            engine.execute(ui, commands);
+            // let/letf write into the engine-local abbreviation map, which dies with the engine;
+            // copy the abbreviations into the proof so later parses and printing can use them
+            syncAbbreviations(proof, engine);
         } catch (ScriptException e) {
             return "Error: " + e.getMessage();
         } catch (InterruptedException e) {
@@ -227,5 +192,18 @@ public final class ProofScriptRunner {
         int closed = before - after;
         return summaryName + ": " + closed + " goal(s) closed, " + after + " open goal(s) remain"
             + (after == 0 ? " - the proof is closed" : "") + ".";
+    }
+
+    /** Copies the abbreviations introduced by the script into the proof's abbreviation map. */
+    private static void syncAbbreviations(Proof proof, ProofScriptEngine engine) {
+        for (var entry : engine.getStateMap().getAbbreviations().export()) {
+            try {
+                if (!proof.abbreviations().containsTerm(entry.getKey())) {
+                    proof.abbreviations().put(entry.getKey(), entry.getValue(), true);
+                }
+            } catch (AbbrevException e) {
+                // the abbreviation is already tied to another term: leave the proof map untouched
+            }
+        }
     }
 }

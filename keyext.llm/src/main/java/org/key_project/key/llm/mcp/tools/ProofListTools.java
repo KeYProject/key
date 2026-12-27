@@ -7,8 +7,6 @@ package org.key_project.key.llm.mcp.tools;
 import java.util.List;
 import java.util.Map;
 
-import de.uka.ilkd.key.gui.MainWindow;
-
 import org.key_project.key.llm.mcp.AgentTool;
 import org.key_project.key.llm.mcp.AgentToolProvider;
 import org.key_project.key.llm.mcp.KeYAgentTools;
@@ -33,8 +31,8 @@ public final class ProofListTools implements AgentToolProvider {
     }
 
     private static String listProofs(Map<String, Object> args) {
-        var mediator = MainWindow.getInstance() == null ? null
-                : MainWindow.getInstance().getMediator();
+        var window = ProofSelector.mainWindowOrNull();
+        var mediator = window == null ? null : window.getMediator();
         if (mediator == null) {
             return "(no proofs are open)";
         }

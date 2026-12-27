@@ -62,6 +62,41 @@ class FileToolsWriteGrepTest {
     }
 
     @Test
+    void readDoesNotFabricateATruncatedLineAndOffersAValidContinuation() {
+        var sb = new StringBuilder();
+        for (int i = 1; i <= 300; i++) {
+            sb.append("line ").append(i).append('\n');
+        }
+        String content = sb.toString();
+        String first = FileTools.formatReadResult("Big.java", content, null, 150);
+        assertFalse(first.contains("[truncated]"), first);
+        assertTrue(first.contains("pass 'offset='151"), first);
+        String rest = FileTools.formatReadResult("Big.java", content, 151, null);
+        assertTrue(rest.contains("line 300"), rest);
+    }
+
+    @Test
+    void grepFindsMatchesBeyondThePromptCharCap(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("big.txt"), "x".repeat(9000) + "\nNEEDLE\n");
+        var result = FileTools.searchTree(dir, dir, Pattern.compile("NEEDLE"), null, 100);
+        assertTrue(result.contains("big.txt:2: NEEDLE"),
+            "grep must search the whole file, not only its first maxFileContentChars: " + result);
+    }
+
+    @Test
+    void grepReportsFilesSkippedForSize(@TempDir Path dir) throws IOException {
+        int maxKb = org.key_project.key.llm.LlmSettings.INSTANCE.getMaxFileSizeKB();
+        // larger than maxFileSizeKB: cannot be searched
+        Files.writeString(dir.resolve("huge.txt"),
+            "NEEDLE\n" + "x".repeat((maxKb + 1) * 1024));
+        var result = FileTools.searchTree(dir, dir, Pattern.compile("NEEDLE"), null, 100);
+        assertFalse(result.contains("huge.txt"),
+            "an unreseqarchably large file must not produce matches: " + result);
+        assertTrue(result.contains("skip") || result.contains("larger"),
+            "grep must report files it skipped for size: " + result);
+    }
+
+    @Test
     void grepLiteralIgnoresRegexSpecialCharacters(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve("f.java"), "a.b\naxb\n");
         var regex = FileTools.searchTree(dir, dir, Pattern.compile("a.b"), null, 100);

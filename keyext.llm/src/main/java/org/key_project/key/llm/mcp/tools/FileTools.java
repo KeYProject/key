@@ -291,10 +291,20 @@ public final class FileTools implements AgentToolProvider {
         }
         String content;
         try {
-            content = FileAccess.readText(resolved);
+            content = FileAccess.readTextComplete(resolved);
         } catch (IOException e) {
             return "Error: " + e.getMessage();
         }
+        return formatReadResult(path, content, offsetArg, limitArg);
+    }
+
+    /**
+     * Formats a file's content as numbered lines sliced to {@code offset}/{@code limit}. The line
+     * count and the continuation hint refer to the real content, so the suggested {@code offset}
+     * is always valid. Package-private for tests.
+     */
+    static String formatReadResult(String path, String content, Integer offsetArg,
+            Integer limitArg) {
         var lines = content.split("\n", -1);
         if (lines.length > 0 && lines[lines.length - 1].isEmpty()) {
             // drop the trailing empty element produced by a final newline
@@ -524,6 +534,7 @@ public final class FileTools implements AgentToolProvider {
         long walkBound = 4L * Math.max(100, LlmSettings.INSTANCE.getMaxModelListingEntries());
         var matches = new ArrayList<String>();
         int total = 0;
+        int skipped = 0;
         try (var stream = Files.walk(base)) {
             var paths = stream.filter(Files::isRegularFile)
                     .filter(p -> !skipped(p))
@@ -539,9 +550,10 @@ public final class FileTools implements AgentToolProvider {
                 }
                 String content;
                 try {
-                    content = FileAccess.readText(p);
+                    content = FileAccess.readTextComplete(p);
                 } catch (IOException e) {
-                    continue; // unreadable or too large: skipped
+                    skipped++; // unreadable or larger than maxFileSizeKB
+                    continue;
                 }
                 var lines = content.split("\n", -1);
                 for (int i = 0; i < lines.length; i++) {
@@ -556,12 +568,15 @@ public final class FileTools implements AgentToolProvider {
         } catch (IOException e) {
             return "Error: could not walk the model directory: " + e.getMessage();
         }
+        var skippedNote = skipped == 0 ? ""
+                : "\n... [" + skipped + " file(s) skipped: unreadable or larger than"
+                    + " maxFileSizeKB=" + LlmSettings.INSTANCE.getMaxFileSizeKB() + "]";
         if (matches.isEmpty()) {
-            return "(no matches)";
+            return "(no matches)" + skippedNote;
         }
         var text = String.join("\n", matches);
-        return total > limit ? text + "\n... [showing " + limit + " of " + total
-            + " matches; raise 'limit' or narrow the pattern]" : text;
+        return (total > limit ? text + "\n... [showing " + limit + " of " + total
+            + " matches; raise 'limit' or narrow the pattern]" : text) + skippedNote;
     }
 
     /**

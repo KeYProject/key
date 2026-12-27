@@ -197,10 +197,23 @@ public final class TacletOperations {
         }
         config.setTaclets(config.getTaclets().prependReverse(parsed));
         int openGoals = proof.openGoals().size();
-        for (var taclet : parsed) {
-            for (Goal goal : proof.openGoals()) {
-                goal.addTaclet(taclet, SVInstantiations.EMPTY_SVINSTANTIATIONS, false);
+        try {
+            for (var taclet : parsed) {
+                for (Goal goal : proof.openGoals()) {
+                    goal.addTaclet(taclet, SVInstantiations.EMPTY_SVINSTANTIATIONS, false);
+                }
             }
+        } catch (Exception e) {
+            // best-effort rollback: remove the partly registered taclets again
+            for (var taclet : parsed) {
+                try {
+                    removeTaclet(proof, taclet.name().toString());
+                } catch (Exception ignored) {
+                    // rollback is best effort; report the original failure
+                }
+            }
+            return "Error: could not register taclet: "
+                + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
         }
         names.sort(String::compareTo);
         return names.size() == 1
@@ -246,10 +259,13 @@ public final class TacletOperations {
 
     private static List<String> nameList(Proof proof, @Nullable String filter) {
         var needle = filter == null ? null : filter.toLowerCase(Locale.ROOT);
-        return proof.getInitConfig().activatedTaclets().stream()
+        // list every taclet findTaclet can address (not only the currently activated ones),
+        // deduplicated by name
+        return proof.getInitConfig().getTaclets().stream()
                 .map(t -> t.name().toString())
                 .filter(name -> needle == null || needle.isBlank()
                         || name.toLowerCase(Locale.ROOT).contains(needle))
+                .distinct()
                 .sorted(Comparator.comparing(String::toLowerCase, Comparator.naturalOrder()))
                 .toList();
     }
