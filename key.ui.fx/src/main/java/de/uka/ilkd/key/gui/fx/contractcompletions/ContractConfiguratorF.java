@@ -39,7 +39,7 @@ public class ContractConfiguratorF {
      * {@code key.fx.verify.*} hooks route the OK/Cancel to the dialog whose stage they found
      * showing via {@link #lastInstance()}).
      */
-    private static ContractConfiguratorF lastInstance;
+    private static volatile ContractConfiguratorF lastInstance;
 
     private final Stage stage = new Stage();
     private final ContractSelectionPanelF contractPanel;

@@ -440,17 +440,24 @@ public final class DialogsVerifyF {
             // modally on the FX thread and the background driver selects + confirms it
             ContractRuleApp app = UseOperationContractRule.INSTANCE.createApp(pio);
             AtomicReference<IBuiltInRuleApp> completed = new AtomicReference<>();
+            // capture the previous dialog before the dispatch starts: the dispatch constructs
+            // the dialog synchronously on the FX thread, which can outrun the driver thread
+            ContractConfiguratorF previous = ContractConfiguratorF.lastInstance();
             Thread driver = new Thread(() -> {
                 // only the instance the dispatch is about to construct (the steps 3a/3b
-                // dialogs above also pass through lastInstance, but their stages are closed)
-                ContractConfiguratorF previous = ContractConfiguratorF.lastInstance();
+                // dialogs above also pass through lastInstance, but their stages are closed);
+                // the field is volatile and the close is scheduled onto the FX thread without
+                // reading JavaFX stage state from this background thread
                 long deadline = System.currentTimeMillis() + 20_000;
                 while (System.currentTimeMillis() < deadline) {
                     ContractConfiguratorF dialog = ContractConfiguratorF.lastInstance();
-                    if (dialog != null && dialog != previous && dialog.getStage().isShowing()) {
+                    if (dialog != null && dialog != previous) {
                         Platform.runLater(() -> {
-                            dialog.getContractPanel().selectContract(chosen);
-                            dialog.requestOk();
+                            try {
+                                dialog.getContractPanel().selectContract(chosen);
+                            } finally {
+                                dialog.requestOk();
+                            }
                         });
                         return;
                     }
