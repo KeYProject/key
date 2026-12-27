@@ -26,10 +26,11 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
     private static final Function<String, Double> parseDouble = Double::parseDouble;
 
     /**
-     * Properties stored in this settings object.
-     * Updated by each {@link PropertyEntry} when a new non-null value is set.
+     * Properties stored in this settings object, updated by each {@link PropertyEntry} when a new
+     * non-null value is set. Read from agent/worker threads and written from the EDT: use a
+     * synchronized map so concurrent {@code get}/{@code set} cannot corrupt the backing tree.
      */
-    protected Map<String, Object> properties = new TreeMap<>();
+    protected Map<String, Object> properties = Collections.synchronizedMap(new TreeMap<>());
 
     /**
      * category of this settings w/o brackets, e.g, "View" for "[View]".
@@ -215,7 +216,7 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
 
         void parseFrom(String value);
 
-        void set(Object value);
+        void set(T value);
 
         T get();
 
@@ -262,7 +263,7 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
         }
 
         @Override
-        public void set(Object value) {
+        public void set(T value) {
             T old = get();
             // only store non-null values
             if (value != null) {

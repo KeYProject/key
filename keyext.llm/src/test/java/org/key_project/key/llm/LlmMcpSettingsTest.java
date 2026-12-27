@@ -71,6 +71,14 @@ class LlmMcpSettingsTest {
     }
 
     @Test
+    void disabledToolIsNeverExportedEvenWithExplicitOverride() {
+        settings.setToolsDisabled(new TreeSet<>(Set.of(KeYAgentTools.TOOL_SHELL)));
+        settings.setMcpExportedTools(new TreeSet<>(Set.of(KeYAgentTools.TOOL_SHELL)));
+        assertFalse(settings.isExportedToMCP(KeYAgentTools.TOOL_SHELL, false),
+            "a disabled tool must never be exported, even with an explicit export override");
+    }
+
+    @Test
     void copyConstructorCarriesTheMcpServerFields() {
         settings.setMcpServerEnabled(true);
         settings.setMcpServerHost("0.0.0.0");

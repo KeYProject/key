@@ -82,6 +82,10 @@ public class LlmSettingsUI extends SettingsPanel {
                 + " history) to reflect on its own reasoning; the reply is delivered back to the"
                 + " agent (default on).",
             model.getAskLlmEnabled(), model::setAskLlmEnabled);
+        addCheckBox("Allow sub-agents (subagent)",
+            "Give the agent a subagent tool that delegates bounded, role-whitelisted tool loops"
+                + " to child agents (default off).",
+            model.getSubagentsEnabled(), model::setSubagentsEnabled);
         addIntField("Max tool rounds",
             "Maximum number of tool-calling rounds in one agent turn.", model::getMaxToolRounds,
             model::setMaxToolRounds);

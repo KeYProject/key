@@ -116,40 +116,7 @@ public class LlmExtension implements KeYGuiExtension, KeYGuiExtension.ContextMen
 
         @Override
         public void applySettings(MainWindow window) throws InvalidSettingsInputException {
-            var source = ui.getModel();
-            var target = LlmSettings.INSTANCE;
-            target.setApiEndpoint(source.getApiEndpoint());
-            target.setAuthToken(source.getAuthToken());
-            target.setDefaultModel(source.getDefaultModel());
-            target.setAvailableModels(new java.util.ArrayList<>(source.getAvailableModels()));
-            target.setSystemPrompt(source.getSystemPrompt());
-            target.setMaxToolRounds(source.getMaxToolRounds());
-            target.setAllowAgentQuestions(source.getAllowAgentQuestions());
-            target.setSendTemperature(source.getSendTemperature());
-            target.setTemperature(source.getTemperature());
-            target.setSendMaxOutputTokens(source.getSendMaxOutputTokens());
-            target.setMaxOutputTokens(source.getMaxOutputTokens());
-            target.setAgentCanUseSkills(source.getAgentCanUseSkills());
-            target.setAttachProofContext(source.getAttachProofContext());
-            target.setProofContextMaxSequents(source.getProofContextMaxSequents());
-            target.setProofContextMaxChars(source.getProofContextMaxChars());
-            target.setMaxHistoryMessages(source.getMaxHistoryMessages());
-            target.setMaxHistoryChars(source.getMaxHistoryChars());
-            target.setMaxFileAttachments(source.getMaxFileAttachments());
-            target.setMaxFileSizeKB(source.getMaxFileSizeKB());
-            target.setMaxFileContentChars(source.getMaxFileContentChars());
-            target.setMaxModelListingEntries(source.getMaxModelListingEntries());
-            target.setShellEnabled(source.getShellEnabled());
-            target.setShellTimeoutSeconds(source.getShellTimeoutSeconds());
-            target.setShellMaxOutputChars(source.getShellMaxOutputChars());
-            target.setShellBlockedPatterns(
-                new java.util.ArrayList<>(source.getShellBlockedPatterns()));
-            target.setMcpServerEnabled(source.getMcpServerEnabled());
-            target.setMcpServerHost(source.getMcpServerHost());
-            target.setMcpServerPort(source.getMcpServerPort());
-            target.setMcpServerToken(source.getMcpServerToken());
-            target.setAutoScrollOutput(source.getAutoScrollOutput());
-            target.setShowToolActivity(source.getShowToolActivity());
+            LlmSettings.INSTANCE.applyFrom(ui.getModel());
         }
 
         /**
@@ -188,8 +155,8 @@ public class LlmExtension implements KeYGuiExtension, KeYGuiExtension.ContextMen
          * the main "LLM Settings" panel owns the remaining fields.
          */
         public static final class ToolsSettingsProvider implements SettingsProvider {
-            private final LlmToolsPanel ui =
-                new LlmToolsPanel(new LlmSettings(LlmSettings.INSTANCE));
+            /** The currently shown panel, bound to a fresh working copy by {@link #getPanel}. */
+            private LlmToolsPanel ui;
 
             @Override
             public String getDescription() {
@@ -198,22 +165,15 @@ public class LlmExtension implements KeYGuiExtension, KeYGuiExtension.ContextMen
 
             @Override
             public JPanel getPanel(MainWindow window) {
+                ui = new LlmToolsPanel(new LlmSettings(LlmSettings.INSTANCE));
                 return ui;
             }
 
             @Override
             public void applySettings(MainWindow window) {
-                var source = ui.getModel();
-                var target = LlmSettings.INSTANCE;
-                target.setToolsDisabled(new java.util.TreeSet<>(source.getToolsDisabled()));
-                target.setAllowedToolsWithApproval(
-                    new java.util.TreeSet<>(source.getAllowedToolsWithApproval()));
-                target.setAllowedToolsWithoutApproval(
-                    new java.util.TreeSet<>(source.getAllowedToolsWithoutApproval()));
-                target.setMcpExportedTools(
-                    new java.util.TreeSet<>(source.getMcpExportedTools()));
-                target.setMcpNotExportedTools(
-                    new java.util.TreeSet<>(source.getMcpNotExportedTools()));
+                if (ui != null) {
+                    LlmSettings.INSTANCE.applyToolSettingsFrom(ui.getModel());
+                }
             }
         }
     }
