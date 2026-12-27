@@ -277,6 +277,7 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | IS_BOOLEAN_TYPE
   | IS_SMALL_INTEGRAL_TYPE
   | HAS_BOXED_ARRAY_DIMENSION
+  | NEEDS_CALL_ARGUMENT_CONVERSION
   | HAS_ANNOTATION
   | ADD_ANNOTATION 
   | REMOVE_ANNOTATION 

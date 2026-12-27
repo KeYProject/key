@@ -1156,4 +1156,197 @@ class AutoboxingTacletTest {
         assertNoAutoboxingRuleApplied(proof, 1);
     }
 
+    @Test
+    void methodContractWrongUnboxedArgumentDoesNotClose(@TempDir Path dir) throws Exception {
+        Proof proof = proof("UnboxedArgumentRepro", """
+                public class UnboxedArgumentRepro {
+                    /*@ public normal_behavior
+                      @ ensures \\result == y;
+                      @ assignable \\nothing;
+                      @*/
+                    static int f(int y) { return y; }
+
+                    /*@ public normal_behavior
+                      @ requires k != null;
+                      @ ensures \\result == k.value + 1;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(/*@ nullable @*/ Integer k) { return f(k); }
+                }
+                """, dir);
+        assertFalse(proof.closed(), "wrong contract must not close");
+    }
+
+    @Test
+    void methodContractUnboxesArgumentValid(@TempDir Path dir) throws Exception {
+        prove("UnboxedArgumentValid", """
+                public class UnboxedArgumentValid {
+                    /*@ public normal_behavior
+                      @ ensures \\result == y;
+                      @ assignable \\nothing;
+                      @*/
+                    static int f(int y) { return y; }
+
+                    /*@ public normal_behavior
+                      @ requires k != null;
+                      @ ensures \\result == k.value;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(/*@ nullable @*/ Integer k) { return f(k); }
+                }
+                """, dir);
+    }
+
+    @Test
+    void methodContractNullUnboxingArgumentDoesNotClose(@TempDir Path dir) throws Exception {
+        Proof proof = proof("NullArgument", """
+                public class NullArgument {
+                    /*@ public normal_behavior
+                      @ ensures \\result == y;
+                      @ assignable \\nothing;
+                      @*/
+                    static int f(int y) { return y; }
+
+                    /*@ public normal_behavior
+                      @ ensures true;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(/*@ nullable @*/ Integer k) { return f(k); }
+                }
+                """, dir);
+        assertFalse(proof.closed(), "null unboxing argument must not silently verify");
+        boolean nullBranch = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(nullBranch, () -> "expected the null/false branch, got: " + proof.openGoals());
+    }
+
+    @Test
+    void methodContractBoxesArgument(@TempDir Path dir) throws Exception {
+        prove("BoxedArgument", """
+                public class BoxedArgument {
+                    /*@ public normal_behavior
+                      @ requires y != null;
+                      @ ensures \\result == y.value;
+                      @ assignable \\nothing;
+                      @*/
+                    static int f(Integer y) { return y; }
+
+                    /*@ public normal_behavior
+                      @ ensures \\result == 42;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m() { return f(42); }
+                }
+                """, dir);
+    }
+
+    @Test
+    void methodContractUnboxesStatementArgument(@TempDir Path dir) throws Exception {
+        prove("UnboxedStatementArgument", """
+                public class UnboxedStatementArgument {
+                    /*@ public normal_behavior
+                      @ requires y > 0;
+                      @ ensures true;
+                      @ assignable \\nothing;
+                      @*/
+                    static void f(int y) { }
+
+                    /*@ public normal_behavior
+                      @ requires k != null && k.value > 0;
+                      @ ensures true;
+                      @ assignable \\nothing;
+                      @*/
+                    public static void m(/*@ nullable @*/ Integer k) { f(k); }
+                }
+                """, dir);
+    }
+
+    @Test
+    void methodContractUnboxesWideningArgument(@TempDir Path dir) throws Exception {
+        prove("UnboxedWideningArgument", """
+                public class UnboxedWideningArgument {
+                    /*@ public normal_behavior
+                      @ ensures \\result == y;
+                      @ assignable \\nothing;
+                      @*/
+                    static long f(long y) { return y; }
+
+                    /*@ public normal_behavior
+                      @ requires k != null;
+                      @ ensures \\result == k.value;
+                      @ assignable \\nothing;
+                      @*/
+                    public static long m(/*@ nullable @*/ Integer k) { return f(k); }
+                }
+                """, dir);
+    }
+
+    @Test
+    void methodContractUnboxesExplicitStaticArgument(@TempDir Path dir) throws Exception {
+        prove("UnboxedExplicitStaticArgument", """
+                public class UnboxedExplicitStaticArgument {
+                    /*@ public normal_behavior
+                      @ ensures \\result == y;
+                      @ assignable \\nothing;
+                      @*/
+                    static int f(int y) { return y; }
+
+                    /*@ public normal_behavior
+                      @ requires k != null;
+                      @ ensures \\result == k.value;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(/*@ nullable @*/ Integer k) {
+                        return UnboxedExplicitStaticArgument.f(k);
+                    }
+                }
+                """, dir);
+    }
+
+    @Test
+    void constructorContractUnboxesArgument(@TempDir Path dir) throws Exception {
+        prove("ConstructorUnboxedArgument", """
+                public class ConstructorUnboxedArgument {
+                    /*@ public normal_behavior
+                      @ requires y > 0;
+                      @ ensures true;
+                      @ assignable \\nothing;
+                      @*/
+                    public ConstructorUnboxedArgument(int y) { }
+
+                    /*@ public normal_behavior
+                      @ requires k != null && k.value > 0;
+                      @ ensures true;
+                      @ assignable \\nothing;
+                      @*/
+                    public static void m(/*@ nullable @*/ Integer k) {
+                        new ConstructorUnboxedArgument(k);
+                    }
+                }
+                """, dir);
+    }
+
+    @Test
+    void methodContractUnboxesArgumentInParameterArithmetic(@TempDir Path dir) throws Exception {
+        prove("UnboxedParameterArithmetic", """
+                public class UnboxedParameterArithmetic {
+                    /*@ public normal_behavior
+                      @ ensures \\result == y + 1;
+                      @ assignable \\nothing;
+                      @*/
+                    static int f(int y) { return y + 1; }
+
+                    /*@ public normal_behavior
+                      @ requires k != null;
+                      @ ensures \\result == k.value + 1;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(/*@ nullable @*/ Integer k) { return f(k); }
+                }
+                """, dir);
+    }
+
 }

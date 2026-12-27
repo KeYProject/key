@@ -69,6 +69,7 @@ IS_INTEGRAL_OR_BOOLEAN_TYPE : '\\isIntegralOrBooleanType';
 IS_BOOLEAN_TYPE : '\\isBooleanType';
 IS_SMALL_INTEGRAL_TYPE : '\\isSmallIntegralType';
 HAS_BOXED_ARRAY_DIMENSION : '\\hasBoxedArrayDimension';
+NEEDS_CALL_ARGUMENT_CONVERSION : '\\needsCallArgumentConversion';
 NEW_DEPENDING_ON: '\\newDependingOn';
 NEW_LOCAL_VARS: '\\newLocalVars';
 NEWLABEL : '\\newLabel';

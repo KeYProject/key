@@ -65,6 +65,7 @@ public final class ProgramTransformerRegistry {
         register(byName, ExpandMethodBody.class);
         register(byName, MethodCall.class);
         register(byName, EvaluateArgs.class);
+        register(byName, PrepareCallArguments.class);
         register(byName, ConstructorCall.class);
         register(byName, SpecialConstructorCall.class);
         register(byName, PostWork.class);
