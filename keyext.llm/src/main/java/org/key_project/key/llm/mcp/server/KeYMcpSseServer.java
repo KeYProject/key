@@ -125,6 +125,16 @@ public class KeYMcpSseServer {
         if (isRunning()) {
             return;
         }
+        if (port < 0 || port > 65535) {
+            throw new IOException("invalid MCP server port: " + port + " (expected 0-65535)");
+        }
+        if (token == null || token.isBlank()) {
+            var bindHost = host == null || host.isBlank() ? "127.0.0.1" : host.trim();
+            if (!isLoopbackHost(bindHost)) {
+                throw new IOException("refusing to bind the MCP server to non-loopback host '"
+                    + bindHost + "' without an auth token; set a token or bind to 127.0.0.1");
+            }
+        }
         transport = new SseHttpServerTransportProvider(McpJsonDefaults.getMapper(), token);
         mcpServer = McpServer.sync(transport)
                 .serverInfo(SERVER_NAME, SERVER_VERSION)
@@ -145,6 +155,14 @@ public class KeYMcpSseServer {
         for (var listener : listeners) {
             listener.started(this);
         }
+    }
+
+    /**
+     * Whether the given bind host is a loopback address (localhost by name or IPv4/IPv6 loopback).
+     */
+    private static boolean isLoopbackHost(String h) {
+        return "localhost".equalsIgnoreCase(h) || "127.0.0.1".equals(h) || "::1".equals(h)
+                || "[::1]".equals(h) || h.startsWith("127.");
     }
 
     /** Stops the server, closes all sessions and releases the bound port. Idempotent. */
@@ -235,6 +253,14 @@ public class KeYMcpSseServer {
     /** Invokes a tool under the shared tool-dispatch lock and maps the outcome to an MCP result. */
     private static McpSchema.CallToolResult call(AgentTool tool,
             McpSchema.CallToolRequest request) {
+        // permissions are re-evaluated per call: the exported tool list is a snapshot from start()
+        if (!isExported(tool)) {
+            return McpSchema.CallToolResult.builder()
+                    .content(List.of(new McpSchema.TextContent("Tool '" + tool.name()
+                        + "' is disabled or not exported to MCP in the LLM settings")))
+                    .isError(true)
+                    .build();
+        }
         Object result;
         boolean isError = false;
         try {

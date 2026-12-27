@@ -55,9 +55,11 @@ public final class ScriptingTools implements AgentToolProvider {
     static final List<String> RESTRICTED_TOKENS = List.of(
         "System.exit", "System.load", "System.loadLibrary", "System.setSecurityManager",
         "Runtime.", "ProcessBuilder", "Class.forName", "ClassLoader", "java.lang.reflect",
-        "MethodHandles", "sun.misc.Unsafe", "java.nio.file", "java.io.File",
-        "java.io.FileInputStream", "java.io.FileOutputStream", "java.io.RandomAccessFile",
-        "java.net.", "java.sql.", "javax.naming", "jdk.jshell");
+        "MethodHandles", "sun.misc.Unsafe", "java.nio.file", "java.io.",
+        "java.net.", "java.sql.", "javax.naming", "jdk.jshell",
+        // wildcard imports and class literals: "import java.io.*" and System.class.getDeclared...
+        "javax.script", "java.lang.System", "getDeclaredMethod", "getDeclaredField",
+        "getDeclaredConstructor", "setAccessible", "getClass().get");
 
     /** The preamble template binding the {@code tools} facade variable (formatted with the key). */
     static final String PREAMBLE_TEMPLATE =

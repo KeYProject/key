@@ -23,6 +23,7 @@ import org.key_project.key.llm.mcp.ToolCategory;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The web tools {@code webfetch} and {@code websearch}: read-only access to public HTTP(S)
@@ -136,8 +137,8 @@ public final class WebTools implements AgentToolProvider {
                     + MAX_BODY_BYTES + " bytes): " + url;
             }
             var bounded = readBounded(body, MAX_BODY_BYTES);
-            var text = new String(bounded.bytes(), StandardCharsets.UTF_8);
             var mime = response.headers().firstValue("content-type").orElse("");
+            var text = new String(bounded.bytes(), charsetOf(mime));
             return switch (outputFormat) {
                 case "html" -> cap(text, bounded.truncated());
                 case "text" ->
@@ -327,19 +328,50 @@ public final class WebTools implements AgentToolProvider {
         var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30))
                 .header("User-Agent", "KeY-Agent/1.0 (+https://key-project.org)")
                 .header("Accept", "text/html").GET().build();
-        HttpResponse<String> response;
+        HttpResponse<java.io.InputStream> response;
         try {
-            response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            response = CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
         } catch (IOException e) {
             return "Error: web search failed: " + e.getMessage();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return "Error: web search interrupted";
         }
-        if (response.statusCode() >= 400) {
-            return "Error: the search endpoint answered with HTTP status " + response.statusCode();
+        String body;
+        boolean truncated;
+        try (var stream = response.body()) {
+            if (response.statusCode() >= 400) {
+                return "Error: the search endpoint answered with HTTP status "
+                    + response.statusCode();
+            }
+            var bounded = readBounded(stream, MAX_BODY_BYTES);
+            truncated = bounded.truncated();
+            var charset = charsetOf(
+                response.headers().firstValue("content-type").orElse(""));
+            body = new String(bounded.bytes(), charset);
+        } catch (IOException e) {
+            return "Error: the search response could not be read: " + e.getMessage();
         }
-        return parseSearchResults(response.body(), MAX_SEARCH_RESULTS);
+        return parseSearchResults(body, MAX_SEARCH_RESULTS)
+                + (truncated ? "\n... [search response truncated at 2 MB]" : "");
+    }
+
+    /** The charset declared in a {@code Content-Type} header, defaulting to UTF-8. */
+    static java.nio.charset.Charset charsetOf(@Nullable String contentType) {
+        if (contentType != null) {
+            for (var part : contentType.split(";")) {
+                var p = part.trim();
+                if (p.toLowerCase(java.util.Locale.ROOT).startsWith("charset=")) {
+                    var name = p.substring("charset=".length()).trim().replace("\"", "");
+                    try {
+                        return java.nio.charset.Charset.forName(name);
+                    } catch (Exception ignored) {
+                        // unknown charset: fall back to UTF-8
+                    }
+                }
+            }
+        }
+        return StandardCharsets.UTF_8;
     }
 
     /**

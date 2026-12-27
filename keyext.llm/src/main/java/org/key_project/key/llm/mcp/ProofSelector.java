@@ -35,17 +35,26 @@ public final class ProofSelector {
     public record ProofRef(@Nullable Proof proof, @Nullable String error) {
     }
 
+    /**
+     * The main window, or {@code null} when KeY runs headless or the window has not been created.
+     * Deliberately avoids {@code MainWindow.getInstance()}, which shows the window and exits the
+     * process in a headless JVM.
+     */
+    public static @Nullable MainWindow mainWindowOrNull() {
+        return MainWindow.hasInstance() ? MainWindow.getInstance(false) : null;
+    }
+
     /** The proof selected in the KeY GUI, or {@code null} when there is none. */
     public static @Nullable Proof selectedProof() {
-        var mediator = MainWindow.getInstance() == null ? null
-                : MainWindow.getInstance().getMediator();
+        var window = mainWindowOrNull();
+        var mediator = window == null ? null : window.getMediator();
         return mediator == null ? null : mediator.getSelectedProof();
     }
 
     /** The currently selected proof node, or {@code null}. */
     public static @Nullable Node selectedNode() {
-        var mediator = MainWindow.getInstance() == null ? null
-                : MainWindow.getInstance().getMediator();
+        var window = mainWindowOrNull();
+        var mediator = window == null ? null : window.getMediator();
         return mediator == null ? null : mediator.getSelectedNode();
     }
 
@@ -59,8 +68,8 @@ public final class ProofSelector {
      * index as listed by {@code list_proofs}), or the currently selected proof if omitted.
      */
     public static ProofRef proofRef(Map<String, Object> args) {
-        var mediator = MainWindow.getInstance() == null ? null
-                : MainWindow.getInstance().getMediator();
+        var window = mainWindowOrNull();
+        var mediator = window == null ? null : window.getMediator();
         var selected = mediator == null ? null : mediator.getSelectedProof();
         var opened = mediator == null ? List.<Proof>of() : mediator.getCurrentlyOpenedProofs();
         return selectProof(opened, selected, AgentTool.stringArg(args, "proof"));

@@ -107,12 +107,12 @@ public final class ShellTools implements AgentToolProvider {
         try {
             done = process.waitFor(timeout, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
-            process.destroyForcibly();
+            killProcessTree(process);
             Thread.currentThread().interrupt();
             return "Error: command interrupted";
         }
         if (!done) {
-            process.destroyForcibly();
+            killProcessTree(process);
             return "[Command timed out after " + timeout + " ms and was killed]";
         }
         String out;
@@ -126,6 +126,20 @@ public final class ShellTools implements AgentToolProvider {
             + ", timeout: " + timeout + " ms]";
         var body = out == null || out.isBlank() ? "(no output)" : out.stripTrailing();
         return header + "\n" + body;
+    }
+
+    /**
+     * Forcibly terminates the shell process and every descendant it spawned. Grandchildren
+     * backgrounded by the shell command would survive {@code destroyForcibly()} on the shell
+     * alone; the descendant handles are snapshotted before the shell dies (otherwise they are
+     * reparented and no longer reachable).
+     */
+    private static void killProcessTree(Process process) {
+        var descendants = process.toHandle().descendants().toList();
+        process.destroyForcibly();
+        for (var handle : descendants) {
+            handle.destroyForcibly();
+        }
     }
 
     /**

@@ -6,10 +6,13 @@ package org.key_project.key.llm.mcp.tools;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -37,6 +40,38 @@ class ShellToolsTest {
 
         assertEquals("hi", ShellTools.readBounded(
             new ByteArrayInputStream("hi".getBytes(StandardCharsets.UTF_8)), 65536));
+    }
+
+    @Test
+    void timeoutKillsTheWholeProcessTree(@TempDir java.nio.file.Path dir) throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+            Files.exists(java.nio.file.Path.of("/bin/sh")), "/bin/sh is not available");
+        var pidFile = dir.resolve("child.pid");
+        // the shell prints the pid of its backgrounded child and then waits (hits the timeout)
+        var command = "sleep 30 & echo $! > '" + pidFile.toAbsolutePath().toString()
+            + "'; wait";
+        var tool = new ShellTools().get().get(0);
+        var result =
+            String.valueOf(tool.call(java.util.Map.of("command", command, "timeout", 800)));
+        assertTrue(result.contains("timed out"), result);
+
+        long pid = -1;
+        for (int i = 0; i < 50 && pid < 0; i++) {
+            if (Files.exists(pidFile)) {
+                try {
+                    pid = Long.parseLong(Files.readString(pidFile).trim());
+                } catch (Exception ignored) {
+                    // not written completely yet
+                }
+            }
+            if (pid < 0) {
+                Thread.sleep(50);
+            }
+        }
+        assertTrue(pid > 0, "the child pid was not recorded: " + result);
+        Thread.sleep(400);
+        assertFalse(ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false),
+            "the backgrounded child process must be killed on timeout, pid=" + pid);
     }
 
     @Test

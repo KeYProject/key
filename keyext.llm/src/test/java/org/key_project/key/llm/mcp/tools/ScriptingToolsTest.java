@@ -61,6 +61,20 @@ class ScriptingToolsTest {
         assertEquals("java.nio.file", ScriptingTools.restrictedToken(
             "java.nio.file.Files.readString(Path.of(\"x\"))"));
 
+        // wildcard imports must not hide the raw file I/O classes
+        assertNotNull(ScriptingTools.restrictedToken(
+            "import java.io.*; new FileReader(\"/etc/passwd\").read()"));
+        // class literals are reflection without any of the qualified reflection tokens
+        assertNotNull(ScriptingTools.restrictedToken(
+            "System.class.getDeclaredMethod(\"exit\", int.class)"));
+        assertNotNull(ScriptingTools.restrictedToken(
+            "var f = System.class.getDeclaredField(\"props\"); f.setAccessible(true);"));
+        // static import of System hides the System.exit token text
+        assertNotNull(ScriptingTools.restrictedToken(
+            "import static java.lang.System.*; exit(0);"));
+        assertNotNull(ScriptingTools.restrictedToken(
+            "new javax.script.ScriptEngineManager()"));
+
         var result = ScriptingTools.run(session, "{\"code\":\"System.exit(0)\"}");
         assertTrue(result.startsWith("[Script rejected by the safety gate"), result);
     }

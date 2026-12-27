@@ -14,6 +14,8 @@ import java.util.function.Supplier;
 
 import com.google.gson.GsonBuilder;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The KeY-Agent's client side of the tool contract: a registry that aggregates every
@@ -98,6 +100,8 @@ public final class KeYAgentTools implements McpClient {
     public static final String TOOL_REMOVE_TACLET = "remove_taclet";
     public static final String TOOL_LIST_TOOLS = "list_tools";
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(KeYAgentTools.class);
+
     /** All registered tools, sorted by name (insertion order is otherwise load-order dependent). */
     private final TreeMap<String, AgentTool> tools = new TreeMap<>();
 
@@ -107,7 +111,12 @@ public final class KeYAgentTools implements McpClient {
                 if (tool == null || tool.name() == null || tool.name().isBlank()) {
                     continue;
                 }
-                tools.putIfAbsent(tool.name(), tool);
+                var existing = tools.putIfAbsent(tool.name(), tool);
+                if (existing != null) {
+                    LOGGER.warn("Duplicate agent tool '{}' ignored (provider {}); already provided"
+                        + " by {}", tool.name(), tool.getClass().getName(),
+                        existing.getClass().getName());
+                }
             }
         }
         // The documentation tool sees the whole registry, including itself.

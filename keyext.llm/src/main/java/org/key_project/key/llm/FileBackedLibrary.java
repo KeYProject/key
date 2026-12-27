@@ -192,9 +192,13 @@ abstract class FileBackedLibrary<E> {
                         var json = Files.readString(p, StandardCharsets.UTF_8);
                         var e = fromLegacyJson(json);
                         if (e != null) {
-                            var target = dir.resolve(nameOf(e) + MD_SUFFIX);
-                            if (!Files.exists(target)) {
-                                Files.writeString(target, toMarkdown(e), StandardCharsets.UTF_8);
+                            var legacyName = nameOf(e);
+                            if (validName(legacyName)) {
+                                var target = dir.resolve(legacyName + MD_SUFFIX);
+                                if (!Files.exists(target)) {
+                                    Files.writeString(target, toMarkdown(e),
+                                        StandardCharsets.UTF_8);
+                                }
                             }
                         }
                         Files.deleteIfExists(p);
@@ -226,6 +230,9 @@ abstract class FileBackedLibrary<E> {
      * along the search path, or {@code null} when the entry does not exist as a file.
      */
     public synchronized @Nullable Path fileOf(String name) {
+        if (!validName(name)) {
+            return null;
+        }
         for (var dir : searchDirs()) {
             var file = dir.resolve(name + MD_SUFFIX);
             if (Files.exists(file)) {
@@ -250,8 +257,19 @@ abstract class FileBackedLibrary<E> {
             var dir = searchDirs().get(0);
             Files.createDirectories(dir);
             var name = nameOf(element);
-            Files.writeString(dir.resolve(name + MD_SUFFIX), toMarkdown(element),
-                StandardCharsets.UTF_8);
+            var target = dir.resolve(name + MD_SUFFIX);
+            var temp = Files.createTempFile(dir, name + ".", ".tmp");
+            try {
+                Files.writeString(temp, toMarkdown(element), StandardCharsets.UTF_8);
+                try {
+                    Files.move(temp, target, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                    Files.move(temp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                Files.deleteIfExists(temp);
+            }
             // drop a stale legacy file of the same name
             Files.deleteIfExists(dir.resolve(name + JSON_SUFFIX));
             return null;
@@ -266,6 +284,9 @@ abstract class FileBackedLibrary<E> {
      * removed, or nothing existed) or an error text.
      */
     public synchronized String delete(String name) {
+        if (!validName(name)) {
+            return "Invalid library entry name: " + name;
+        }
         boolean any = false;
         String firstError = null;
         for (var dir : searchDirs()) {

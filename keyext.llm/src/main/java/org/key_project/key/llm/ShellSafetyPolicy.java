@@ -41,7 +41,7 @@ public final class ShellSafetyPolicy {
                 continue;
             }
             try {
-                compiled.add(Pattern.compile(p));
+                compiled.add(Pattern.compile(p, Pattern.CASE_INSENSITIVE));
             } catch (Exception e) {
                 // ignore invalid user-defined patterns
             }

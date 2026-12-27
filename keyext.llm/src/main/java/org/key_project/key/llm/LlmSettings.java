@@ -24,11 +24,14 @@ public class LlmSettings extends AbstractPropertiesSettings {
 
     /** Default blocklist injected into {@code shellBlockedPatterns} on first use. */
     public static final List<String> DEFAULT_SHELL_BLOCKED_PATTERNS = List.of(
-        "\\brm\\s+(-\\w+\\s+)*-rf?\\b", "\\bmkfs(\\.[a-zA-Z0-9]+)?\\b",
+        "\\brm\\s+(-\\w+\\s+)*(--recursive\\b|-\\w*r\\w*\\b)", "\\bmkfs(\\.[a-zA-Z0-9]+)?\\b",
         "\\bdd\\b[^\\n]*\\bof=/dev/",
         "\\bshutdown\\b", "\\breboot\\b", "\\bhalt\\b", "\\bpoweroff\\b", "\\bsudo\\b",
         "\\bdoas\\b",
-        "\\bsu\\s+-", "\\bpkexec\\b", "(curl|wget).*\\|\\s*(sh|bash|zsh)", "\\b:(\\s|{)+\\(\\)",
+        "\\bsu\\s+-", "\\bpkexec\\b",
+        "(curl|wget).*(\\|\\s*(sh|bash|zsh)|&&\\s*(sh|bash|zsh)\\b)",
+        "\\b(sh|bash|zsh)\\s+<\\(\\s*(curl|wget)\\b",
+        "\\b:(\\s|{)+\\(\\)",
         "\\bchmod\\s+-R\\s+\\S*\\s+(/|/etc|/usr|/boot)");
 
     /** The default HTML search endpoint of the {@code websearch} tool (DuckDuckGo Lite). */
@@ -180,6 +183,14 @@ public class LlmSettings extends AbstractPropertiesSettings {
     /** Copy constructor; copies all persisted values from {@code other}. */
     public LlmSettings(LlmSettings other) {
         this();
+        applyFrom(other);
+    }
+
+    /**
+     * Copies every persisted LLM setting from {@code other} into this instance. The settings
+     * dialog applies its working copy with this method, so no field can be forgotten.
+     */
+    public void applyFrom(LlmSettings other) {
         setApiEndpoint(other.getApiEndpoint());
         setAuthToken(other.getAuthToken());
         setDefaultModel(other.getDefaultModel());
@@ -230,6 +241,21 @@ public class LlmSettings extends AbstractPropertiesSettings {
         setMcpNotExportedTools(new TreeSet<>(other.getMcpNotExportedTools()));
         setAutoScrollOutput(other.getAutoScrollOutput());
         setShowToolActivity(other.getShowToolActivity());
+    }
+
+    /**
+     * Copies only the tool-related sets (permissions, backgrounding, MCP export overrides) from
+     * {@code other}. Used by the "Tools" settings panel, which owns these sets but none of the
+     * other settings.
+     */
+    public void applyToolSettingsFrom(LlmSettings other) {
+        setToolsDisabled(new TreeSet<>(other.getToolsDisabled()));
+        setAllowedToolsWithApproval(new TreeSet<>(other.getAllowedToolsWithApproval()));
+        setAllowedToolsWithoutApproval(new TreeSet<>(other.getAllowedToolsWithoutApproval()));
+        setBackgroundToolsEnabled(new TreeSet<>(other.getBackgroundToolsEnabled()));
+        setBackgroundToolsDisabled(new TreeSet<>(other.getBackgroundToolsDisabled()));
+        setMcpExportedTools(new TreeSet<>(other.getMcpExportedTools()));
+        setMcpNotExportedTools(new TreeSet<>(other.getMcpNotExportedTools()));
     }
 
     // --- plain accessors ---
@@ -694,6 +720,9 @@ public class LlmSettings extends AbstractPropertiesSettings {
      * @param metadataDefault whether the tool is exported to the MCP server by default
      */
     public boolean isExportedToMCP(String toolName, boolean metadataDefault) {
+        if (getToolsDisabled().contains(toolName)) {
+            return false; // a disabled tool is never exported, not even via an explicit override
+        }
         if (mcpNotExportedTools.get().contains(toolName)) {
             return false;
         }

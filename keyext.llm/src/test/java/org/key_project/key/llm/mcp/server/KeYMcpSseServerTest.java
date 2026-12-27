@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -96,6 +97,45 @@ class KeYMcpSseServerTest {
         } finally {
             client.close();
         }
+    }
+
+    @Test
+    void disablingAnExportedToolTakesEffectWhileTheServerRuns() throws Exception {
+        server = new KeYMcpSseServer("127.0.0.1", 0, null, new KeYAgentTools());
+        server.start();
+
+        var transport = HttpClientSseClientTransport.builder(server.getSseEndpoint()).build();
+        var client = io.modelcontextprotocol.client.McpClient.sync(transport)
+                .clientInfo(new McpSchema.Implementation("KeYMcpSseServerTest", "1.0"))
+                .build();
+        try {
+            client.initialize();
+            LlmSettings.INSTANCE.setToolsDisabled(
+                new TreeSet<>(java.util.Set.of(TestAgentToolProvider.EXTRA_TOOL)));
+
+            var result = client.callTool(McpSchema.CallToolRequest
+                    .builder(TestAgentToolProvider.EXTRA_TOOL).arguments(Map.of("x", "hello"))
+                    .build());
+            assertNotNull(result);
+            assertTrue(Boolean.TRUE.equals(result.isError()),
+                "the call must be rejected after the tool was disabled: " + result);
+        } finally {
+            client.close();
+        }
+    }
+
+    @Test
+    void refusesNonLoopbackBindWithoutAToken() {
+        var nonLoopback = new KeYMcpSseServer("0.0.0.0", 0, null, new KeYAgentTools());
+        assertThrows(java.io.IOException.class, nonLoopback::start,
+            "binding to a non-loopback address without a token must be refused");
+    }
+
+    @Test
+    void refusesAnInvalidPort() {
+        var badPort = new KeYMcpSseServer("127.0.0.1", 99999, null, new KeYAgentTools());
+        assertThrows(java.io.IOException.class, badPort::start,
+            "an out-of-range port must be reported as an IO error");
     }
 
     @Test

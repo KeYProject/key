@@ -203,9 +203,14 @@ public class SseHttpServerTransportProvider implements McpServerTransportProvide
             return true;
         }
         String auth = exchange.getRequestHeaders().getFirst("Authorization");
-        if (auth != null && auth.startsWith("Bearer ")
-                && token.equals(auth.substring("Bearer ".length()))) {
-            return true;
+        if (auth != null && auth.startsWith("Bearer ")) {
+            // constant-time comparison: the endpoint may be bound beyond loopback
+            var expected = token.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            var provided = auth.substring("Bearer ".length())
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (java.security.MessageDigest.isEqual(expected, provided)) {
+                return true;
+            }
         }
         exchange.sendResponseHeaders(HttpURLConnection.HTTP_UNAUTHORIZED, -1);
         exchange.close();
@@ -245,6 +250,11 @@ public class SseHttpServerTransportProvider implements McpServerTransportProvide
             logger.debug("KeY MCP server: SSE session {} closed by peer", sessionId);
         } finally {
             sessions.remove(sessionId);
+            try {
+                session.closeGracefully().block(java.time.Duration.ofSeconds(1));
+            } catch (Exception ignored) {
+                // the SDK session may already be closed
+            }
             try {
                 out.close();
             } catch (IOException ignored) {

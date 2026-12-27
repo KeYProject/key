@@ -18,6 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -129,6 +130,38 @@ class LibrarySearchPathTest {
         assertTrue(Files.exists(dirB.resolve("shared.md")),
             "the shadowed file must be kept (it belongs to another directory)");
         assertEquals("updated", SkillLibrary.INSTANCE.get("shared").instructions());
+    }
+
+    @Test
+    void fileOfAndDeleteRejectNamesEscapingTheLibraryDirectory() throws IOException {
+        var dirA = Files.createDirectories(tempDir.resolve("skills-a"));
+        setSkillPath(dirA.toString());
+        Files.writeString(tempDir.resolve("escaped.md"), "keep me");
+
+        assertNull(SkillLibrary.INSTANCE.fileOf("../escaped"),
+            "fileOf must not resolve a name escaping the library directory");
+        assertNotNull(SkillLibrary.INSTANCE.delete("../escaped"),
+            "delete must refuse a name escaping the library directory");
+        assertTrue(Files.exists(tempDir.resolve("escaped.md")),
+            "delete must not remove files outside the library directory");
+    }
+
+    @Test
+    void deleteRejectsFrontMatterNameEscapingTheLibraryDirectory() throws IOException {
+        var dirA = Files.createDirectories(tempDir.resolve("skills-a"));
+        setSkillPath(dirA.toString());
+        Files.writeString(dirA.resolve("sneaky.md"),
+            "---\nname: ../escaped\ndescription: x\nenabled: true\n---\nbody");
+        Files.writeString(tempDir.resolve("escaped.md"), "keep me");
+
+        var sneaky = SkillLibrary.INSTANCE.all().stream()
+                .filter(s -> s.name().equals("../escaped")).findFirst().orElse(null);
+        if (sneaky != null) {
+            SkillLibrary.INSTANCE.delete(sneaky.name());
+        }
+        assertTrue(Files.exists(tempDir.resolve("escaped.md")),
+            "deleting an entry whose front-matter name escapes the library must not touch"
+                + " files outside the library directory");
     }
 
     @Test

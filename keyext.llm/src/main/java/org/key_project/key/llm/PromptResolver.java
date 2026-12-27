@@ -225,15 +225,9 @@ public final class PromptResolver {
         }
         Path resolved = FileAccess.resolveInModel(proof, pathName);
         if (resolved == null) {
-            // maybe the reference is an absolute file URI?
-            try {
-                resolved = Path.of(pathName);
-            } catch (IllegalArgumentException e) {
-                resolved = null;
-            }
-            if (resolved == null) {
-                return "[file not found: " + pathName + "]";
-            }
+            // absolute paths outside the model directory and .. escapes are rejected; do not
+            // fall back to the raw path (that would defeat the jail)
+            return "[file not found inside the model directory: " + pathName + "]";
         }
         if (FileAccess.isBinary(pathName)) {
             return "[binary file, not embedded: " + pathName + "]";

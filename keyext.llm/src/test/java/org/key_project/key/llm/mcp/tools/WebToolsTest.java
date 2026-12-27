@@ -27,6 +27,36 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WebToolsTest {
 
+    // ------------------------------------------------------------------ network behaviour
+
+    @Test
+    void webfetchHonorsTheContentTypeCharset() throws Exception {
+        var server = com.sun.net.httpserver.HttpServer
+                .create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/latin", ex -> {
+            byte[] body = "<html><body>caf\u00e9</body></html>"
+                    .getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+            ex.getResponseHeaders().add("Content-Type", "text/html; charset=ISO-8859-1");
+            ex.sendResponseHeaders(200, body.length);
+            try (var os = ex.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+        try {
+            String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/latin";
+            var tool = new WebTools().get().stream()
+                    .filter(t -> t.name().equals(KeYAgentTools.TOOL_WEBFETCH)).findFirst()
+                    .orElseThrow();
+            String result =
+                String.valueOf(tool.call(java.util.Map.of("url", url, "format", "html")));
+            assertTrue(result.contains("caf\u00e9"),
+                "the charset from Content-Type must be honored: " + result);
+        } finally {
+            server.stop(0);
+        }
+    }
+
     // ------------------------------------------------------------------ html conversion
 
     @Test

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -120,28 +121,93 @@ public final class FileAccess {
 
     /**
      * Resolves a possibly relative path against the model jail. Returns {@code null} if the
-     * resolved path escapes the jail (or the jail is unavailable).
+     * resolved path escapes the jail (or the jail is unavailable), lexically or via symlinks.
      */
     public static @Nullable Path resolveInModel(@Nullable Proof proof, String requested) {
         var root = modelRoot(proof);
         if (root == null) {
             return null;
         }
-        Path resolved;
-        var req = Path.of(requested);
-        if (req.isAbsolute()) {
-            resolved = req.normalize();
-        } else {
-            resolved = root.resolve(req).normalize();
+        return resolveInRoot(root, requested);
+    }
+
+    /**
+     * Resolves {@code requested} against the given jail root and verifies containment on the
+     * resolved real path: {@code ..} segments, absolute paths outside the root and symlinks
+     * pointing outside the root (including dangling symlinks and symlinked parent directories of
+     * files that do not exist yet) are rejected. Returns {@code null} when the path escapes.
+     */
+    static @Nullable Path resolveInRoot(Path root, String requested) {
+        Path rootAbs = root.toAbsolutePath().normalize();
+        Path rootReal;
+        try {
+            rootReal = rootAbs.toRealPath();
+        } catch (IOException e) {
+            // jail does not exist yet: fall back to the lexical root
+            rootReal = rootAbs;
         }
-        if (!resolved.startsWith(root)) {
+        Path req;
+        try {
+            req = Path.of(requested);
+        } catch (java.nio.file.InvalidPathException e) {
+            return null;
+        }
+        Path resolved = req.isAbsolute() ? req.normalize() : rootAbs.resolve(req).normalize();
+        if (!resolved.startsWith(rootAbs) && !resolved.startsWith(rootReal)) {
+            return null;
+        }
+        Path real = realPathAllowingMissing(resolved);
+        if (real == null || !real.startsWith(rootReal)) {
             return null;
         }
         return resolved;
     }
 
+    /**
+     * Resolves all symlinks of {@code path} even if the path (or some of its parents) does not
+     * exist yet: the existing ancestor prefix is resolved via {@code toRealPath()} (which fails
+     * for dangling symlinks, causing rejection) and the missing suffix is appended.
+     */
+    private static @Nullable Path realPathAllowingMissing(Path path) {
+        Path existing = path;
+        var missing = new ArrayDeque<Path>();
+        while (existing != null
+                && !Files.exists(existing, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            missing.addFirst(existing.getFileName());
+            existing = existing.getParent();
+        }
+        if (existing == null) {
+            return null;
+        }
+        Path real;
+        try {
+            real = existing.toRealPath();
+        } catch (IOException e) {
+            // dangling symlink or unreadable prefix
+            return null;
+        }
+        for (Path part : missing) {
+            real = real.resolve(part);
+        }
+        return real.normalize();
+    }
+
     /** Reads a text file, bounded to the settings' size and character caps. */
     public static String readText(Path path) throws IOException {
+        var text = readTextComplete(path);
+        int cap = Math.max(1, LlmSettings.INSTANCE.getMaxFileContentChars());
+        if (text.length() > cap) {
+            text = text.substring(0, cap) + "\n... [truncated]";
+        }
+        return text;
+    }
+
+    /**
+     * Reads a text file bounded only by the size cap ({@link LlmSettings#getMaxFileSizeKB()},
+     * no character cap). Used by the {@code read} and {@code grep} tools, which apply their own
+     * line/size bounds; the prompt-embedding path ({@link #readText}) still caps characters.
+     */
+    public static String readTextComplete(Path path) throws IOException {
         if (!Files.isRegularFile(path)) {
             throw new IOException("not a regular file: " + path);
         }
@@ -149,12 +215,7 @@ public final class FileAccess {
         if (Files.size(path) > maxBytes) {
             throw new IOException("file larger than maxFileSizeKB");
         }
-        var text = Files.readString(path, StandardCharsets.UTF_8);
-        int cap = Math.max(1, LlmSettings.INSTANCE.getMaxFileContentChars());
-        if (text.length() > cap) {
-            text = text.substring(0, cap) + "\n... [truncated]";
-        }
-        return text;
+        return Files.readString(path, StandardCharsets.UTF_8);
     }
 
     /** Whether a file is considered binary (by extension) and not offered for reading. */

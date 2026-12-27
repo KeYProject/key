@@ -229,7 +229,7 @@ public class McpClientStdio implements McpClient {
             logger.warn("Failed to close the MCP client cleanly", e);
         }
         try {
-            transport.closeGracefully().block();
+            transport.closeGracefully().block(java.time.Duration.ofSeconds(5));
         } catch (Exception e) {
             logger.warn("Failed to close the MCP transport cleanly", e);
         }
