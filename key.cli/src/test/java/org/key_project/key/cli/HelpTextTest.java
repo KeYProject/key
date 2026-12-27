@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.key.cli;
 
+import java.util.Objects;
+
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
 
@@ -29,7 +31,8 @@ class HelpTextTest {
 
     @Test
     void scriptUsageExplainsItsCommandLanguage() {
-        CommandLine script = Main.createCommandLine().getSubcommands().get("script");
+        CommandLine script = Objects.requireNonNull(
+            Main.createCommandLine().getSubcommands().get("script"), "script subcommand");
 
         assertThat(script.getUsageMessage())
                 .contains("proceed", "apply", "auto", "assert-closed", "print-open-goals");
@@ -37,7 +40,8 @@ class HelpTextTest {
 
     @Test
     void settingsUsageExplainsTheFormatAndKeys() {
-        CommandLine prove = Main.createCommandLine().getSubcommands().get("prove");
+        CommandLine prove = Objects.requireNonNull(
+            Main.createCommandLine().getSubcommands().get("prove"), "prove subcommand");
 
         assertThat(prove.getUsageMessage())
                 .contains("flat JSON", "intRules", "integerSimplificationRules");
