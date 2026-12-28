@@ -11,7 +11,7 @@ Remove the heterogeneous `ExtList` plumbing from the hand-written KeY Java AST a
 - Give AST nodes typed canonical constructors and copy constructors that preserve metadata (position, comments, attached JML, flags/kinds/dimensions) while replacing changed fields.
 - Replace `ExtList` in AST visitors with a typed child-result frame stack that reads results by explicit child position/type, not by scanning heterogeneous objects.
 - Replace `ExtList` parameters in term translation (`LDT.translateTerm`, `ProgramInLogic.convertToProgram`) and loader helpers with typed lists/expressions.
-- Enforce AST immutability: all AST state fields final, no mutation methods on syntax nodes, no leaked mutable arrays, and a reflection-based regression test covering the AST packages.
+- Enforce AST immutability: all AST state fields final, no mutation methods on syntax nodes, no leaked mutable arrays, and a reflection-based regression test covering the AST syntax node classes.
 
 ## Non-goals
 
@@ -19,6 +19,7 @@ Remove the heterogeneous `ExtList` plumbing from the hand-written KeY Java AST a
 - Adopting Lombok in this pass. `@Value` makes classes final and clashes with the AST's abstract hierarchy, custom `equals`/`hashCode`/visitor code, and the EISOP/NullAway annotation-processor build. The explicit-constructor design gives the same guarantees without that risk; a builder/Lombok layer can be evaluated later.
 - Making `KeYJavaType` immutable. It is a loader-time mutable type explicitly documented as non-immutable and used cyclically during type loading; changing it needs a separate loader redesign.
 - Making `SourceData` immutable. It is a mutable matching cursor, not an AST node.
+- Making rule metaconstruct transformation state immutable. Classes such as `MethodCall`, `ReplaceWhileLoop`, and `WhileInvariantTransformation` extend/implement AST types but hold per-run working state; they are transformer objects, not AST value nodes.
 - Changing AST equality/hash-code semantics beyond removing incidental mutable state.
 
 ## Constraints
@@ -46,9 +47,9 @@ Remove the heterogeneous `ExtList` plumbing from the hand-written KeY Java AST a
 
 ### Visitors
 
-- Replace `CreatingASTVisitor`'s `Deque<ExtList>` change-list with a package-private frame holding the original node, original position, an ordered `List<ProgramElement>` of child results, and a changed flag. Child results are appended in traversal order; `addChildren` appends several results for list containers.
+- Replace `CreatingASTVisitor`'s `Deque<ExtList>` change-list with a shared `ChangeFrame` type in `de.uka.ilkd.key.java.visitor` holding the original node, original position, an ordered `List<ProgramElement>` of child results, and a changed flag. Child results are appended in traversal order; `addChildren` appends several results for list containers. `CreatingASTVisitor` exposes it as a protected nested type/accessors so in-repo subclasses outside the package (e.g. in `rule.metaconstruct`) can use it without exposing `ExtList`-style type scanning.
 - Each node action reads its child results explicitly by position/type (using small helpers that check type and count) and constructs the replacement with the canonical/copy constructor. No type-based scanning (`get(Class)`, `removeFirstOccurrence`) and no `Object` storage.
-- Update all subclasses and duplicated visitor loops: `CreatingASTVisitor`, `FieldReplaceVisitor`, `ProgramReplaceVisitor`, `ProgVarReplaceVisitor`, `ProgramElementReplacer`, `InnerBreakAndContinueReplacer`, `OuterBreakContinueAndReturnReplacer`, `ForToWhileTransformation`, `ReplaceWhileLoop`, `WhileInvariantTransformation`, `WhileLoopTransformation`, and the anonymous visitors in `JavaTools`.
+- Update all subclasses and duplicated visitor loops: `CreatingASTVisitor`, `FieldReplaceVisitor`, `ProgramReplaceVisitor`, `ProgVarReplaceVisitor`, `ProgramElementReplacer`, `InnerBreakAndContinueReplacer`, `OuterBreakContinueAndReturnReplacer`, `ForToWhileTransformation`, `ReplaceWhileLoop`, `WhileInvariantTransformation`, `WhileLoopTransformation`, and the anonymous visitors in `JavaTools`. `WhileLoopTransformation` (which does not extend `CreatingASTVisitor`) uses the same ordered `List<ProgramElement>` frame approach locally. Source compatibility for the old protected `Deque<ExtList> stack` is not required; all in-repo subclasses are migrated.
 - Position preservation (`preservesPositionInfo`) and metadata preservation are handled explicitly through the copy constructors/metadata getters rather than smuggled through the child list.
 
 ### Factory and term translation
@@ -64,8 +65,8 @@ Remove the heterogeneous `ExtList` plumbing from the hand-written KeY Java AST a
   - `JavaProgramElement.hashCode` cache removed or moved to a non-observable immutable mechanism; do not mutate nodes.
   - `PrimitiveType.arrayElementName` and `ArrayDeclaration.altNameRepresentation` caches removed (computed on demand).
   - `MethodBodyStatement.method`: preserve copy semantics via a final field set at construction/from source; resolution returns the method without mutating the node.
-- Defensive-copy mutable arrays returned from AST getters (notably comments) and never expose internal mutable arrays.
-- Add a JUnit test that reflects over AST syntax classes in `de.uka.ilkd.key.java.ast` (excluding documented loader/matching types `KeYJavaType`, `SourceData`, and `PositionInfo` if kept separate) and asserts every instance field is final and public mutators are absent. Add focused copy-constructor tests proving changed children take effect while metadata/aux fields are preserved.
+- Defensive-copy mutable arrays returned from AST getters (notably comments) and never expose internal mutable arrays, including `ProgramElementName` in `de.uka.ilkd.key.logic` (an AST terminal child).
+- Add a JUnit test that reflects over AST syntax classes in `de.uka.ilkd.key.java.ast` plus `ProgramElementName` and `ProgramTransformer` (the AST base, whose fields are already final), excluding documented loader/matching types (`KeYJavaType`, `SourceData`), `PositionInfo` if made immutable separately, and rule metaconstruct transformer objects that carry per-run state. The test asserts every AST state field is final and public mutators are absent. Add focused copy-constructor tests proving changed children take effect while metadata/aux fields are preserved.
 
 ## Validation
 
