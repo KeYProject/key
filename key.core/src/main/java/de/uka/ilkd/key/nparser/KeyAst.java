@@ -13,10 +13,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.ast.reference.TypeRef;
-import de.uka.ilkd.key.logic.ProgramElementName;
-import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.nparser.builder.BuilderHelpers;
 import de.uka.ilkd.key.nparser.builder.ChoiceFinder;
 import de.uka.ilkd.key.nparser.builder.FindProblemInformation;
@@ -26,16 +22,11 @@ import de.uka.ilkd.key.scripts.ScriptBlock;
 import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofSettings;
-import de.uka.ilkd.key.speclang.njml.JmlAst;
-import de.uka.ilkd.key.speclang.njml.JmlIO;
 
-import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;
 
-import com.github.javaparser.ast.NodeList;
-import com.github.javaparser.ast.jml.proof.*;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -214,143 +205,6 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     + ctx.start.getTokenSource().getSourceName());
         }
     }
-
-    public static class SetStatementContext {
-        private final com.github.javaparser.ast.expr.AssignExpr assign;
-
-        public SetStatementContext(com.github.javaparser.ast.expr.AssignExpr assign) {
-            this.assign = assign;
-        }
-
-        public Expression getAssignee() {
-            return new Expression(assign.getTarget());
-        }
-
-        public Expression getValue() {
-            return new Expression(assign.getValue());
-        }
-
-        public Location getStartLocation() {
-            return new JmlAst(assign).getLocation();
-        }
-
-        public String getText() {
-            return "set " + assign + ";";
-        }
-    }
-
-    public static class Expression {
-        private final com.github.javaparser.ast.expr.Expression node;
-
-        public Expression(com.github.javaparser.ast.expr.Expression node) {
-            this.node = node;
-        }
-
-        public com.github.javaparser.ast.expr.Expression getNode() {
-            return node;
-        }
-
-        public String getText() {
-            return node.toString();
-        }
-
-        @Override
-        public String toString() {
-            return node.toString();
-        }
-    }
-
-    public static class JMLProofScript {
-        private final NodeList<JmlProofStmt> statements;
-        private ImmutableList<LocationVariable> obtainedProgramVars;
-        private ImmutableList<KeyAst.Expression> collectedTerms;
-
-        public JMLProofScript(NodeList<JmlProofStmt> statements) {
-            this.statements = statements;
-        }
-
-        public static JMLProofScript fromScript(NodeList<JmlProofStmt> statements) {
-            if (statements == null || statements.isEmpty()) {
-                return null;
-            }
-            return new JMLProofScript(statements);
-        }
-
-        public NodeList<JmlProofStmt> getStatements() {
-            return statements;
-        }
-
-        private void collectObtained(JmlIO io, JmlProofStmt stmt,
-                java.util.List<LocationVariable> collected) {
-            if (stmt instanceof JmlProofObtainStmt obtain) {
-                KeYJavaType type = io.translateType(new JmlAst(obtain.getType()));
-                ProgramElementName name = new ProgramElementName(obtain.getVar().getIdentifier());
-                collected.add(new LocationVariable(name, new TypeRef(type), true));
-                for (JmlProofStmt suffix : obtain.getSuffix()) {
-                    collectObtained(io, suffix, collected);
-                }
-            } else if (stmt instanceof JmlProofCmdStmt cmd) {
-                for (JmlProofStmt suffix : cmd.getSuffix()) {
-                    collectObtained(io, suffix, collected);
-                }
-            } else if (stmt instanceof JmlProofCaseStmt proofCase) {
-                for (JmlProofStmt child : proofCase.getCommands()) {
-                    collectObtained(io, child, collected);
-                }
-            }
-        }
-
-        public ImmutableList<LocationVariable> getObtainedProgramVars(JmlIO io) {
-            if (obtainedProgramVars == null) {
-                ImmutableList<LocationVariable> result = ImmutableList.of();
-                java.util.List<LocationVariable> collected = new java.util.ArrayList<>();
-                for (JmlProofStmt stmt : statements) {
-                    collectObtained(io, stmt, collected);
-                }
-                for (LocationVariable v : collected) {
-                    result = result.prepend(v);
-                }
-                obtainedProgramVars = result;
-            }
-            return obtainedProgramVars;
-        }
-
-        public @NonNull ImmutableList<KeyAst.Expression> collectTerms() {
-            if (collectedTerms == null) {
-                ImmutableList<KeyAst.Expression> result = ImmutableList.of();
-                for (JmlProofStmt stmt : statements) {
-                    result = collectTermsInto(stmt, result);
-                }
-                collectedTerms = result;
-            }
-            return collectedTerms;
-        }
-
-        private ImmutableList<KeyAst.Expression> collectTermsInto(JmlProofStmt stmt,
-                ImmutableList<KeyAst.Expression> acc) {
-            if (stmt instanceof JmlProofObtainStmt obtain) {
-                if (obtain.getValue().isPresent()) {
-                    acc = acc.append(new KeyAst.Expression(obtain.getValue().get()));
-                }
-                for (JmlProofStmt suffix : obtain.getSuffix()) {
-                    acc = collectTermsInto(suffix, acc);
-                }
-            } else if (stmt instanceof JmlProofCmdStmt cmd) {
-                for (JmlProofArg arg : cmd.getArgs()) {
-                    acc = acc.append(new KeyAst.Expression(arg.getExpr()));
-                }
-                for (JmlProofStmt suffix : cmd.getSuffix()) {
-                    acc = collectTermsInto(suffix, acc);
-                }
-            } else if (stmt instanceof JmlProofCaseStmt proofCase) {
-                for (JmlProofStmt child : proofCase.getCommands()) {
-                    acc = collectTermsInto(child, acc);
-                }
-            }
-            return acc;
-        }
-    }
-
 
     public static class Term extends KeyAst<JavaKeYParser.TermContext> {
         Term(JavaKeYParser.TermContext ctx) {

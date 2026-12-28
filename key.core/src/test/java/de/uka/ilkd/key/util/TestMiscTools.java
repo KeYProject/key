@@ -23,7 +23,6 @@ import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.SetStatement;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.op.*;
-import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.rule.TacletForTests;
 import de.uka.ilkd.key.speclang.JmlStatementSpec;
 import de.uka.ilkd.key.speclang.jml.translation.ProgramVariableCollection;
@@ -207,13 +206,12 @@ public class TestMiscTools {
             new com.github.javaparser.ast.expr.NameExpr("z"),
             new com.github.javaparser.ast.expr.IntegerLiteralExpr("1"),
             com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN);
-        var setCtx = new KeyAst.SetStatementContext(assign);
-        var stmt2 = new SetStatement(setCtx, null);
+        var stmt2 = new SetStatement(assign, null);
         var pv = new ProgramVariableCollection();
         var objKjt = services.getJavaInfo().getJavaLangObject();
         var io = new JmlIO(services).classType(objKjt).specMathMode(SpecMathMode.BIGINT);
-        var value = io.translateTerm(new JmlAst(stmt2.getParserContext().getValue().getNode()));
-        stmt2.setSpec(new JmlStatementSpec(pv,
+        var value = io.translateTerm(new JmlAst(stmt2.getAssignment().getValue()));
+        services.getSpecificationStore().setStatementSpec(stmt2, new JmlStatementSpec(pv,
             ImmutableList.of(services.getTermBuilder().var(z), value)));
         var block = new StatementBlock(stmt1, stmt2);
         var outs = MiscTools.getLocalOuts(block, services);

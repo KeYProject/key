@@ -101,6 +101,11 @@ public class Services implements TermServices, LogicServices, ProofServices {
      */
     private LimitedObservers limitedObservers;
 
+    /**
+     * Fallback specification store for services without an activated Java service.
+     */
+    private final SpecificationStore localSpecificationStore = new SpecificationStore();
+
 
     /*
      * the Java model (with all paths)
@@ -196,6 +201,16 @@ public class Services implements TermServices, LogicServices, ProofServices {
         this.termBuilder = new TermBuilder(new TermFactory(caches.getTermFactoryCache()), this);
         this.termBuilderWithoutCache = new TermBuilder(new TermFactory(), this);
         this.originFactory = s.originFactory;
+    }
+
+    /**
+     * Returns the environment-scoped store of translated specifications attached to Java AST
+     * nodes.
+     *
+     * @return the specification store
+     */
+    public SpecificationStore getSpecificationStore() {
+        return javaService == null ? localSpecificationStore : javaService.getSpecificationStore();
     }
 
     public Services getOverlay(NamespaceSet namespaces) {

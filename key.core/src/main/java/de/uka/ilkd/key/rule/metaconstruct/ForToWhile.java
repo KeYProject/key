@@ -119,7 +119,7 @@ public class ForToWhile extends ProgramTransformer {
      */
     private static @Nullable LoopSpecification findSourceLoopInvariant(
             LoopStatement loop,
-            SVInstantiations svInst) {
+            SVInstantiations svInst, Services services) {
         var context = svInst.getContextInstantiation();
         if (context == null || context.activeStatementContext() == null) {
             return null;
@@ -137,8 +137,9 @@ public class ForToWhile extends ProgramTransformer {
         collector.start();
         for (var node : collector.getNodes()) {
             var candidate = (LoopStatement) node;
-            if ((candidate.getLoopInvariant() != null
-                    || candidate.getExpandedLoopInvariant() != null)
+            var specs = services.getSpecificationStore();
+            if ((specs.getLoopInvariant(candidate) != null
+                    || specs.getExpandedLoopInvariant(candidate) != null)
                     && loopKey(candidate).equals(key)) {
                 if (match != null) {
                     return null;
@@ -149,9 +150,10 @@ public class ForToWhile extends ProgramTransformer {
         if (match == null) {
             return null;
         }
-        return match.getExpandedLoopInvariant() != null
-                ? match.getExpandedLoopInvariant()
-                : match.getLoopInvariant();
+        var specs = services.getSpecificationStore();
+        return specs.getExpandedLoopInvariant(match) != null
+                ? specs.getExpandedLoopInvariant(match)
+                : specs.getLoopInvariant(match);
     }
 
     /**
@@ -163,14 +165,15 @@ public class ForToWhile extends ProgramTransformer {
      * @param svInst the current instantiations
      * @return the active loop specification, or {@code null} if there is none
      */
-    private static @Nullable LoopSpecification activeLoopInvariant(SVInstantiations svInst) {
+    private static @Nullable LoopSpecification activeLoopInvariant(SVInstantiations svInst,
+            Services services) {
         var context = svInst.getContextInstantiation();
         if (context == null || !(context.program() instanceof StatementBlock program)) {
             return null;
         }
         SourceElement active = JavaTools.getActiveStatement(JavaBlock.createJavaBlock(program));
         if (active instanceof LoopStatement loop) {
-            return loop.getLoopInvariant();
+            return services.getSpecificationStore().getLoopInvariant(loop);
         }
         return null;
     }
@@ -183,7 +186,7 @@ public class ForToWhile extends ProgramTransformer {
      * @return the enhanced-for invariant, or {@code null}
      */
     private static @Nullable LoopSpecification sourceEnhancedForInvariant(
-            SVInstantiations svInst) {
+            SVInstantiations svInst, Services services) {
         var context = svInst.getContextInstantiation();
         if (context == null || context.activeStatementContext() == null) {
             return null;
@@ -196,7 +199,8 @@ public class ForToWhile extends ProgramTransformer {
         collector.start();
         LoopSpecification result = null;
         for (var node : collector.getNodes()) {
-            var inv = ((EnhancedFor) node).getLoopInvariant();
+            var inv = services.getSpecificationStore()
+                    .getLoopInvariant((EnhancedFor) node);
             if (inv != null) {
                 if (result != null) {
                     return null;
@@ -237,16 +241,16 @@ public class ForToWhile extends ProgramTransformer {
             }
         }
         if (pe instanceof LoopStatement loop) {
-            if (loop.getLoopInvariant() == null) {
-                sourceInvariant = activeLoopInvariant(svInst);
+            if (services.getSpecificationStore().getLoopInvariant(loop) == null) {
+                sourceInvariant = activeLoopInvariant(svInst, services);
                 if (sourceInvariant == null) {
-                    sourceInvariant = findSourceLoopInvariant(loop, svInst);
+                    sourceInvariant = findSourceLoopInvariant(loop, svInst, services);
                 }
             } else {
                 // Enhanced-for elimination can attach an invariant whose terms still refer to
                 // the source array variable. Remember that variable so the for-to-while
                 // remapping can translate it to the generated array copy.
-                var enhancedForInvariant = sourceEnhancedForInvariant(svInst);
+                var enhancedForInvariant = sourceEnhancedForInvariant(svInst, services);
                 if (enhancedForInvariant != null
                         && enhancedForInvariant.getLoop() instanceof EnhancedFor ef
                         && ef.getGuardExpression() instanceof ProgramVariable pv) {

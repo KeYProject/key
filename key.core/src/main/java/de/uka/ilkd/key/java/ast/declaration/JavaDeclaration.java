@@ -17,17 +17,12 @@
 
 package de.uka.ilkd.key.java.ast.declaration;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.Declaration;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
-import de.uka.ilkd.key.speclang.Contract;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
@@ -51,91 +46,6 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
      */
     @NonNull
     protected final ImmutableListArray<Modifier> modArray;
-
-    /**
-     * The contracts of the Java AST declarations in one proof environment. Base AST nodes are
-     * shared
-     * between environments (through the cached base configuration), so the nodes themselves must
-     * not
-     * reference contracts: a contract refers to its environment's {@code Services}, which would
-     * then
-     * live as long as the node. The domain belongs to the environment and is collected with it.
-     */
-    public static final class ContractDomain {
-        private final Map<JavaDeclaration, List<Contract>> contracts = new IdentityHashMap<>();
-
-        /** Contract id counters per declaration and {@link Contract#getTypeName()}. */
-        private final Map<JavaDeclaration, Map<String, Integer>> contractCounters =
-            new IdentityHashMap<>();
-
-        /**
-         * Copies all contracts of the source domain into this domain.
-         *
-         * @param source the domain to copy from
-         */
-        public void copyFrom(ContractDomain source) {
-            synchronized (source) {
-                source.contracts
-                        .forEach((decl, list) -> contracts.put(decl, new ArrayList<>(list)));
-                source.contractCounters
-                        .forEach((decl, ids) -> contractCounters.put(decl, new HashMap<>(ids)));
-            }
-        }
-    }
-
-    /**
-     * Returns the contracts attached to this declaration for the given domain.
-     *
-     * @param domain the proof-environment domain
-     * @return an immutable snapshot of the attached contracts
-     */
-    public List<Contract> getContracts(ContractDomain domain) {
-        synchronized (domain) {
-            return List.copyOf(domain.contracts.getOrDefault(this, List.of()));
-        }
-    }
-
-    /**
-     * Attaches a contract to this declaration for the given domain.
-     *
-     * @param domain the proof-environment domain
-     * @param contract the contract to attach
-     */
-    public void addContract(ContractDomain domain, Contract contract) {
-        synchronized (domain) {
-            domain.contracts.computeIfAbsent(this, ignored -> new ArrayList<>()).add(contract);
-        }
-    }
-
-    /**
-     * Removes a contract from this declaration for the given domain.
-     *
-     * @param domain the proof-environment domain
-     * @param contract the contract to remove
-     */
-    public void removeContract(ContractDomain domain, Contract contract) {
-        synchronized (domain) {
-            final List<Contract> attached = domain.contracts.get(this);
-            if (attached != null) {
-                attached.remove(contract);
-            }
-        }
-    }
-
-    /**
-     * Allocates the next contract id for the given contract type name on this declaration in the
-     * given domain.
-     *
-     * @param domain the proof-environment domain
-     * @param typeName the contract type name
-     * @return the next free id
-     */
-    public int nextContractId(ContractDomain domain, String typeName) {
-        synchronized (domain) {
-            return domain.contractCounters.computeIfAbsent(this, ignored -> new HashMap<>())
-                    .merge(typeName, 1, Integer::sum) - 1;
-        }
-    }
 
     public JavaDeclaration(PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray) {

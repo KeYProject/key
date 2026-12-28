@@ -307,14 +307,15 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             @Override
             ProgramElement createNewElement(ExtList changeList) {
                 StatementBlock newBlock = KeYJavaASTFactory.block(changeList);
-                for (BlockContract bc : x.getBlockContracts()) {
+                var specs = services.getSpecificationStore();
+                for (BlockContract bc : specs.getBlockContracts(x)) {
                     bc = bc.setBlock(newBlock);
-                    newBlock.addBlockContract(bc);
+                    specs.addBlockContract(newBlock, bc);
                 }
 
-                for (LoopContract lc : x.getLoopContracts()) {
+                for (LoopContract lc : specs.getLoopContracts(x)) {
                     lc = lc.setBlock(newBlock);
-                    newBlock.addLoopContract(lc);
+                    specs.addLoopContract(newBlock, lc);
                 }
 
                 return newBlock;
@@ -498,7 +499,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
         } else if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             For newLoop = KeYJavaASTFactory.forLoop(changeList);
-            x.copyLoopInvariantTo(newLoop);
+            services.getSpecificationStore().copyLoopInvariantTo(x, newLoop);
             addChild(newLoop);
             changed();
         } else {
@@ -529,7 +530,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             if (changeList.getFirst() == CHANGED) {
                 changeList.removeFirst();
                 EnhancedFor newLoop = KeYJavaASTFactory.enhancedForLoop(changeList);
-                x.copyLoopInvariantTo(newLoop);
+                services.getSpecificationStore().copyLoopInvariantTo(x, newLoop);
                 addChild(newLoop);
                 changed();
             } else {
@@ -592,11 +593,11 @@ public class WhileLoopTransformation extends JavaASTVisitor {
                 Statement body =
                     (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
                 While newLoop = KeYJavaASTFactory.whileLoop(guard, body, x.getPositionInfo());
-                x.copyLoopInvariantTo(newLoop);
+                services.getSpecificationStore().copyLoopInvariantTo(x, newLoop);
 
-                for (LoopContract lc : x.getLoopContracts()) {
+                for (LoopContract lc : services.getSpecificationStore().getLoopContracts(x)) {
                     lc = lc.setLoop(newLoop);
-                    newLoop.addLoopContract(lc);
+                    services.getSpecificationStore().addLoopContract(newLoop, lc);
                 }
                 addChild(newLoop);
                 changed();
@@ -626,7 +627,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             }
             Statement resultStatement = null;
             While newLoop = KeYJavaASTFactory.whileLoop(guard, x.getBody(), x.getPositionInfo());
-            x.copyLoopInvariantTo(newLoop);
+            services.getSpecificationStore().copyLoopInvariantTo(x, newLoop);
             StatementBlock block = KeYJavaASTFactory.block(unwindedBody, newLoop);
 
             if (outerLabelNeeded() && breakOuterLabel != null) {
@@ -646,7 +647,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
                 Guard g = changeList.removeFirstOccurrence(Guard.class);
                 Expression guard = g == null ? null : g.getExpression();
                 Do newLoop = KeYJavaASTFactory.doLoop(guard, body, x.getPositionInfo());
-                x.copyLoopInvariantTo(newLoop);
+                services.getSpecificationStore().copyLoopInvariantTo(x, newLoop);
                 addChild(newLoop);
                 changed();
             } else {

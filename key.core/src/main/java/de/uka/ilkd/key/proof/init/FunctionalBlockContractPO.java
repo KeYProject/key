@@ -285,7 +285,8 @@ public class FunctionalBlockContractPO extends AbstractPO implements ContractPO 
         if (innerLoopContract != null) {
             LoopContract blockContract = innerLoopContract
                     .replaceEnhancedForVariables(innerLoopContract.getBlock(), services);
-            blockContract.getBlock().addLoopContract(blockContract);
+            services.getSpecificationStore().addLoopContract(blockContract.getBlock(),
+                blockContract);
         }
 
         final List<LocationVariable> heaps = HeapContext.getModifiableHeaps(services, false);

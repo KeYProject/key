@@ -92,9 +92,10 @@ public class ExpandMethodBody extends ProgramTransformer {
         var expandedNodes = expandedLoops.getNodes();
         for (int i = 0; i < Math.min(sourceNodes.size(), expandedNodes.size()); i++) {
             var expanded = (LoopStatement) expandedNodes.get(i);
-            if (expanded.getLoopInvariant() != null) {
-                ((LoopStatement) sourceNodes.get(i)).setExpandedLoopInvariant(
-                    expanded.getLoopInvariant());
+            var expandedInvariant = services.getSpecificationStore().getLoopInvariant(expanded);
+            if (expandedInvariant != null) {
+                services.getSpecificationStore().setExpandedLoopInvariant(
+                    (LoopStatement) sourceNodes.get(i), expandedInvariant);
             }
         }
 

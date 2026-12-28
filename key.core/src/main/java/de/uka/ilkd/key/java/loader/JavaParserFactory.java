@@ -216,9 +216,11 @@ public class JavaParserFactory {
 
     /**
      * JMLtk's generated parser rejects visibility modifiers on a {@code loop_contract} as soon as
-     * the contract also contains a {@code decreases} clause. KeY does not use visibility modifiers
-     * on loop contracts, so blank them out in JML comments before parsing while keeping the
-     * original line and column positions intact.
+     * the contract also contains a {@code decreases} clause (jmltk#210). KeY does not use
+     * visibility modifiers on loop contracts, so blank them out in JML comments before parsing
+     * while keeping the original line and column positions intact. Remove once jmltk#210 is fixed.
+     *
+     * @see <a href="https://github.com/jmltoolkit/jmltk/issues/210">jmltk#210</a>
      */
     private static String sanitizeJmlComments(String source) {
         char[] chars = source.toCharArray();

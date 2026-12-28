@@ -44,11 +44,9 @@ import org.key_project.util.collection.*;
 import org.key_project.util.parsing.Location;
 
 import com.github.javaparser.ast.Node;
-import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.jml.NodeWithContracts;
 import com.github.javaparser.ast.jml.body.JmlClassAccessibleDeclaration;
 import com.github.javaparser.ast.jml.body.JmlClassExprDeclaration;
-import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration;
 import com.github.javaparser.ast.jml.clauses.ContractType;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
@@ -208,38 +206,34 @@ public final class JMLSpecExtractor implements SpecExtractor {
             }
         }
 
-        // create class specifications out of the JML class level declarations in the JMLtk type
-        // and add them to result. The JMLtk type is the single source of truth: invariants,
-        // initially clauses, axioms, represents clauses and accessible-clauses are members of it,
-        // and it is resolved through the KeY-JMLtk mapping.
-        if (mapping().nodeFromKeY(
-            td) instanceof com.github.javaparser.ast.body.TypeDeclaration<?> jmlType) {
-            for (BodyDeclaration<?> member : jmlType.getMembers()) {
-                try {
-                    if (member instanceof JmlClassExprDeclaration decl) {
-                        switch (decl.getKind().getValue()) {
-                            case INVARIANT, INVARIANT_FREE -> result =
-                                result.add(jsf.createJMLClassInvariant(kjt, decl));
-                            case INITIALLY -> result =
-                                result.add(jsf.createJMLInitiallyClause(kjt, decl));
-                            case AXIOM -> result =
-                                result.add(jsf.createJMLClassAxiom(kjt, decl));
-                            default -> {
-                                // DO NOTHING (there may be other class level constructs which are
-                                // not specifications, e.g. invariants_redundantly)
-                            }
+        // create class specifications out of the KeY AST counterparts of the JML class level
+        // declarations
+        for (MemberDeclaration member : td.getMembers()) {
+            if (!(member instanceof de.uka.ilkd.key.java.ast.declaration.JmlClassLevelDeclaration jml)) {
+                continue;
+            }
+            Node spec = jml.getJmlDeclaration();
+            try {
+                if (spec instanceof JmlClassExprDeclaration decl) {
+                    switch (decl.getKind().getValue()) {
+                        case INVARIANT, INVARIANT_FREE -> result =
+                            result.add(jsf.createJMLClassInvariant(kjt, decl));
+                        case INITIALLY -> result =
+                            result.add(jsf.createJMLInitiallyClause(kjt, decl));
+                        case AXIOM -> result =
+                            result.add(jsf.createJMLClassAxiom(kjt, decl));
+                        default -> {
+                            // DO NOTHING (there may be other class level constructs which are
+                            // not specifications, e.g. invariants_redundantly)
                         }
-                    } else if (member instanceof JmlRepresentsDeclaration rep) {
-                        result = result.add(jsf.createJMLRepresents(kjt, rep));
-                    } else if (member instanceof JmlClassAccessibleDeclaration acc) {
-                        result = result.add(jsf.createJMLDependencyContract(kjt, acc));
                     }
-                    // DO NOTHING for other JML constructs (JmlMethodDeclaration,
-                    // JmlFieldDeclaration) and regular Java members, which are not class level
-                    // specifications themselves.
-                } catch (SLWarningException e) {
-                    warnings = warnings.append(e.getWarning());
+                } else if (spec instanceof JmlRepresentsDeclaration rep) {
+                    result = result.add(jsf.createJMLRepresents(kjt, rep));
+                } else if (spec instanceof JmlClassAccessibleDeclaration acc) {
+                    result = result.add(jsf.createJMLDependencyContract(kjt, acc));
                 }
+            } catch (SLWarningException e) {
+                warnings = warnings.append(e.getWarning());
             }
         }
         return result;
@@ -266,20 +260,16 @@ public final class JMLSpecExtractor implements SpecExtractor {
         // JmlMethodDeclaration (carrying the optional contract and the method definition), a
         // regular method/constructor is itself a NodeWithContracts.
         Node node = mapping().nodeFromKeY(pm.getMethodDeclaration());
-        if (node instanceof JmlMethodDeclaration wrapper) {
-            // Model method: the method definition is a specification (a source of an AXIOMS
-            // clause), translated directly from the JMLtk AST.
+        if (node instanceof NodeWithContracts<?> carrier) {
+            // A model method definition is a specification (a source of an AXIOMS clause),
+            // translated directly from the JMLtk AST.
             JmlAst modelMethodDefinition = null;
-            if (wrapper.getMethodDeclaration()
-                    .hasModifier(com.github.javaparser.ast.Modifier.DefaultKeyword.JML_MODEL)) {
-                modelMethodDefinition = JmlAstAdapter.toMethodDecl(wrapper).getMethodDefinition();
+            if (node instanceof com.github.javaparser.ast.body.MethodDeclaration method
+                    && method.hasModifier(
+                        com.github.javaparser.ast.Modifier.DefaultKeyword.JML_MODEL)) {
+                modelMethodDefinition = JmlAstAdapter.toMethodDecl(method).getMethodDefinition();
             }
-            // JMLtk attaches the specification either to the wrapper (single optional contract)
-            // or to the inner method declaration (the usual attachment point, e.g. for model
-            // methods); both carriers have to be considered.
-            final Set<JmlContract> contracts = new LinkedHashSet<>();
-            wrapper.getContract().ifPresent(contracts::add);
-            contracts.addAll(wrapper.getMethodDeclaration().getContracts());
+            final Set<JmlContract> contracts = new LinkedHashSet<>(carrier.getContracts());
             if (contracts.isEmpty() && modelMethodDefinition != null) {
                 // model method without an explicit contract: the method definition itself serves
                 // as the specification
@@ -294,10 +284,6 @@ public final class JMLSpecExtractor implements SpecExtractor {
             }
             for (JmlContract contract : contracts) {
                 addOperationContracts(result, pm, contract, modelMethodDefinition, addInvariant);
-            }
-        } else if (node instanceof NodeWithContracts<?> carrier) {
-            for (JmlContract contract : carrier.getContracts()) {
-                addOperationContracts(result, pm, contract, null, addInvariant);
             }
         }
         return result;

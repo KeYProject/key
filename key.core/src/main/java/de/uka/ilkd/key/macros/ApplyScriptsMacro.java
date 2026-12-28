@@ -19,7 +19,6 @@ import de.uka.ilkd.key.logic.DefaultVisitor;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.op.*;
-import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.pp.Notation;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.rule.JmlAssertBuiltInRuleApp;
@@ -29,6 +28,7 @@ import de.uka.ilkd.key.scripts.ScriptException;
 import de.uka.ilkd.key.scripts.TermWithHoles;
 import de.uka.ilkd.key.speclang.JmlStatementSpec;
 import de.uka.ilkd.key.speclang.njml.JmlAst;
+import de.uka.ilkd.key.speclang.njml.JmlProofScript;
 import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.Term;
@@ -228,7 +228,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
             listener.taskStarted(new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Other,
                 "Running attached script from goal " + goal.node().serialNr(), 0));
 
-            KeyAst.JMLProofScript proofScript = jmlAssert.getAssertionProof();
+            JmlProofScript proofScript = jmlAssert.getAssertionProof();
             Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap =
                 getTermMap(jmlAssert, getJavaBlock(goal), proof.getServices());
             // We heavily rely on that variables have been computed before, otherwise this will
@@ -286,7 +286,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     private Map<com.github.javaparser.ast.expr.Expression, JTerm> getTermMap(JmlAssert jmlAssert,
             JavaBlock javaBlock, Services services) {
         @Nullable
-        JmlStatementSpec jmlspec = jmlAssert.getSpec();
+        JmlStatementSpec jmlspec = services.getSpecificationStore().getStatementSpec(jmlAssert);
         if (jmlspec == null) {
             throw new IllegalStateException(
                 "No specification found for JML assert statement at " + jmlAssert);
@@ -295,12 +295,12 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         for (int i = jmlspec.terms().size() - 1; i >= 1; i--) {
             terms = terms.prepend(correctSelfVar(i, javaBlock, jmlspec, services));
         }
-        ImmutableList<KeyAst.Expression> jmlExprs =
+        ImmutableList<com.github.javaparser.ast.expr.Expression> jmlExprs =
             jmlAssert.getAssertionProof().collectTerms();
         Map<com.github.javaparser.ast.expr.Expression, JTerm> result = new IdentityHashMap<>();
         assert terms.size() == jmlExprs.size();
         for (int i = 0; i < terms.size(); i++) {
-            result.put(jmlExprs.get(i).getNode(), terms.get(i));
+            result.put(jmlExprs.get(i), terms.get(i));
         }
         return result;
     }
@@ -321,7 +321,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         return result;
     }
 
-    private static List<ScriptCommandAst> renderProof(KeyAst.JMLProofScript script,
+    private static List<ScriptCommandAst> renderProof(JmlProofScript script,
             Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap,
             @Nullable OpReplacer update, Services services) throws ScriptException {
         List<ScriptCommandAst> result = new ArrayList<>();

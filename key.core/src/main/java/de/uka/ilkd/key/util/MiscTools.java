@@ -98,7 +98,7 @@ public final class MiscTools {
 
         final LoopStatement loop = (LoopStatement) pe.getFirstElement();
 
-        return loop.getLoopInvariant(program);
+        return services.getSpecificationStore().getLoopInvariant(loop, program);
     }
 
     /**
@@ -636,7 +636,7 @@ public final class MiscTools {
                     declaredPVs = declaredPVs.add(pv);
                 }
             } else if (node instanceof SetStatement s) {
-                var spec = s.getSpec();
+                var spec = services.getSpecificationStore().getStatementSpec(s);
                 if (spec != null) {
                     var targetTerm = spec.getTerm(services, null, SetStatement.INDEX_TARGET);
                     if (targetTerm.op() instanceof LocationVariable lv) {

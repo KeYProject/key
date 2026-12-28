@@ -67,9 +67,10 @@ class ForLoopInvariantPreservationTest {
                     collectLoops((JTerm) formula.formula(), loops);
                 }
             }
+            var specs = proof.getServices().getSpecificationStore();
             assertTrue(loops.stream()
                     .filter(loop -> loop.getGuardExpression() != null)
-                    .anyMatch(loop -> loop.getLoopInvariant() == null
+                    .anyMatch(loop -> specs.getLoopInvariant(loop) == null
                             && loop.getGuardExpression().toString().contains("i")
                             && loop.getGuardExpression().toString().contains("1")),
                 "the plain for-loop must reach the proof without the enhanced-for invariant; loops: "

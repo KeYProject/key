@@ -4,27 +4,28 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.jml.pretranslation;
 
-import de.uka.ilkd.key.nparser.KeyAst;
+import de.uka.ilkd.key.speclang.njml.JmlProofScript;
 
 import org.key_project.util.collection.ImmutableList;
 
+import com.github.javaparser.ast.expr.Expression;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A JML assert/assume statement.
  */
 public class TextualJMLAssertStatement extends TextualJMLConstruct {
-    private final KeyAst.Expression context;
+    private final Expression context;
     private final String optLabel;
-    private final KeyAst.@Nullable JMLProofScript assertionProof;
+    private final @Nullable JmlProofScript assertionProof;
     private final Kind kind;
 
-    public TextualJMLAssertStatement(Kind kind, KeyAst.Expression clause) {
+    public TextualJMLAssertStatement(Kind kind, Expression clause) {
         this(kind, clause, null, null);
     }
 
-    public TextualJMLAssertStatement(Kind kind, KeyAst.Expression clause,
-            KeyAst.@Nullable JMLProofScript assertionProof, String optLabel) {
+    public TextualJMLAssertStatement(Kind kind, Expression clause,
+            @Nullable JmlProofScript assertionProof, String optLabel) {
         super(ImmutableList.nil(), kind.toString() + " " + clause);
         this.kind = kind;
         this.context = clause;
@@ -32,12 +33,12 @@ public class TextualJMLAssertStatement extends TextualJMLConstruct {
         this.optLabel = optLabel;
     }
 
-    public KeyAst.Expression getContext() {
+    public Expression getContext() {
         return context;
     }
 
     public String getClauseText() {
-        return context.getText();
+        return context.toString();
     }
 
     public Kind getKind() {
@@ -63,7 +64,7 @@ public class TextualJMLAssertStatement extends TextualJMLConstruct {
         }
     }
 
-    public KeyAst.@Nullable JMLProofScript getAssertionProof() {
+    public @Nullable JmlProofScript getAssertionProof() {
         return assertionProof;
     }
 }

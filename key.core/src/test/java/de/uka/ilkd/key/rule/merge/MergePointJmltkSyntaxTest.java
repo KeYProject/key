@@ -70,8 +70,10 @@ public final class MergePointJmltkSyntaxTest {
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(NEWSYNTAX.resolve("merge.newsyntax.bare.key"))) {
             final MergePointStatement mps = mergePointOf(env, "bare");
-            assertThat(mps.getMergeContracts()).hasSize(1);
-            final MergeContract contract = mps.getMergeContracts().iterator().next();
+            final var contracts = env.getLoadedProof().getServices().getSpecificationStore()
+                    .getMergeContracts(mps);
+            assertThat(contracts).hasSize(1);
+            final MergeContract contract = contracts.iterator().next();
             assertThat(contract).isInstanceOf(UnparameterizedMergeContract.class);
             assertThat(contract.getMergeProcedure()).isEqualTo(MergeByIfThenElse.class);
         }
@@ -85,8 +87,10 @@ public final class MergePointJmltkSyntaxTest {
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(NEWSYNTAX.resolve("merge.newsyntax.byId.key"))) {
             final MergePointStatement mps = mergePointOf(env, "byId");
-            assertThat(mps.getMergeContracts()).hasSize(1);
-            final MergeContract contract = mps.getMergeContracts().iterator().next();
+            final var contracts = env.getLoadedProof().getServices().getSpecificationStore()
+                    .getMergeContracts(mps);
+            assertThat(contracts).hasSize(1);
+            final MergeContract contract = contracts.iterator().next();
             assertThat(contract).isInstanceOf(UnparameterizedMergeContract.class);
             assertThat(contract.getMergeProcedure()).isEqualTo(MergeTotalWeakening.class);
         }
@@ -102,8 +106,9 @@ public final class MergePointJmltkSyntaxTest {
             KeYEnvironment.load(NEWSYNTAX.resolve("merge.newsyntax.param.key"))) {
             final Services services = env.getLoadedProof().getServices();
             final MergePointStatement mps = mergePointOf(env, "param");
-            assertThat(mps.getMergeContracts()).hasSize(1);
-            final MergeContract contract = mps.getMergeContracts().iterator().next();
+            final var contracts = services.getSpecificationStore().getMergeContracts(mps);
+            assertThat(contracts).hasSize(1);
+            final MergeContract contract = contracts.iterator().next();
             assertThat(contract).isInstanceOf(PredicateAbstractionMergeContract.class);
             final PredicateAbstractionMergeContract pca =
                 (PredicateAbstractionMergeContract) contract;

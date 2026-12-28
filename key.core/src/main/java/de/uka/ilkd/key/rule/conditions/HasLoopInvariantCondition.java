@@ -49,7 +49,8 @@ public class HasLoopInvariantCondition implements VariableCondition {
 
         final LoopStatement loop = (LoopStatement) svInst.getInstantiation(loopStmtSV);
         final StatementBlock program = (StatementBlock) svInst.getContextInstantiation().program();
-        final LoopSpecification loopSpec = loop.getLoopInvariant(program);
+        final LoopSpecification loopSpec =
+            services.getSpecificationStore().getLoopInvariant(loop, program);
 
         if (loopSpec == null) {
             return null;

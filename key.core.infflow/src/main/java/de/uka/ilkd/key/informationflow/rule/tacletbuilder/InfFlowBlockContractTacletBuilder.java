@@ -77,7 +77,8 @@ public final class InfFlowBlockContractTacletBuilder
     @Override
     JTerm buildContractApplications(ProofObligationVars contAppData,
             ProofObligationVars contAppData2, Services services) {
-        ImmutableSet<BlockContract> ifContracts = blockContract.getBlock().getBlockContracts();
+        ImmutableSet<BlockContract> ifContracts =
+            services.getSpecificationStore().getBlockContracts(blockContract.getBlock());
         ifContracts = filterContracts(ifContracts);
         ImmutableList<JTerm> contractsApplications = ImmutableList.nil();
         for (BlockContract cont : ifContracts) {

@@ -1614,8 +1614,8 @@ public final class JavaInfo {
 
     private @Nullable ContractFactory contractFactory;
 
-    private JavaDeclaration.ContractDomain contractDomain() {
-        return services.getJavaService().getContractDomain();
+    private SpecificationStore contractStore() {
+        return services.getJavaService().getSpecificationStore();
     }
 
     private ContractFactory contractFactory() {
@@ -1646,7 +1646,7 @@ public final class JavaInfo {
         if (declaration == null || !visited.add(declaration)) {
             return;
         }
-        result.addAll(declaration.getContracts(contractDomain()));
+        result.addAll(contractStore().getContracts(declaration));
         if (declaration instanceof TypeDeclaration td) {
             for (MemberDeclaration member : td.getMembers()) {
                 if (member instanceof IProgramMethod pm) {
@@ -1687,7 +1687,7 @@ public final class JavaInfo {
             return DefaultImmutableSet.nil();
         }
         ImmutableSet<Contract> result = DefaultImmutableSet.nil();
-        for (Contract contract : declaration.getContracts(contractDomain())) {
+        for (Contract contract : contractStore().getContracts(declaration)) {
             if (contract.getKJT().equals(kjt)
                     && contract.getTarget().equals(canonicalTarget)) {
                 result = result.add(contract);
@@ -1892,7 +1892,7 @@ public final class JavaInfo {
         JavaDeclaration declaration =
             contractDeclaration(contract.getKJT(), contract.getTarget());
         int nextId = declaration == null ? 0
-                : declaration.nextContractId(contractDomain(), contract.getTypeName());
+                : contractStore().nextContractId(declaration, contract.getTypeName());
         return contract.setID(nextId);
     }
 
@@ -1902,7 +1902,7 @@ public final class JavaInfo {
             throw new IllegalArgumentException(
                 "No Java AST declaration for contract target " + target + " in " + kjt);
         }
-        declaration.addContract(contractDomain(), contract);
+        contractStore().addContract(declaration, contract);
     }
 
     /**
@@ -1921,7 +1921,7 @@ public final class JavaInfo {
         final JavaDeclaration declaration =
             contractDeclaration(contract.getKJT(), contract.getTarget());
         if (declaration != null) {
-            declaration.removeContract(contractDomain(), contract);
+            contractStore().removeContract(declaration, contract);
         }
     }
 
@@ -1936,7 +1936,7 @@ public final class JavaInfo {
         final String name = contract.getName();
         final JavaDeclaration declaration = contractDeclaration(targetKJT, targetMethod);
         if (declaration != null) {
-            for (Contract existing : declaration.getContracts(contractDomain())) {
+            for (Contract existing : contractStore().getContracts(declaration)) {
                 if (existing.getName().equals(name)) {
                     LOGGER.error("Tried to add a contract with a non-unique name: {}", name);
                     return contract;
@@ -1970,7 +1970,7 @@ public final class JavaInfo {
         final JavaDeclaration declaration =
             contractDeclaration(contract.getKJT(), contract.getTarget());
         if (declaration != null) {
-            declaration.removeContract(contractDomain(), contract);
+            contractStore().removeContract(declaration, contract);
         }
         services.getProfile().contractUnregistered(services, contract);
     }

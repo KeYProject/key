@@ -237,12 +237,13 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
             final StatementBlock newBlock) {
         // The block contracts are attached to the block node; rebuild the set for the new
         // block, replacing the contracts whose terms changed.
+        var specs = services.getSpecificationStore();
         ImmutableSet<BlockContract> result = DefaultImmutableSet.nil();
-        for (BlockContract oldContract : oldBlock.getBlockContracts()) {
+        for (BlockContract oldContract : specs.getBlockContracts(oldBlock)) {
             result = result.add(
                 createNewBlockContract(oldContract, newBlock, !oldBlock.equals(newBlock)));
         }
-        newBlock.setBlockContracts(result);
+        specs.setBlockContracts(newBlock, result);
     }
 
     @Override
@@ -250,12 +251,13 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
             final StatementBlock newBlock) {
         // The on-block loop contracts are attached to the block node; rebuild the set for the
         // new block, replacing the contracts whose terms changed.
+        var specs = services.getSpecificationStore();
         ImmutableSet<LoopContract> result = DefaultImmutableSet.nil();
-        for (LoopContract oldContract : oldBlock.getLoopContracts()) {
+        for (LoopContract oldContract : specs.getLoopContracts(oldBlock)) {
             result = result.add(
                 createNewLoopContract(oldContract, newBlock, !oldBlock.equals(newBlock)));
         }
-        newBlock.setLoopContracts(result);
+        specs.setLoopContracts(newBlock, result);
     }
 
     @Override
@@ -265,9 +267,10 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         // code, every contract of the old loop is (re-)registered on the new loop; a contract
         // whose terms did not change is added again (which is a no-op on the immutable set unless
         // it was displaced by a changed copy).
-        ImmutableSet<LoopContract> oldContracts = oldLoop.getLoopContracts();
+        var specs = services.getSpecificationStore();
+        ImmutableSet<LoopContract> oldContracts = specs.getLoopContracts(oldLoop);
         for (LoopContract oldContract : oldContracts) {
-            newLoop.addLoopContract(
+            specs.addLoopContract(newLoop,
                 createNewLoopContract(oldContract, newLoop, !oldLoop.equals(newLoop)));
         }
     }
@@ -278,26 +281,24 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         // Atomic replacement: the former removeMergeContracts() + addMergeContract() sequence
         // left a window in which concurrent readers (parallel prover) could observe an empty
         // merge contract set.
-        mps.setMergeContracts(
+        services.getSpecificationStore().setMergeContracts(mps,
             ImmutableSet.singleton(createNewMergeContract(oldContract, mps, false)));
     }
 
     @Override
     protected void performActionOnMergeContract(MergePointStatement oldMps,
             MergePointStatement newMps) {
-        ImmutableSet<MergeContract> oldContracts = oldMps.getMergeContracts();
+        var specs = services.getSpecificationStore();
+        ImmutableSet<MergeContract> oldContracts = specs.getMergeContracts(oldMps);
         ImmutableSet<MergeContract> newContracts = DefaultImmutableSet.nil();
         for (MergeContract c : oldContracts) {
             newContracts = newContracts
                     .add(createNewMergeContract(c, newMps, !oldMps.equals(newMps)));
         }
-        if (oldMps == newMps) {
-            // same node: replace in one atomic step so readers never observe an empty set
-            newMps.setMergeContracts(newContracts);
-        } else {
-            oldMps.removeMergeContracts();
-            newMps.setMergeContracts(newContracts);
+        if (oldMps != newMps) {
+            specs.removeMergeContracts(oldMps);
         }
+        specs.setMergeContracts(newMps, newContracts);
     }
 
     private MergeContract createNewMergeContract(final MergeContract oldContract,
@@ -541,7 +542,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
     @Override
     public void performActionOnLoopInvariant(LoopStatement oldLoop, LoopStatement newLoop) {
         final TermBuilder tb = services.getTermBuilder();
-        LoopSpecification inv = oldLoop.getLoopInvariant();
+        LoopSpecification inv = services.getSpecificationStore().getLoopInvariant(oldLoop);
         if (inv == null) {
             return;
         }
@@ -603,7 +604,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         LoopSpecification newInv = inv.create(newLoop, newInvariants, newFreeInvariants, newMods,
             newFreeMods, newInfFlowSpecs, newVariant, newSelfTerm, newLocalIns, newLocalOuts,
             atPres);
-        newLoop.setLoopInvariant(newInv);
+        services.getSpecificationStore().setLoopInvariant(newLoop, newInv);
     }
 
     @Override
@@ -616,9 +617,8 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         handleJmlStatements(x, SetStatement::new);
     }
 
-    public <T extends Statement & JmlSpecCarrier> void handleJmlStatements(T x,
-            Function<T, T> cloner) {
-        var spec = Objects.requireNonNull(x.getSpec());
+    public <T extends Statement> void handleJmlStatements(T x, Function<T, T> cloner) {
+        var spec = Objects.requireNonNull(services.getSpecificationStore().getStatementSpec(x));
 
         ProgramVariableCollection vars = spec.vars();
         Map<LocationVariable, JTerm> atPres = vars.atPres;
@@ -649,7 +649,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         var newSpec = new JmlStatementSpec(newVars, newTerms);
 
         var c = cloner.apply(x);
-        c.setSpec(newSpec);
+        services.getSpecificationStore().setStatementSpec(c, newSpec);
 
         /*
          * if (!newAtPres.equals(vars.atPres)) {

@@ -10,6 +10,7 @@ import java.util.Deque;
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.declaration.ClassInitializer;
+import de.uka.ilkd.key.java.ast.declaration.JmlClassLevelDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
@@ -121,6 +122,11 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             performActionOnBlockContract(x, x);
             performActionOnLoopContract(x, x);
         }
+    }
+
+    @Override
+    public void performActionOnJmlClassLevelDeclaration(JmlClassLevelDeclaration x) {
+        addChild(x);
     }
 
     @Override

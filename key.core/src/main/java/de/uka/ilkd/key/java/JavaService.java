@@ -19,7 +19,6 @@ import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.FieldSpecification;
-import de.uka.ilkd.key.java.ast.declaration.JavaDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
@@ -130,10 +129,16 @@ public class JavaService {
     @NonNull
     private final Collection<Path> libraryPath;
 
+    /**
+     * Environment-scoped translated specifications attached to the shared Java AST nodes.
+     */
+    private final SpecificationStore specificationStore;
+
     public JavaService(Services services, @NonNull Path bootClassPath,
             @NonNull Collection<Path> libraryPath, FileRepo fileRepo) {
         this.services = services;
         this.mapping = new KeYJPMapping();
+        this.specificationStore = new SpecificationStore();
         this.bootClassPath = bootClassPath;
         this.libraryPath = libraryPath;
         this.fileRepo = fileRepo;
@@ -149,6 +154,7 @@ public class JavaService {
         // TODO: copy filerepo instead?
         this.fileRepo = o.fileRepo;
         this.mapping = o.mapping.copy();
+        this.specificationStore = o.specificationStore.copy();
         programFactory = o.programFactory.copy(services);
         typeConverter = new JP2KeYTypeConverter(services, programFactory.getTypeSolver(), mapping);
         converter = new JP2KeYConverter(services, new Namespace<>());
@@ -159,12 +165,12 @@ public class JavaService {
     }
 
     /**
-     * Returns the contract domain of this service.
+     * Returns the environment-scoped store of translated specifications.
      *
-     * @return the contract domain
+     * @return the specification store
      */
-    public JavaDeclaration.ContractDomain getContractDomain() {
-        return mapping.getContractDomain();
+    public SpecificationStore getSpecificationStore() {
+        return specificationStore;
     }
 
     /**

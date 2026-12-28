@@ -33,7 +33,6 @@ import de.uka.ilkd.key.logic.label.OriginTermLabel.SpecType;
 import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.label.TermLabel;
 import de.uka.ilkd.key.logic.op.*;
-import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.rule.merge.MergeProcedure;
 import de.uka.ilkd.key.rule.merge.procedures.MergeByIfThenElse;
 import de.uka.ilkd.key.rule.merge.procedures.MergeWithPredicateAbstraction;
@@ -59,7 +58,6 @@ import org.key_project.util.parsing.Location;
 
 import com.github.javaparser.ast.jml.body.JmlClassAccessibleDeclaration;
 import com.github.javaparser.ast.jml.body.JmlClassExprDeclaration;
-import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration;
 import com.github.javaparser.ast.jml.clauses.ContractType;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
@@ -1489,9 +1487,6 @@ public class JMLSpecFactory {
      */
     private @Nullable ImmutableList<String> specParameterNames(IProgramMethod pm) {
         var node = services.getJavaInfo().rec2key().nodeFromKeY(pm.getMethodDeclaration());
-        if (node instanceof JmlMethodDeclaration wrapper) {
-            node = wrapper.getMethodDeclaration();
-        }
         return node != null && node.containsData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES)
                 ? node.getData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES)
                 : null;
@@ -1900,7 +1895,8 @@ public class JMLSpecFactory {
         ImmutableList<LocationVariable> varsInProof = jmlAssert.collectVariablesInProof(io);
         io.parameters(pv.paramVars.prepend(varsInProof));
         ImmutableList<JTerm> terms = jmlAssert.collectTerms().map(io::translateTerm);
-        jmlAssert.setSpec(new JmlStatementSpec(pv, terms));
+        services.getJavaService().getSpecificationStore()
+                .setStatementSpec(jmlAssert, new JmlStatementSpec(pv, terms));
     }
 
     public @Nullable String checkSetStatementAssignee(JTerm assignee) {
@@ -1941,14 +1937,14 @@ public class JMLSpecFactory {
     public void translateSetStatement(final SetStatement statement, final IProgramMethod pm)
             throws SLTranslationException {
         final var pv = createProgramVariablesForStatement(statement, pm);
-        KeyAst.SetStatementContext setStatementContext = statement.getParserContext();
+        final com.github.javaparser.ast.expr.AssignExpr assignment = statement.getAssignment();
         var io = new JmlIO(services).context(Context.inMethod(pm, tb)).selfVar(pv.selfVar)
                 .parameters(pv.paramVars)
                 .resultVariable(pv.resultVar).exceptionVariable(pv.excVar).atPres(pv.atPres)
                 .atBefore(pv.atBefores);
-        JTerm assignee = io.translateTerm(new JmlAst(setStatementContext.getAssignee().getNode()));
+        JTerm assignee = io.translateTerm(new JmlAst(assignment.getTarget()));
         assignee = resolveFinalAssignee(assignee);
-        JTerm value = io.translateTerm(new JmlAst(setStatementContext.getValue().getNode()));
+        JTerm value = io.translateTerm(new JmlAst(assignment.getValue()));
         if (value.sort() == JavaDLTheory.FORMULA) {
             value = tb.convertToBoolean(value);
         }
@@ -1956,10 +1952,11 @@ public class JMLSpecFactory {
         if (error != null) {
             throw new SLTranslationException(
                 "Invalid assignment target for set statement: " + error,
-                setStatementContext.getStartLocation());
+                new JmlAst(assignment).getLocation());
         }
 
-        statement.setSpec(new JmlStatementSpec(pv, ImmutableList.of(assignee, value)));
+        services.getJavaService().getSpecificationStore().setStatementSpec(statement,
+            new JmlStatementSpec(pv, ImmutableList.of(assignee, value)));
     }
 
     /**

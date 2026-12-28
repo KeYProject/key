@@ -311,7 +311,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
     }
 
     public LoopSpecification retrieveLoopInvariantFromSpecification(Services services) {
-        return loop.getLoopInvariant();
+        return services.getSpecificationStore().getLoopInvariant(loop);
     }
 
     @Override

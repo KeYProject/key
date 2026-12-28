@@ -46,11 +46,11 @@ public class ReattachLoopInvariant extends ProgramTransformer {
 
             final LoopStatement loop = (LoopStatement) activeStmt;
 
-            LoopSpecification li = loop.getLoopInvariant();
+            LoopSpecification li = services.getSpecificationStore().getLoopInvariant(loop);
 
             if (li != null) {
                 li = li.setLoop((LoopStatement) pe);
-                ((LoopStatement) pe).setLoopInvariant(li);
+                services.getSpecificationStore().setLoopInvariant((LoopStatement) pe, li);
             }
         }
 

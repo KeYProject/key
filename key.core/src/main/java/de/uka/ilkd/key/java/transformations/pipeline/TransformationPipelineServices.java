@@ -25,7 +25,6 @@ import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.jml.NodeWithContracts;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
-import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
@@ -45,7 +44,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSERT;
 
 
 /**
@@ -474,32 +472,6 @@ public class TransformationPipelineServices {
         LOGGER.info("Generated specification {} for {}", spec, node);
     }
 
-    /**
-     * Attaches an assertion (an {@code assert}/{@code assume} statement) by parsing the given JML
-     * text with JMLtk and self-marking the resulting statement.
-     */
-    public void attachAssertion(Node node, @Nullable String spec) {
-        if (spec == null) {
-            return;
-        }
-        var parser = getParser();
-        var result = parser.parseJmlMethodLevel(spec);
-        result.getProblems().forEach(p -> LOGGER.warn("Could not parse assertion '{}': {}", spec,
-            p.getMessage()));
-        result.getResult().ifPresent(root -> {
-            var stmt = root.getChildren().stream()
-                    .filter(JmlExpressionStmt.class::isInstance)
-                    .map(JmlExpressionStmt.class::cast)
-                    .findFirst()
-                    .orElse(null);
-            if (stmt != null) {
-                node.setData(KEY_ASSERT, stmt);
-            } else {
-                LOGGER.warn("Could not find an assertion statement in '{}'", spec);
-            }
-        });
-        LOGGER.info("Generated specification {} for {}", spec, node);
-    }
 
 
     /**

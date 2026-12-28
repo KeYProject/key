@@ -76,7 +76,8 @@ public final class InfFlowLoopInvariantTacletBuilder
     @Override
     JTerm buildContractApplications(ProofObligationVars contAppData,
             ProofObligationVars contAppData2, Services services) {
-        LoopSpecification ifContract = loopinvariant.getLoop().getLoopInvariant();
+        LoopSpecification ifContract =
+            services.getSpecificationStore().getLoopInvariant(loopinvariant.getLoop());
 
         InfFlowPOSnippetFactory f = POSnippetFactory.getInfFlowFactory(ifContract, contAppData,
             contAppData2, executionContext, guard, services);

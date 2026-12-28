@@ -94,14 +94,15 @@ public class LoopApplyHeadRule implements BuiltInRule {
         for (LoopContract c : contracts) {
             LoopContract newContract = c.replaceEnhancedForVariables(block, services);
 
+            var specs = services.getSpecificationStore();
             if (c.isOnBlock()) {
-                c.getBlock().removeLoopContract(c);
+                specs.removeLoopContract(c.getBlock(), c);
             } else {
-                c.getLoop().removeLoopContract(c);
+                specs.removeLoopContract(c.getLoop(), c);
             }
-            block.addLoopContract(newContract);
+            specs.addLoopContract(block, newContract);
             BlockContract blockContract = c.toBlockContract().setBlock(headAndBlock);
-            blockContract.getBlock().addBlockContract(blockContract);
+            specs.addBlockContract(blockContract.getBlock(), blockContract);
         }
 
         Goal result = goal.split(1).head();

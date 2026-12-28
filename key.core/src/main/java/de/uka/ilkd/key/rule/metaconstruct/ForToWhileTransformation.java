@@ -169,7 +169,7 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
             }
 
             // copy loop invariant to the created while loop
-            LoopSpecification li = x.getLoopInvariant();
+            LoopSpecification li = services.getSpecificationStore().getLoopInvariant(x);
             if (li == null) {
                 li = sourceInvariant;
             }
@@ -212,7 +212,7 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
                     li.getInternalFreeModifiable(), li.getInternalInfFlowSpec(),
                     li.getInternalVariant(), li.getInternalSelfTerm(),
                     tb.var(localIns), tb.var(localOuts), atPres);
-                newLoop.setLoopInvariant(li);
+                services.getSpecificationStore().setLoopInvariant(newLoop, li);
             }
 
             addChild(outerBlock);

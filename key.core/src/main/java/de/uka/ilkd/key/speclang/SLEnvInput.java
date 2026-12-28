@@ -143,7 +143,8 @@ public final class SLEnvInput extends AbstractEnvInput {
         for (ProgramElement loop : collector.getNodes()) {
             LoopSpecification inv = specExtractor.extractLoopInvariant(pm, (LoopStatement) loop);
             if (inv != null) {
-                ((LoopStatement) loop).setLoopInvariant(inv.setTarget(kjt, pm));
+                initConfig.getServices().getSpecificationStore()
+                        .setLoopInvariant((LoopStatement) loop, inv.setTarget(kjt, pm));
             }
         }
     }
@@ -214,7 +215,8 @@ public final class SLEnvInput extends AbstractEnvInput {
                 specExtractor.extractBlockContracts(pm, (StatementBlock) block);
 
             for (BlockContract specification : blockContracts) {
-                specification.getBlock().addBlockContract(specification);
+                initConfig.getServices().getSpecificationStore()
+                        .addBlockContract(specification.getBlock(), specification);
                 specRepos.addFunctionalBlockContract(specification);
             }
 
@@ -238,7 +240,8 @@ public final class SLEnvInput extends AbstractEnvInput {
         for (ProgramElement mps : mpsCollector.getNodes()) {
             final ImmutableSet<MergeContract> mergeContracts = specExtractor
                     .extractMergeContracts(pm, (MergePointStatement) mps, methodParameters);
-            mergeContracts.forEach(((MergePointStatement) mps)::addMergeContract);
+            mergeContracts.forEach(mc -> initConfig.getServices().getSpecificationStore()
+                    .addMergeContract((MergePointStatement) mps, mc));
         }
     }
 
@@ -252,7 +255,8 @@ public final class SLEnvInput extends AbstractEnvInput {
             final ImmutableSet<BlockContract> blockContracts =
                 specExtractor.extractBlockContracts(pm, (LabeledStatement) labeled);
             for (BlockContract specification : blockContracts) {
-                specification.getBlock().addBlockContract(specification);
+                initConfig.getServices().getSpecificationStore()
+                        .addBlockContract(specification.getBlock(), specification);
                 specRepos.addFunctionalBlockContract(specification);
             }
         }
@@ -278,11 +282,12 @@ public final class SLEnvInput extends AbstractEnvInput {
      * Attaches the given loop contract to its node: on-block loop contracts attach to the
      * containing {@link StatementBlock}, all others to the {@link LoopStatement} itself.
      */
-    private static void attachLoopContract(final LoopContract specification) {
+    private void attachLoopContract(final LoopContract specification) {
+        var store = initConfig.getServices().getSpecificationStore();
         if (specification.isOnBlock()) {
-            specification.getBlock().addLoopContract(specification);
+            store.addLoopContract(specification.getBlock(), specification);
         } else {
-            specification.getLoop().addLoopContract(specification);
+            store.addLoopContract(specification.getLoop(), specification);
         }
     }
 
@@ -444,17 +449,21 @@ public final class SLEnvInput extends AbstractEnvInput {
             } else if (spec instanceof ClassAxiom) {
                 services.getClassAxiomComputer().addClassAxiom((ClassAxiom) spec);
             } else if (spec instanceof LoopSpecification loopSpec) {
-                loopSpec.getLoop().setLoopInvariant(loopSpec);
+                services.getSpecificationStore().setLoopInvariant(loopSpec.getLoop(), loopSpec);
             } else if (spec instanceof BlockContract blockContract) {
-                blockContract.getBlock().addBlockContract(blockContract);
+                services.getSpecificationStore().addBlockContract(blockContract.getBlock(),
+                    blockContract);
             } else if (spec instanceof LoopContract loopContract) {
                 if (loopContract.isOnBlock()) {
-                    loopContract.getBlock().addLoopContract(loopContract);
+                    services.getSpecificationStore().addLoopContract(loopContract.getBlock(),
+                        loopContract);
                 } else {
-                    loopContract.getLoop().addLoopContract(loopContract);
+                    services.getSpecificationStore().addLoopContract(loopContract.getLoop(),
+                        loopContract);
                 }
             } else if (spec instanceof MergeContract mergeContract) {
-                mergeContract.getMergePointStatement().addMergeContract(mergeContract);
+                services.getSpecificationStore().addMergeContract(
+                    mergeContract.getMergePointStatement(), mergeContract);
             } else {
                 assert false : "unexpected spec: " + spec + "\n(" + spec.getClass() + ")";
             }

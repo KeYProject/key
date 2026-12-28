@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests that JML assertion proof scripts (`assert e \by { ... }`) survive the JMLtk front-end:
  * {@code JP2KeYConverter} must turn the JMLtk proof nodes back into KeY's own
- * {@link de.uka.ilkd.key.nparser.KeyAst.JMLProofScript} instead of silently dropping them.
+ * {@link de.uka.ilkd.key.speclang.njml.JmlProofScript} instead of silently dropping them.
  */
 public class AssertionProofScriptTest {
 

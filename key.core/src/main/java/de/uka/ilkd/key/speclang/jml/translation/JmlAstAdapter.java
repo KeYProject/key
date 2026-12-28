@@ -172,8 +172,12 @@ public final class JmlAstAdapter {
     }
 
     public static TextualJMLMethodDecl toMethodDecl(JmlMethodDeclaration decl) {
-        return new TextualJMLMethodDecl(mapModifiers(decl.getMethodDeclaration().getModifiers()),
-            new JmlAst(decl.getMethodDeclaration()));
+        return toMethodDecl(decl.getMethodDeclaration());
+    }
+
+    public static TextualJMLMethodDecl toMethodDecl(
+            com.github.javaparser.ast.body.MethodDeclaration decl) {
+        return new TextualJMLMethodDecl(mapModifiers(decl.getModifiers()), new JmlAst(decl));
     }
 
     public static ImmutableList<JMLModifier> mapModifiers(NodeList<Modifier> modifiers) {

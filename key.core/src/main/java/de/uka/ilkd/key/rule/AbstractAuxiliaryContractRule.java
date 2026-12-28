@@ -107,7 +107,8 @@ public abstract class AbstractAuxiliaryContractRule implements BuiltInRule {
      */
     protected static ImmutableSet<BlockContract> getBlockContracts(StatementBlock block,
             JModality.JavaModalityKind modalityKind, Services services) {
-        ImmutableSet<BlockContract> result = block.getBlockContracts();
+        ImmutableSet<BlockContract> result =
+            services.getSpecificationStore().getBlockContracts(block);
         final JModality.JavaModalityKind matchModality = matchModality(modalityKind);
         for (BlockContract contract : result) {
             if (!contract.getModalityKind().equals(matchModality) || (modalityKind.transaction()
@@ -128,7 +129,8 @@ public abstract class AbstractAuxiliaryContractRule implements BuiltInRule {
      */
     protected static ImmutableSet<LoopContract> getLoopContracts(StatementBlock block,
             JModality.JavaModalityKind modalityKind, Services services) {
-        ImmutableSet<LoopContract> result = block.getLoopContracts();
+        ImmutableSet<LoopContract> result =
+            services.getSpecificationStore().getLoopContracts(block);
         final JModality.JavaModalityKind matchModality = matchModality(modalityKind);
         for (LoopContract contract : result) {
             if (!contract.getModalityKind().equals(matchModality) || (modalityKind.transaction()
@@ -149,7 +151,7 @@ public abstract class AbstractAuxiliaryContractRule implements BuiltInRule {
      */
     protected static ImmutableSet<LoopContract> getLoopContracts(LoopStatement loop,
             JModality.JavaModalityKind modalityKind, Services services) {
-        ImmutableSet<LoopContract> result = loop.getLoopContracts();
+        ImmutableSet<LoopContract> result = services.getSpecificationStore().getLoopContracts(loop);
         final JModality.JavaModalityKind matchModality = matchModality(modalityKind);
         for (LoopContract contract : result) {
             if (!contract.getModalityKind().equals(matchModality) || (modalityKind.transaction()

@@ -53,23 +53,27 @@ public abstract class JavaASTVisitor extends JavaASTWalker implements Visitor {
         if (done()) {
             return;
         }
-        // The translated specifications are attached to the AST nodes themselves (former
-        // SpecificationRepository identity maps); dispatch them to the visitor hooks here.
+        // Dispatch attached specifications to the visitor hooks. Some program transformations
+        // run without services; in that case no translated specifications are available.
+        if (services == null) {
+            return;
+        }
+        var specs = services.getSpecificationStore();
         if (node instanceof LoopStatement loop) {
-            LoopSpecification li = loop.getLoopInvariant();
+            LoopSpecification li = specs.getLoopInvariant(loop);
             if (li != null) {
                 performActionOnLoopInvariant(li);
             }
         } else if (node instanceof StatementBlock block) {
-            for (BlockContract bc : block.getBlockContracts()) {
+            for (BlockContract bc : specs.getBlockContracts(block)) {
                 performActionOnBlockContract(bc);
             }
 
-            for (LoopContract lc : block.getLoopContracts()) {
+            for (LoopContract lc : specs.getLoopContracts(block)) {
                 performActionOnLoopContract(lc);
             }
         } else if (node instanceof MergePointStatement mps) {
-            for (MergeContract mc : mps.getMergeContracts()) {
+            for (MergeContract mc : specs.getMergeContracts(mps)) {
                 performActionOnMergeContract(mc);
             }
         }
@@ -334,6 +338,12 @@ public abstract class JavaASTVisitor extends JavaASTWalker implements Visitor {
     @Override
     public void performActionOnAnnotationInterfaceMemberDeclaration(
             AnnotationInterfaceMemberDeclaration x) {
+        doDefaultAction(x);
+    }
+
+    @Override
+    public void performActionOnJmlClassLevelDeclaration(
+            JmlClassLevelDeclaration x) {
         doDefaultAction(x);
     }
 

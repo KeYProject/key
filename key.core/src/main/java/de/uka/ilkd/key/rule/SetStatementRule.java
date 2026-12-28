@@ -103,7 +103,7 @@ public final class SetStatementRule implements BuiltInRule {
         final MethodFrame frame = JavaTools.getInnermostMethodFrame(target.javaBlock(), services);
         final JTerm self = MiscTools.getSelfTerm(frame, services);
 
-        var spec = setStatement.getSpec();
+        var spec = services.getSpecificationStore().getStatementSpec(setStatement);
 
         if (spec == null) {
             throw new RuleAbortException("No specification for the set statement found.");

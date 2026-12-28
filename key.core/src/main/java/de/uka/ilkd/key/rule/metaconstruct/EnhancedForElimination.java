@@ -300,9 +300,10 @@ public class EnhancedForElimination extends ProgramTransformer {
         final StatementBlock outerBlock = KeYJavaASTFactory.block(itinit, valuesInit, data.loop());
         setInvariant(enhancedFor, data.loop(), data.indexVariable(),
             Optional.of(data.valuesVariable()), data.execContext(), services);
-        LoopSpecification inv = data.loop().getLoopInvariant();
+        LoopSpecification inv = services.getSpecificationStore().getLoopInvariant(data.loop());
         if (inv != null) {
-            data.loop().setLoopInvariant(remapVariables(inv, enhancedFor, services));
+            services.getSpecificationStore().setLoopInvariant(data.loop(),
+                remapVariables(inv, enhancedFor, services));
         }
         return outerBlock;
 
@@ -365,7 +366,7 @@ public class EnhancedForElimination extends ProgramTransformer {
     private void setInvariant(EnhancedFor original, LoopStatement transformed,
             ProgramVariable loopIdxVar, Optional<ProgramVariable> valuesVar,
             ExecutionContext execContext, Services services) {
-        LoopSpecification li = original.getLoopInvariant();
+        LoopSpecification li = services.getSpecificationStore().getLoopInvariant(original);
         if (li == null && execContext != null) {
             IProgramMethod method = execContext.getMethodContext();
             if (method != null && method.getBody() != null) {
@@ -377,7 +378,7 @@ public class EnhancedForElimination extends ProgramTransformer {
                 int candidates = 0;
                 for (var node : collector.getNodes()) {
                     var candidate = (EnhancedFor) node;
-                    var inv = candidate.getLoopInvariant();
+                    var inv = services.getSpecificationStore().getLoopInvariant(candidate);
                     if (inv != null) {
                         candidates++;
                         unique = inv;
@@ -396,7 +397,7 @@ public class EnhancedForElimination extends ProgramTransformer {
         if (li != null) {
             li = li.setLoop(transformed);
             li = instantiateIndexValues(li, loopIdxVar, valuesVar, services);
-            transformed.setLoopInvariant(li);
+            services.getSpecificationStore().setLoopInvariant(transformed, li);
         }
     }
 

@@ -34,11 +34,11 @@ import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.VariableNamer;
 import de.uka.ilkd.key.logic.op.*;
-import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.rule.metaconstruct.*;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.jml.translation.JmlSideEffectChecker;
+import de.uka.ilkd.key.speclang.njml.JmlProofScript;
 
 import org.key_project.logic.MetaSpace;
 import org.key_project.logic.Namespace;
@@ -378,7 +378,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         // JMLtk type and are consumed by JMLSpecExtractor via KeYJPMapping.nodeFromKeY.
         // Declarations containing real Java declarations (model/ghost methods and fields)
         // are converted to regular KeY members.
-        ImmutableList<MemberDeclaration> members = jmlJavaMembers(n.getMembers());
+        ImmutableList<MemberDeclaration> members = map(n.getMembers());
         boolean parentIsInterface = false;
 
         ImmutableList<TypeReference> e = map(n.getExtendedTypes());
@@ -425,11 +425,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private boolean parentIsInterface(@NonNull Node n) {
         if (n.getParentNode().isPresent()) {
             Node parent = n.getParentNode().get();
-            // The JMLtk JmlMethodDeclaration/JmlFieldDeclaration wrappers sit between the
-            // contained declaration and its containing type.
-            if (parent instanceof JmlClassLevelDeclaration) {
-                parent = parent.getParentNode().orElse(null);
-            }
             if (parent instanceof ClassOrInterfaceDeclaration) {
                 return ((ClassOrInterfaceDeclaration) parent).isInterface();
             }
@@ -475,46 +470,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     private static List<Comment> createComments(Node n) {
-        // JMLtk 1.1.0 removed Node#getAssociatedSpecificationComments(): the parsed JML
-        // specification is now part of the JMLtk AST itself (typed nodes such as JmlContract
-        // and JmlClassLevelDeclaration), from which KeY reads it via KeYJPMapping. There are
-        // no raw specification comments to carry over into the KeY AST, hence no comments.
         return Collections.emptyList();
-    }
-
-    /**
-     * Converts a type's member list to KeY members, skipping pure class-level JML specification
-     * constructs (invariants, initially clauses, axioms, represents, accessible). Such
-     * constructs have no KeY AST counterpart: they stay on the JMLtk type and are consumed by
-     * the {@code JMLSpecExtractor} via {@code KeYJPMapping.nodeFromKeY}. Members containing real
-     * Java declarations (model/ghost methods and fields, i.e. {@link JmlMethodDeclaration} and
-     * {@link JmlFieldDeclaration} wrappers) are converted as usual.
-     */
-    private ImmutableList<MemberDeclaration> jmlJavaMembers(
-            NodeList<? extends Visitable> members) {
-        List<MemberDeclaration> result = new ArrayList<>(members.size());
-        for (Node member : members) {
-            if (member instanceof JmlClassLevelDeclaration
-                    && !(member instanceof JmlMethodDeclaration)
-                    && !(member instanceof JmlFieldDeclaration)) {
-                continue;
-            }
-            result.add((MemberDeclaration) Objects.requireNonNull(member.accept(this, null)));
-        }
-        return ImmutableList.fromList(result);
-    }
-
-    /**
-     * Returns the {@link JmlMethodDeclaration}/{@link JmlFieldDeclaration} wrapper that the
-     * pipeline unwrapped from the given declaration, if any. The pipeline remembers the wrapper
-     * on the contained declaration so that the specification (contract, method definition) can
-     * still be resolved back from the KeY declaration via the mapping.
-     */
-    @Nullable
-    private static Node jmlWrapperOf(Node n) {
-        return n.containsData(JmlDataKeys.KEY_JML_WRAPPER)
-                ? n.getData(JmlDataKeys.KEY_JML_WRAPPER)
-                : null;
     }
 
     /**
@@ -805,10 +761,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     @Override
     public Object visit(ExpressionStmt n, Void arg) {
         var expression = n.getExpression();
-        // JMLtk 1.2.1 no longer produces a dedicated statement node for the ProofJava form
-        // `merge_point (<expr>);` (it became a contextual keyword), so it parses as an ordinary
-        // method call. Restore KeY's merge point statement semantics for that spelling; the
-        // taclet snippets in javaRules.key rely on the statement type for indexing.
+        // Java source merge points are parsed into JmlMergePointStmt and handled by
+        // visit(JmlMergePointStmt). The legacy program syntax `merge_point (#lhs);` still
+        // occurs in the taclet patterns of javaRules.key, which are parsed as plain Java and
+        // therefore as a method call.
         if (expression instanceof MethodCallExpr call
                 && call.getScope().isEmpty()
                 && "merge_point".equals(call.getNameAsString())
@@ -1307,20 +1263,19 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return switch (n.getKind()) {
             case JmlStmtKind.ASSERT, JmlStmtKind.ASSUME -> {
                 JmlSideEffectChecker.check(n.getExpression());
-                KeyAst.Expression condition = new KeyAst.Expression(n.getExpression());
                 TextualJMLAssertStatement.Kind kind = n.getKind() == JmlStmtKind.ASSERT
                         ? TextualJMLAssertStatement.Kind.ASSERT
                         : TextualJMLAssertStatement.Kind.ASSUME;
                 String label = n.getLabel().map(com.github.javaparser.ast.expr.SimpleName::asString)
                         .orElse(null);
-                yield new JmlAssert(kind, label, condition,
-                    KeyAst.JMLProofScript.fromScript(n.getScript().orElse(null)), pi);
+                yield new JmlAssert(kind, label, n.getExpression(),
+                    JmlProofScript.fromScript(n.getScript().orElse(null)), pi);
             }
             case JmlStmtKind.SET -> {
                 if (!(n.getExpression() instanceof com.github.javaparser.ast.expr.AssignExpr assign)) {
                     throw new IllegalStateException("JML set statement without assignment: " + n);
                 }
-                yield new SetStatement(new KeyAst.SetStatementContext(assign), pi);
+                yield new SetStatement(assign, pi);
             }
             default -> throw new IllegalStateException("Unexpected value: " + n.getKind());
         };
@@ -1334,6 +1289,33 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(JmlDocStmt n, Void arg) {
         throw new IllegalArgumentException(
             "Unprocessed JmlDocStmt reached the converter: " + n);
+    }
+
+    private MemberDeclaration jmlClassLevel(
+            com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration<?> n) {
+        PositionInfo pi = createPositionInfo(n);
+        List<Comment> c = createComments(n);
+        var declaration = new de.uka.ilkd.key.java.ast.declaration.JmlClassLevelDeclaration(pi, c,
+            ImmutableList.of(), n);
+        return addToMapping(n, declaration);
+    }
+
+    @Override
+    public Object visit(
+            com.github.javaparser.ast.jml.body.JmlClassExprDeclaration n, Void arg) {
+        return jmlClassLevel(n);
+    }
+
+    @Override
+    public Object visit(
+            com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration n, Void arg) {
+        return jmlClassLevel(n);
+    }
+
+    @Override
+    public Object visit(
+            com.github.javaparser.ast.jml.body.JmlClassAccessibleDeclaration n, Void arg) {
+        return jmlClassLevel(n);
     }
 
     @Override
@@ -1533,12 +1515,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         Throws thr = t.isEmpty() ? null : new Throws(null, null, t);
         boolean isInInterface = parentIsInterface(n);
         TypeReference returnType = requireTypeReference(n.getType());
-        final Node jmlWrapper = jmlWrapperOf(n);
-        // A model/ghost method unwrapped from a JmlMethodDeclaration: its body is a JML
-        // definition (specification text, e.g. containing \old), not executable Java. The
-        // pre-JMLtk front-end produced signature-only KeY methods for it; the definition
-        // itself is translated directly from the JMLtk AST (JmlAstAdapter.toMethodDecl, AXIOMS).
-        final Optional<BlockStmt> body = jmlWrapper == null ? n.getBody() : Optional.empty();
+        final boolean isModel = n.hasModifier(JML_MODEL);
+        // A model method body is a JML definition (specification text), not executable Java.
+        final Optional<BlockStmt> body = isModel ? Optional.empty() : n.getBody();
 
         de.uka.ilkd.key.java.ast.declaration.MethodDeclaration md =
             new de.uka.ilkd.key.java.ast.declaration.MethodDeclaration(
@@ -1550,17 +1529,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 thr,
                 accepto(body),
                 isInInterface);
-        // Model method contracts and the method definition live on the JmlMethodDeclaration
-        // wrapper; for regular methods the MethodDeclaration node itself carries the contracts
-        // (CallableDeclaration is a NodeWithContracts). The pipeline (JmlAstPreparation) unwraps
-        // the wrapper into a regular member and remembers it on the inner declaration, so the
-        // wrapper is looked up from there first.
-        Node contractCarrier = jmlWrapper;
-        if (contractCarrier == null) {
-            Node parent = n.getParentNode().orElse(null);
-            contractCarrier = parent instanceof JmlMethodDeclaration ? parent : n;
-        }
-        mapping.registerReverse(md, contractCarrier);
+        mapping.registerReverse(md, n);
 
         ResolvedReferenceTypeDeclaration containing = getContainingClass(n).resolve();
         final HeapLDT heapLDT = typeConverter.getTypeConverter().getHeapLDT();
@@ -1686,10 +1655,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ClassDeclaration decl = null;
         if (n.getAnonymousClassBody().isPresent()) {
             // TODO: Add pipeline step for anonymous classes
-            // JML class-level constructs inside an anonymous class body stay on the JMLtk AST
-            // (they are not supported by KeY's anonymous-class translation).
-            ImmutableList<MemberDeclaration> bodies =
-                jmlJavaMembers(n.getAnonymousClassBody().get());
+            for (BodyDeclaration<?> member : n.getAnonymousClassBody().get()) {
+                if (member instanceof JmlClassLevelDeclaration<?>
+                        && !(member instanceof JmlMethodDeclaration)
+                        && !(member instanceof JmlFieldDeclaration)) {
+                    return reportError(n,
+                        "JML class-level specifications are not supported in anonymous classes");
+                }
+            }
+            ImmutableList<MemberDeclaration> bodies = map(n.getAnonymousClassBody().get());
             decl = new ClassDeclaration(pi, c, ImmutableList.of(), null, null,
                 bodies, true, false, null, null,
                 true, false, true);

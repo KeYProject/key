@@ -64,8 +64,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSERT;
-import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSIGN;
 
 /// Prepares the JMLtk AST for KeY's converter after the parser has attached the parsed JML
 /// specifications.
@@ -78,9 +76,7 @@ import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASS
 /// * unwrap model/ghost declarations and restore their source order and modifiers,
 /// * turn ghost/model field initializers into executable statements,
 /// * validate model/ghost declarations,
-/// * re-process the bodies of (model) methods for method level JML statements, and
-/// * self-mark JML statements (`JmlExpressionStmt`, `JmlGhostStmt`)
-/// so that the [de.uka.ilkd.key.java.loader.JP2KeYConverter] can recognize them.
+/// * re-process the bodies of (model) methods for method level JML statements.
 ///
 /// The JMLtk wrapper declarations (`JmlMethodDeclaration`, `JmlFieldDeclaration`) and the class
 /// level specifications (`JmlClassExprDeclaration`, `JmlRepresentsDeclaration`,
@@ -185,7 +181,7 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                 // remember the wrapper, which remains the carrier of the specification.
                 case JmlMethodDeclaration methodDecl -> {
                     var method = methodDecl.getMethodDeclaration();
-                    method.setData(JmlDataKeys.KEY_JML_WRAPPER, methodDecl);
+                    methodDecl.getContract().ifPresent(method::addContract);
                     transformCallableBody(method);
                     replaceMember(td, methodDecl, method);
                     setSourceFile(method, methodDecl);
@@ -218,7 +214,6 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                         fieldDecl.remove();
                     } else {
                         var decl = fieldDecl.getDecl();
-                        decl.setData(JmlDataKeys.KEY_JML_WRAPPER, fieldDecl);
                         // a JML field of an interface is static unless it is declared instance
                         // (JML RM 9.1.7)
                         if (td instanceof ClassOrInterfaceDeclaration type && type.isInterface()
@@ -440,7 +435,6 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                 assign.setRange(range);
                 set.setRange(range);
             });
-            markExpressionStatement(set);
             assignments.add(set);
             variable.removeInitializer();
         }
@@ -625,9 +619,7 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
     /**
      * Processes the statements of the given block. JMLtk already attached method level JML
      * constructs: contracts (loop invariants and loop contracts) were attached to the following
-     * statement, assert/assume/set statements and ghost variables were inserted as statements.
-     * Here we only self-mark these nodes so that the
-     * {@link de.uka.ilkd.key.java.loader.JP2KeYConverter} can translate them.
+     * statement, and ghost variables were inserted as statements.
      *
      * @param block the given block
      */
@@ -651,8 +643,8 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                 ghostStatement.findAll(VariableDeclarationExpr.class)
                         .forEach(var -> var.addModifier(Modifier.DefaultKeyword.JML_GHOST));
                 ghost.replace(ghostStatement);
-            } else if (inner instanceof JmlExpressionStmt expr) {
-                markExpressionStatement(expr);
+            } else if (inner instanceof JmlExpressionStmt) {
+                // JML expression statements are converted directly by JP2KeYConverter.
             } else if (inner instanceof JmlDocStmt docStmt) {
                 transformLegacyMergePoint(block, stmt, docStmt);
             }
@@ -787,15 +779,4 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
         return stmt;
     }
 
-    /**
-     * Self-marks the given JML statement: `set` statements as assignments, everything else
-     * (assert, assume) as assertions.
-     */
-    private static void markExpressionStatement(JmlExpressionStmt expr) {
-        if (expr.getKind() == JmlStmtKind.SET) {
-            expr.setData(KEY_ASSIGN, expr);
-        } else {
-            expr.setData(KEY_ASSERT, expr);
-        }
-    }
 }

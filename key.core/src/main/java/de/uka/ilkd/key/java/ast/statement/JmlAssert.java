@@ -10,15 +10,15 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.op.LocationVariable;
-import de.uka.ilkd.key.nparser.KeyAst;
-import de.uka.ilkd.key.speclang.JmlStatementSpec;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
+import de.uka.ilkd.key.speclang.njml.JmlProofScript;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import com.github.javaparser.ast.expr.Expression;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -27,21 +27,15 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Benjamin Takacs
  */
-public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
+public class JmlAssert extends JavaStatement {
     /**
-     * Index in the list of terms of {@link JmlStatementSpec}
+     * Index in the list of translated terms
      */
     public static final int INDEX_CONDITION = 0;
     /**
      * the kind of the statement, assert or assume
      */
     private final TextualJMLAssertStatement.Kind kind;
-
-    /**
-     * the translated specification of this statement (terms etc.), or {@code null} until
-     * {@code JMLSpecFactory.translateJmlAssertCondition} has run
-     */
-    private @Nullable JmlStatementSpec spec;
 
     /*
      * Temporary solution until full jml labels are there ...
@@ -52,12 +46,12 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
     /**
      * the condition in parse tree form
      */
-    private final KeyAst.Expression condition;
+    private final Expression condition;
 
     /**
      * the assertion proof in parse tree form
      */
-    private final KeyAst.@Nullable JMLProofScript assertionProof;
+    private final @Nullable JmlProofScript assertionProof;
 
     /**
      * @param kind assert or assume
@@ -65,8 +59,8 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
      * @param assertionProof the optional proof for an assert statement (not for assume)
      * @param positionInfo the position information for this statement
      */
-    public JmlAssert(TextualJMLAssertStatement.Kind kind, String label, KeyAst.Expression condition,
-            KeyAst.@Nullable JMLProofScript assertionProof,
+    public JmlAssert(TextualJMLAssertStatement.Kind kind, String label, Expression condition,
+            @Nullable JmlProofScript assertionProof,
             PositionInfo positionInfo) {
         super(positionInfo);
         this.kind = kind;
@@ -83,15 +77,14 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
         super(children);
         this.kind = Objects.requireNonNull(children.get(TextualJMLAssertStatement.Kind.class));
         this.optLabel = children.get(String.class);
-        this.condition = Objects.requireNonNull(children.get(KeyAst.Expression.class));
+        this.condition = Objects.requireNonNull(children.get(Expression.class));
         // script may be null
-        this.assertionProof = children.get(KeyAst.JMLProofScript.class);
+        this.assertionProof = children.get(JmlProofScript.class);
     }
 
     public JmlAssert(JmlAssert other) {
         this(other.kind, other.optLabel, other.condition, other.assertionProof,
             other.getPositionInfo());
-        this.spec = other.spec;
     }
 
     public JmlAssert(TextualJMLAssertStatement.Kind kind, TextualJMLAssertStatement construct,
@@ -108,14 +101,6 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
         return kind;
     }
 
-    public @Nullable JmlStatementSpec getSpec() {
-        return spec;
-    }
-
-    public void setSpec(@Nullable JmlStatementSpec spec) {
-        this.spec = spec;
-    }
-
     /*
      * @return the condition in String form
      * public String getConditionText() {
@@ -128,8 +113,8 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
      * }
      */
 
-    /** Returns the condition as an encapsulated {@link org.antlr.v4.runtime.ParserRuleContext} */
-    public KeyAst.Expression getCondition() {
+    /** Returns the condition expression. */
+    public Expression getCondition() {
         return condition;
     }
 
@@ -201,7 +186,7 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
         return System.identityHashCode(this);
     }
 
-    public KeyAst.@Nullable JMLProofScript getAssertionProof() {
+    public @Nullable JmlProofScript getAssertionProof() {
         return assertionProof;
     }
 
@@ -229,11 +214,11 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
     public @NonNull ImmutableList<JmlAst> collectTerms() {
         ImmutableList<JmlAst> result = ImmutableList.of();
         if (assertionProof != null) {
-            for (var e : assertionProof.collectTerms()) {
-                result = result.append(new JmlAst(e.getNode()));
+            for (Expression e : assertionProof.collectTerms()) {
+                result = result.append(new JmlAst(e));
             }
         }
-        result = result.prepend(new JmlAst(condition.getNode()));
+        result = result.prepend(new JmlAst(condition));
         return result;
     }
 

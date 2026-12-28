@@ -250,7 +250,7 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                 Statement body =
                     (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
                 While newLoop = KeYJavaASTFactory.whileLoop(guard, body, x.getPositionInfo());
-                x.copyLoopInvariantTo(newLoop);
+                services.getSpecificationStore().copyLoopInvariantTo(x, newLoop);
                 addChild(newLoop);
                 changed();
             } else {

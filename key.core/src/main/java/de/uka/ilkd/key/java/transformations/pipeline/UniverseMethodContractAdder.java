@@ -6,11 +6,8 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
-import de.uka.ilkd.key.java.loader.JmlDataKeys;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
 
 import com.github.javaparser.ast.CompilationUnit;
@@ -21,7 +18,6 @@ import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.jml.NodeWithContracts;
-import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.clauses.JmlClause;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
 import com.github.javaparser.ast.type.Type;
@@ -101,17 +97,10 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
     }
 
     private static List<JmlContract> contractsOf(Node method) {
-        Set<JmlContract> result = new LinkedHashSet<>();
         if (method instanceof NodeWithContracts<?> carrier) {
-            result.addAll(carrier.getContracts());
+            return new ArrayList<>(carrier.getContracts());
         }
-        if (method.containsData(JmlDataKeys.KEY_JML_WRAPPER)) {
-            Object wrapper = method.getData(JmlDataKeys.KEY_JML_WRAPPER);
-            if (wrapper instanceof JmlMethodDeclaration jmlMethod) {
-                jmlMethod.getContract().ifPresent(result::add);
-            }
-        }
-        return new ArrayList<>(result);
+        return new ArrayList<>();
     }
 
     private static JmlClause getOwnershipClause(String clauseKind, String varName,
