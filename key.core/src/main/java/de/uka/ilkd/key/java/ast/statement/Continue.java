@@ -52,6 +52,17 @@ public class Continue extends LabelJumpStatement {
     }
 
     /**
+     * Copies the given continue statement, replacing its label while preserving position and
+     * comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param name the new label
+     */
+    public Continue(Continue source, Label name) {
+        this(source.getPositionInfo(), List.of(source.getComments()), name);
+    }
+
+    /**
      * calls the corresponding method of a visitor in order to perform some action/transformation on
      * this element
      *

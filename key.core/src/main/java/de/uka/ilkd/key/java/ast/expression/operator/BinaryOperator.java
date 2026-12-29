@@ -48,6 +48,21 @@ public final class BinaryOperator extends Operator
         assert getChildCount() == 2;
     }
 
+    /**
+     * Copies the given binary operator, replacing its kind and operands while preserving position
+     * and comments.
+     *
+     * @param source the operator to copy metadata from
+     * @param binaryOperatorKind the new operator kind
+     * @param lhs the new left operand
+     * @param rhs the new right operand
+     */
+    public BinaryOperator(BinaryOperator source, BinaryOperatorKind binaryOperatorKind,
+            Expression lhs, Expression rhs) {
+        this(source.getPositionInfo(), List.of(source.getComments()), binaryOperatorKind, lhs,
+            rhs);
+    }
+
 
     public BinaryOperatorKind getKind() {
         return kind;

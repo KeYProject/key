@@ -56,6 +56,17 @@ public class MergePointStatement extends JavaStatement
         this.context = context;
     }
 
+    /**
+     * Copies the given merge point statement, replacing its identifier while preserving position,
+     * comments, and merge context.
+     *
+     * @param source the statement to copy metadata from
+     * @param identifier the new identifier
+     */
+    public MergePointStatement(MergePointStatement source, IProgramVariable identifier) {
+        this(source.getPositionInfo(), List.of(source.getComments()), source.context, identifier);
+    }
+
     public MergePointStatement(IProgramVariable indexPV) {
         this(null, null, null, indexPV);
     }

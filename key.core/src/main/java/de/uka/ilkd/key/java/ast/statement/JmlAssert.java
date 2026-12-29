@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
 import java.util.Objects;
 
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -62,7 +64,13 @@ public class JmlAssert extends JavaStatement {
     public JmlAssert(TextualJMLAssertStatement.Kind kind, String label, KeyAst.Expression condition,
             KeyAst.@Nullable JMLProofScript assertionProof,
             PositionInfo positionInfo) {
-        super(positionInfo);
+        this(positionInfo, List.of(), kind, label, condition, assertionProof);
+    }
+
+    private JmlAssert(PositionInfo pi, List<Comment> comments,
+            TextualJMLAssertStatement.Kind kind, String label, KeyAst.Expression condition,
+            KeyAst.@Nullable JMLProofScript assertionProof) {
+        super(pi, comments);
         this.kind = kind;
         this.optLabel = label;
         this.condition = condition;
@@ -83,8 +91,8 @@ public class JmlAssert extends JavaStatement {
     }
 
     public JmlAssert(JmlAssert other) {
-        this(other.kind, other.optLabel, other.condition, other.assertionProof,
-            other.getPositionInfo());
+        this(other.getPositionInfo(), List.of(other.getComments()), other.kind, other.optLabel,
+            other.condition, other.assertionProof);
     }
 
     public JmlAssert(TextualJMLAssertStatement.Kind kind, TextualJMLAssertStatement construct,

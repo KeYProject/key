@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -45,6 +47,29 @@ public class ArrayLengthReference extends JavaNonTerminalProgramElement
     public ArrayLengthReference(ExtList children) {
         super(children);
         prefix = children.get(ReferencePrefix.class);
+    }
+
+    /**
+     * Creates an array length reference with explicit metadata.
+     *
+     * @param pi the position information
+     * @param c the comments
+     * @param prefix the array prefix
+     */
+    public ArrayLengthReference(PositionInfo pi, List<Comment> c, ReferencePrefix prefix) {
+        super(pi, c);
+        this.prefix = prefix;
+    }
+
+    /**
+     * Copies the given array length reference, replacing its prefix while preserving position and
+     * comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param prefix the new array prefix
+     */
+    public ArrayLengthReference(ArrayLengthReference source, ReferencePrefix prefix) {
+        this(source.getPositionInfo(), List.of(source.getComments()), prefix);
     }
 
     /**

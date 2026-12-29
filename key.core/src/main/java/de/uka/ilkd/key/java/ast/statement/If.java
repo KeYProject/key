@@ -12,6 +12,8 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * If.
  *
@@ -52,11 +54,25 @@ public class If extends BranchStatement implements ExpressionContainer {
         checkValidity();
     }
 
-    public If(PositionInfo pi, List<Comment> c, Expression accept, Then then, Else anElse) {
+    public If(PositionInfo pi, List<Comment> c, Expression accept, Then then,
+            @Nullable Else anElse) {
         super(pi, c);
         expression = accept;
         elseBranch = anElse;
         thenBranch = then;
+    }
+
+    /**
+     * Copies the given if-statement, replacing its expression and branches while preserving its
+     * position and comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param e the new condition
+     * @param thenBranch the new then branch
+     * @param elseBranch the new else branch, or null
+     */
+    public If(If source, Expression e, Then thenBranch, @Nullable Else elseBranch) {
+        this(source.getPositionInfo(), List.of(source.getComments()), e, thenBranch, elseBranch);
     }
 
     /**

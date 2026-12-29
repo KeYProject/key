@@ -104,6 +104,23 @@ public class SynchronizedBlock extends JavaStatement
         this.prefixLength = prefixLength;
     }
 
+    /**
+     * Copies the given synchronized block, replacing its expression and body while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param expr the new monitor expression
+     * @param body the new body
+     */
+    public SynchronizedBlock(SynchronizedBlock source, Expression expr, StatementBlock body) {
+        super(source.getPositionInfo(), List.of(source.getComments()));
+        this.expression = expr;
+        this.body = body;
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        this.prefixLength = info.getLength();
+        this.innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
     @Override
     public boolean hasNextPrefixElement() {
         return !body.isEmpty() && body.getStatementAt(0) instanceof ProgramPrefix;

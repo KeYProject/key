@@ -36,6 +36,23 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     }
 
     /**
+     * Copies the given exec statement, replacing its body and branches while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the statement to copy metadata from
+     * @param body the new body
+     * @param branches the new branches
+     */
+    public Exec(Exec source, StatementBlock body, ImmutableList<Branch> branches) {
+        super(source.getPositionInfo(), List.of(source.getComments()));
+        this.body = body;
+        this.branches = ImmutableList.asArray(branches);
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        this.prefixLength = info.getLength();
+        this.innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
+    /**
      * Exec.
      *
      * @param body

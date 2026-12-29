@@ -18,6 +18,8 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The statement inserted by KeY if a method call is executed.
  */
@@ -115,6 +117,21 @@ public class MethodFrame extends JavaStatement
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
+    /**
+     * Copies the given method frame, replacing its result variable, context, and body while
+     * preserving position, comments, and recomputing derived prefix information.
+     *
+     * @param source the frame to copy metadata from
+     * @param resultVar the new result variable, or null
+     * @param execContext the new execution context
+     * @param body the new body
+     */
+    public MethodFrame(MethodFrame source, @Nullable IProgramVariable resultVar,
+            IExecutionContext execContext, StatementBlock body) {
+        this(resultVar, execContext, body, source.getPositionInfo(),
+            List.of(source.getComments()));
     }
 
     @Override

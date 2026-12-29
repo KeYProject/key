@@ -50,6 +50,17 @@ public class MetaClassReference extends JavaNonTerminalProgramElement
     }
 
     /**
+     * Copies the given meta-class reference, replacing its type reference while preserving
+     * position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param reference the new type reference
+     */
+    public MetaClassReference(MetaClassReference source, TypeReference reference) {
+        this(source.getPositionInfo(), List.of(source.getComments()), reference);
+    }
+
+    /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
      *
      * @param children

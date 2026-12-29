@@ -17,6 +17,8 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Array reference.
  *
@@ -115,11 +117,24 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
         }
     }
 
-    public ArrayReference(PositionInfo pi, List<Comment> c, ReferencePrefix prefix,
+    public ArrayReference(PositionInfo pi, List<Comment> c, @Nullable ReferencePrefix prefix,
             ImmutableList<Expression> inits) {
         super(pi, c);
         this.prefix = prefix;
         this.inits = ImmutableList.asArray(inits);
+    }
+
+    /**
+     * Copies the given array reference, replacing its prefix and dimension expressions while
+     * preserving position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param prefix the new reference prefix, or null
+     * @param inits the new dimension expressions
+     */
+    public ArrayReference(ArrayReference source, @Nullable ReferencePrefix prefix,
+            ImmutableList<Expression> inits) {
+        this(source.getPositionInfo(), List.of(source.getComments()), prefix, inits);
     }
 
     /**

@@ -14,6 +14,8 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Case.
  *
@@ -87,6 +89,18 @@ public class Case extends BranchImp implements ExpressionContainer {
         super(pi, comments);
         this.expression = expr;
         this.body = ImmutableList.asArray(body);
+    }
+
+    /**
+     * Copies the given case branch, replacing its expression and body while preserving position
+     * and comments.
+     *
+     * @param source the case to copy metadata from
+     * @param expression the new case expression, or null for a default case
+     * @param body the new case body
+     */
+    public Case(Case source, @Nullable Expression expression, ImmutableList<Statement> body) {
+        this(expression, body, source.getPositionInfo(), List.of(source.getComments()));
     }
 
     /**

@@ -44,6 +44,17 @@ public class ParenthesizedExpression extends Operator
     }
 
     /**
+     * Copies the given parenthesized expression, replacing its child while preserving position and
+     * comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param expr the new child expression
+     */
+    public ParenthesizedExpression(ParenthesizedExpression source, Expression expr) {
+        this(source.getPositionInfo(), List.of(source.getComments()), expr);
+    }
+
+    /**
      * Get arity.
      *
      * @return the int value.

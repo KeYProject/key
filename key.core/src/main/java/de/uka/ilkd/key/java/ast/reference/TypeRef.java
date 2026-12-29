@@ -6,8 +6,11 @@ package de.uka.ilkd.key.java.ast.reference;
 
 
 
+import java.util.List;
 import java.util.Objects;
 
+import de.uka.ilkd.key.java.ast.Comment;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
 import de.uka.ilkd.key.logic.ProgramElementName;
@@ -54,6 +57,40 @@ public class TypeRef extends TypeReferenceImp {
             KeYJavaType kjt) {
         super(name, annotations, dimension, prefix);
         this.kjt = kjt;
+    }
+
+    /**
+     * Creates a type reference with explicit metadata.
+     *
+     * @param pi the position information
+     * @param comments the comments
+     * @param name the type name
+     * @param annotations the annotations
+     * @param dimension the array dimension
+     * @param prefix the package prefix
+     * @param kjt the KeY Java type
+     */
+    public TypeRef(PositionInfo pi, List<Comment> comments, ProgramElementName name,
+            ImmutableList<Annotation> annotations, int dimension, ReferencePrefix prefix,
+            KeYJavaType kjt) {
+        super(pi, comments, name, annotations, dimension, prefix);
+        this.kjt = kjt;
+    }
+
+    /**
+     * Copies the given type reference, replacing its name, annotations, dimension, and prefix
+     * while preserving position, comments, and KeY Java type.
+     *
+     * @param source the reference to copy metadata from
+     * @param name the new name
+     * @param annotations the new annotations
+     * @param dimension the new dimension
+     * @param prefix the new prefix
+     */
+    public TypeRef(TypeRef source, ProgramElementName name, ImmutableList<Annotation> annotations,
+            int dimension, ReferencePrefix prefix) {
+        this(source.getPositionInfo(), List.of(source.getComments()), name, annotations, dimension,
+            prefix, source.getKeYJavaType());
     }
 
     public KeYJavaType getKeYJavaType() {

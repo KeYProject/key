@@ -64,6 +64,16 @@ public class Default extends BranchImp {
     }
 
     /**
+     * Copies the given default branch, replacing its body while preserving position and comments.
+     *
+     * @param source the branch to copy metadata from
+     * @param body the new body
+     */
+    public Default(Default source, ImmutableList<Statement> body) {
+        this(body, source.getPositionInfo(), List.of(source.getComments()));
+    }
+
+    /**
      * Returns the number of children of this node.
      *
      * @return an int giving the number of children of this node

@@ -43,6 +43,18 @@ public final class UnaryOperator extends Operator
         this.kind = Objects.requireNonNull(op);
     }
 
+    /**
+     * Copies the given unary operator, replacing its kind and operand while preserving position
+     * and comments.
+     *
+     * @param source the operator to copy metadata from
+     * @param kind the new operator kind
+     * @param child the new operand
+     */
+    public UnaryOperator(UnaryOperator source, UnaryOperatorKind kind, Expression child) {
+        this(source.getPositionInfo(), List.of(source.getComments()), kind, child);
+    }
+
     public UnaryOperator(UnaryOperatorKind kind, ExtList changeList) {
         super(changeList);
         this.kind = Objects.requireNonNull(kind);

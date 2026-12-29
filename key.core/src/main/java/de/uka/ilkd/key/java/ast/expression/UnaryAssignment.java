@@ -69,6 +69,18 @@ public final class UnaryAssignment extends Operator
         this.kind = Objects.requireNonNull(kind);
     }
 
+    /**
+     * Copies the given unary assignment, replacing its kind and operand while preserving position
+     * and comments.
+     *
+     * @param source the assignment to copy metadata from
+     * @param kind the new assignment kind
+     * @param sub the new operand
+     */
+    public UnaryAssignment(UnaryAssignment source, UnaryAssignmentKind kind, Expression sub) {
+        this(source.getPositionInfo(), List.of(source.getComments()), kind, sub);
+    }
+
     @Override
     public boolean isLeftAssociative() {
         return false;

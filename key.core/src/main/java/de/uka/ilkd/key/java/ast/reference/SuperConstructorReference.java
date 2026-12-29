@@ -16,6 +16,8 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Super constructor reference.
  */
@@ -120,10 +122,23 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * @param pi the position
      * @param c the comments
      */
-    public SuperConstructorReference(ReferencePrefix qualifier,
+    public SuperConstructorReference(@Nullable ReferencePrefix qualifier,
             ImmutableList<Expression> arguments, PositionInfo pi, List<Comment> c) {
         super(arguments, pi, c);
         this.prefix = qualifier;
+    }
+
+    /**
+     * Copies the given super constructor reference, replacing its qualifier and arguments while
+     * preserving position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param qualifier the new qualifier, or null
+     * @param arguments the new constructor arguments
+     */
+    public SuperConstructorReference(SuperConstructorReference source,
+            @Nullable ReferencePrefix qualifier, ImmutableList<Expression> arguments) {
+        this(qualifier, arguments, source.getPositionInfo(), List.of(source.getComments()));
     }
 
 

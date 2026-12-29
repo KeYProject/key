@@ -42,6 +42,20 @@ public class Conditional extends Operator {
         super(pi, c, ImmutableList.of(accept, accept1, accept2));
     }
 
+    /**
+     * Copies the given conditional expression, replacing its three children while preserving
+     * position and comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param accept the new condition
+     * @param accept1 the new then expression
+     * @param accept2 the new else expression
+     */
+    public Conditional(Conditional source, Expression accept, Expression accept1,
+            Expression accept2) {
+        this(source.getPositionInfo(), List.of(source.getComments()), accept, accept1, accept2);
+    }
+
 
     /**
      * Get arity.

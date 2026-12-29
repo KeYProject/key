@@ -10,6 +10,7 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 import static de.uka.ilkd.key.java.ast.declaration.Modifier.createModifierList;
 
@@ -36,7 +37,22 @@ public class ClassInitializer extends JavaDeclaration
 
     public ClassInitializer(Modifier[] modifier, StatementBlock body, PositionInfo pi,
             List<Comment> comments) {
-        super(modifier);
+        super(pi, comments, ImmutableList.of(modifier), ImmutableList.nil());
+        this.body = body;
+    }
+
+    /**
+     * Copies the given class initializer, replacing its modifiers and body while preserving
+     * position, comments, and attached JML.
+     *
+     * @param source the initializer to copy metadata from
+     * @param modifier the new modifiers
+     * @param body the new body
+     */
+    public ClassInitializer(ClassInitializer source, ImmutableList<Modifier> modifier,
+            StatementBlock body) {
+        super(source.getPositionInfo(), List.of(source.getComments()), modifier,
+            source.getAttachedJml());
         this.body = body;
     }
 

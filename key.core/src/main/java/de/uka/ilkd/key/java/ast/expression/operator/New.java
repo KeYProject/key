@@ -21,6 +21,8 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The object allocation operator. There are two variants for New:
  * <OL>
@@ -119,10 +121,26 @@ public class New extends TypeOperator implements ConstructorReference, Expressio
      * @param rp the enclosing instance <code>o</code> of <code>o.new T()</code>, or null
      */
     public New(PositionInfo pi, List<Comment> c, ImmutableList<Expression> arguments,
-            TypeReference type, ClassDeclaration anonymousClass, ReferencePrefix rp) {
+            TypeReference type, @Nullable ClassDeclaration anonymousClass,
+            @Nullable ReferencePrefix rp) {
         super(pi, c, arguments, type);
         this.anonymousClass = anonymousClass;
         accessPath = rp;
+    }
+
+    /**
+     * Copies the given instance creation expression, replacing its arguments, type, and enclosing
+     * instance while preserving position, comments, and anonymous class body.
+     *
+     * @param source the expression to copy metadata from
+     * @param arguments the new constructor arguments
+     * @param type the new created type
+     * @param rp the new enclosing instance, or null
+     */
+    public New(New source, ImmutableList<Expression> arguments, TypeReference type,
+            @Nullable ReferencePrefix rp) {
+        this(source.getPositionInfo(), List.of(source.getComments()), arguments, type,
+            source.anonymousClass, rp);
     }
 
 

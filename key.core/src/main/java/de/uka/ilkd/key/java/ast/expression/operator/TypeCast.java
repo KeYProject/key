@@ -52,6 +52,18 @@ public class TypeCast extends TypeOperator {
         super(pi, c, ImmutableList.ofFixedSize(expr), type);
     }
 
+    /**
+     * Copies the given type cast, replacing its expression and type while preserving position and
+     * comments.
+     *
+     * @param source the cast to copy metadata from
+     * @param expr the new expression
+     * @param type the new type reference
+     */
+    public TypeCast(TypeCast source, Expression expr, TypeReference type) {
+        this(source.getPositionInfo(), List.of(source.getComments()), expr, type);
+    }
+
 
     /**
      * Returns the number of children of this node.

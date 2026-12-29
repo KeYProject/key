@@ -80,6 +80,20 @@ public final class BinaryAssignment extends Operator
         this.kind = Objects.requireNonNull(kind);
     }
 
+    /**
+     * Copies the given binary assignment, replacing its kind and operands while preserving
+     * position and comments.
+     *
+     * @param source the assignment to copy metadata from
+     * @param kind the new assignment kind
+     * @param target the new target
+     * @param expr the new right-hand side
+     */
+    public BinaryAssignment(BinaryAssignment source, BinaryAssignmentKind kind, Expression target,
+            Expression expr) {
+        this(source.getPositionInfo(), List.of(source.getComments()), kind, target, expr);
+    }
+
     @Override
     public boolean isLeftAssociative() {
         return false;

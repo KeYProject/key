@@ -108,14 +108,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
                     + "explicit reference prefix.";
         checkOnlyProgramVarsAsArguments(methodReference.getArguments());
         this.useSpecification = false;
-        IProgramMethod resolved = null;
-        if (original != null && original.method != null
-                && original.methodReference.getName().equals(methodReference.getName())
-                && Objects.equals(original.bodySource.getKeYJavaType(),
-                    bodySource.getKeYJavaType())) {
-            resolved = original.method;
-        }
-        this.method = resolved;
+        this.method = original == null ? null
+                : compatibleMethod(original, methodReference, bodySource);
     }
 
     /**
@@ -162,13 +156,43 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     public MethodBodyStatement(PositionInfo pi, List<Comment> c, IProgramVariable resultVar,
             TypeReference bodySource,
             MethodReference methodReference) {
+        this(pi, c, resultVar, bodySource, methodReference, true, null);
+    }
+
+    private MethodBodyStatement(PositionInfo pi, List<Comment> c, IProgramVariable resultVar,
+            TypeReference bodySource, MethodReference methodReference, boolean useSpecification,
+            @Nullable IProgramMethod method) {
         super(pi, c);
         this.resultVar = resultVar;
         this.bodySource = bodySource;
         this.methodReference = methodReference;
-        // TODO weigl default value of this parameter on main?
-        this.useSpecification = true;
-        this.method = null;
+        this.useSpecification = useSpecification;
+        this.method = method;
+    }
+
+    /**
+     * Copies the given method body statement, replacing its result variable, body source, and
+     * method reference while preserving position, comments, specification flag, and a compatible
+     * resolved method.
+     *
+     * @param source the statement to copy metadata from
+     * @param resultVar the new result variable
+     * @param bodySource the new body source type
+     * @param methodReference the new method reference
+     */
+    public MethodBodyStatement(MethodBodyStatement source, IProgramVariable resultVar,
+            TypeReference bodySource, MethodReference methodReference) {
+        this(source.getPositionInfo(), List.of(source.getComments()), resultVar, bodySource,
+            methodReference, source.useSpecification,
+            compatibleMethod(source, methodReference, bodySource));
+    }
+
+    private static @Nullable IProgramMethod compatibleMethod(MethodBodyStatement source,
+            MethodReference methodReference, TypeReference bodySource) {
+        return source.method != null
+                && source.methodReference.getName().equals(methodReference.getName())
+                && Objects.equals(source.bodySource.getKeYJavaType(), bodySource.getKeYJavaType())
+                        ? source.method : null;
     }
 
 

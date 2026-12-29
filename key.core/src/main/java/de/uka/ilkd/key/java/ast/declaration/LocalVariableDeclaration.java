@@ -110,6 +110,21 @@ public class LocalVariableDeclaration extends VariableDeclaration implements Loo
     }
 
     /**
+     * Copies the given local variable declaration, replacing its modifiers, type, and variables
+     * while preserving position, comments, and parent-interface flag.
+     *
+     * @param source the declaration to copy metadata from
+     * @param mods the new modifiers
+     * @param type the new type reference
+     * @param vars the new variable specifications
+     */
+    public LocalVariableDeclaration(LocalVariableDeclaration source, ImmutableList<Modifier> mods,
+            TypeReference type, ImmutableList<VariableSpecification> vars) {
+        this(source.getPositionInfo(), List.of(source.getComments()), mods, type,
+            source.parentIsInterfaceDeclaration, vars);
+    }
+
+    /**
      * Local variable declaration.
      *
      * @param children

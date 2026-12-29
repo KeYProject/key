@@ -51,6 +51,17 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
     }
 
     /**
+     * Copies the given super-reference, replacing its access path while preserving position and
+     * comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param accessPath the new access path
+     */
+    public SuperReference(SuperReference source, ReferencePrefix accessPath) {
+        this(accessPath, source.getPositionInfo(), List.of(source.getComments()));
+    }
+
+    /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
      *
      * @param children

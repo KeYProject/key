@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
@@ -76,6 +78,18 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
             ImmutableList<Annotation> annotations,
             int dimension,
             ReferencePrefix prefix) {
+        this.name = name;
+        this.annotations = annotations;
+        this.dimensions = dimension;
+        this.prefix = prefix;
+    }
+
+    protected TypeReferenceImp(PositionInfo pi, List<Comment> comments,
+            ProgramElementName name,
+            ImmutableList<Annotation> annotations,
+            int dimension,
+            ReferencePrefix prefix) {
+        super(pi, comments);
         this.name = name;
         this.annotations = annotations;
         this.dimensions = dimension;

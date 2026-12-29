@@ -39,6 +39,17 @@ public class PassiveExpression extends ParenthesizedExpression {
     }
 
     /**
+     * Copies the given passive expression, replacing its child while preserving position and
+     * comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param expr the new child expression
+     */
+    public PassiveExpression(PassiveExpression source, Expression expr) {
+        this(source.getPositionInfo(), List.of(source.getComments()), expr);
+    }
+
+    /**
      * calls the corresponding method of a visitor in order to perform some action/transformation on
      * this element
      *

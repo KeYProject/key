@@ -29,6 +29,16 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
         this.expr = expression;
     }
 
+    /**
+     * Copies the given guard, replacing its expression while preserving position and comments.
+     *
+     * @param source the guard to copy metadata from
+     * @param expression the new guard expression
+     */
+    public Guard(Guard source, Expression expression) {
+        this(source.getPositionInfo(), List.of(source.getComments()), expression);
+    }
+
     public Expression getExpression() {
         return expr;
     }

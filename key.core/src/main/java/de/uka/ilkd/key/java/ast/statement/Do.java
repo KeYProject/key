@@ -52,6 +52,19 @@ public class Do extends LoopStatement {
         super(pi, comments, null, null, guard, body, ImmutableList.fromList(specs));
     }
 
+    /**
+     * Copies the given do-loop, replacing its guard and body while preserving position, comments,
+     * and attached JML.
+     *
+     * @param source the loop to copy metadata from
+     * @param guard the new guard
+     * @param body the new body
+     */
+    public Do(Do source, Guard guard, Statement body) {
+        super(source.getPositionInfo(), List.of(source.getComments()), null, null, guard, body,
+            source.getAttachedJml());
+    }
+
     public SourceElement getLastElement() {
         return this;
     }

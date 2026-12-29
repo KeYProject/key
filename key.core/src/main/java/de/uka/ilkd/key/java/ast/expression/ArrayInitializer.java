@@ -67,6 +67,30 @@ public class ArrayInitializer extends JavaNonTerminalProgramElement
         this.children = ImmutableList.asArray(children);
     }
 
+    /**
+     * Copies the given array initializer, replacing its expressions while preserving position,
+     * comments, and KeY Java type.
+     *
+     * @param source the initializer to copy metadata from
+     * @param children the new expressions
+     */
+    public ArrayInitializer(ArrayInitializer source, ImmutableList<Expression> children) {
+        this(source.getPositionInfo(), List.of(source.getComments()), children, source.kjt);
+    }
+
+    /**
+     * Copies the given array initializer, replacing its expressions and KeY Java type while
+     * preserving position and comments.
+     *
+     * @param source the initializer to copy metadata from
+     * @param children the new expressions
+     * @param kjt the new KeY Java type
+     */
+    public ArrayInitializer(ArrayInitializer source, ImmutableList<Expression> children,
+            KeYJavaType kjt) {
+        this(source.getPositionInfo(), List.of(source.getComments()), children, kjt);
+    }
+
 
     @Override
     public int getChildCount() {

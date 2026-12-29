@@ -19,6 +19,8 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The array allocation operator. There are two variants for NewArray:
  * <OL>
@@ -100,11 +102,27 @@ public class NewArray extends TypeOperator implements Reference, ReferencePrefix
     }
 
     public NewArray(PositionInfo pi, List<Comment> c, ImmutableList<Expression> children,
-            TypeReference type, KeYJavaType keyJavaType, int dimensions, ArrayInitializer ai) {
+            TypeReference type, KeYJavaType keyJavaType, int dimensions,
+            @Nullable ArrayInitializer ai) {
         super(pi, c, children, type);
         this.keyJavaType = keyJavaType;
         this.dimensions = dimensions;
         this.arrayInitializer = ai;
+    }
+
+    /**
+     * Copies the given array creation expression, replacing its dimension expressions, type, and
+     * initializer while preserving position, comments, dimensions, and KeY type.
+     *
+     * @param source the expression to copy metadata from
+     * @param arguments the new dimension expressions
+     * @param type the new array type reference
+     * @param ai the new array initializer, or null
+     */
+    public NewArray(NewArray source, ImmutableList<Expression> arguments, TypeReference type,
+            @Nullable ArrayInitializer ai) {
+        this(source.getPositionInfo(), List.of(source.getComments()), arguments, type,
+            source.keyJavaType, source.dimensions, ai);
     }
 
     public SourceElement getLastElement() {

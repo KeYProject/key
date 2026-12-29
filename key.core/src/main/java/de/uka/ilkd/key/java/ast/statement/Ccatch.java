@@ -34,6 +34,22 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
     }
 
     /**
+     * Copies the given catch-all clause, replacing its parameters and body while preserving
+     * position and comments.
+     *
+     * @param source the clause to copy metadata from
+     * @param parameter the new parameter declaration, or null
+     * @param nonStdParameter the new non-standard parameter declaration, or null
+     * @param body the new body
+     */
+    public Ccatch(Ccatch source, @Nullable ParameterDeclaration parameter,
+            @Nullable CcatchNonstandardParameterDeclaration nonStdParameter,
+            StatementBlock body) {
+        this(source.getPositionInfo(), List.of(source.getComments()), parameter, nonStdParameter,
+            body);
+    }
+
+    /**
      * Ccatch.
      *
      * @param e

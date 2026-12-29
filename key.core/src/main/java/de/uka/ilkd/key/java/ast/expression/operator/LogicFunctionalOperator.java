@@ -55,6 +55,19 @@ public class LogicFunctionalOperator extends Operator
         this.function = Objects.requireNonNull(fn);
     }
 
+    /**
+     * Copies the given logic functional operator, replacing its function and arguments while
+     * preserving position and comments.
+     *
+     * @param source the operator to copy metadata from
+     * @param function the new function
+     * @param args the new arguments
+     */
+    public LogicFunctionalOperator(LogicFunctionalOperator source, LogicFunction function,
+            ImmutableList<Expression> args) {
+        this(source.getPositionInfo(), List.of(source.getComments()), function, args);
+    }
+
     public LogicFunctionalOperator(LogicFunction function, ExtList changeList) {
         super(changeList);
         this.function = Objects.requireNonNull(function);

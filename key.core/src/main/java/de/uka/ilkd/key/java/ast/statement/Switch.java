@@ -91,6 +91,18 @@ public class Switch extends BranchStatement
         this.branches = ImmutableList.asArray(branches);
     }
 
+    /**
+     * Copies the given switch statement, replacing its expression and branches while preserving
+     * position and comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param expr the new switch expression
+     * @param branches the new branches
+     */
+    public Switch(Switch source, Expression expr, ImmutableList<Branch> branches) {
+        this(source.getPositionInfo(), List.of(source.getComments()), expr, branches);
+    }
+
 
     /**
      * Returns the number of children of this node.

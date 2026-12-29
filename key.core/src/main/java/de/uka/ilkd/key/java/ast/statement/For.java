@@ -62,6 +62,21 @@ public class For extends LoopStatement implements VariableScope {
         super(pi, comments, inits, updates, guard, body, ImmutableList.fromList(specs));
     }
 
+    /**
+     * Copies the given for-loop, replacing its parts while preserving position, comments, and
+     * attached JML.
+     *
+     * @param source the loop to copy metadata from
+     * @param inits the new initializers
+     * @param updates the new updates
+     * @param guard the new guard
+     * @param body the new body
+     */
+    public For(For source, ILoopInit inits, IForUpdates updates, IGuard guard, Statement body) {
+        super(source.getPositionInfo(), List.of(source.getComments()), inits, updates, guard, body,
+            source.getAttachedJml());
+    }
+
     public SourceElement getLastElement() {
         return (body != null) ? body.getLastElement() : this;
     }

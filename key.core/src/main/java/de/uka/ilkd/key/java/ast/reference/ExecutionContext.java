@@ -49,6 +49,21 @@ public class ExecutionContext
     }
 
     /**
+     * Copies the given execution context, replacing its class, runtime instance, and method while
+     * preserving position and comments.
+     *
+     * @param source the context to copy metadata from
+     * @param classContext the new class context
+     * @param runtimeInstance the new runtime instance
+     * @param methodContext the new method context
+     */
+    public ExecutionContext(ExecutionContext source, TypeReference classContext,
+            ReferencePrefix runtimeInstance, IProgramMethod methodContext) {
+        this(source.getPositionInfo(), List.of(source.getComments()), classContext,
+            runtimeInstance, methodContext);
+    }
+
+    /**
      * creates an execution context reference
      *
      * @param classContext

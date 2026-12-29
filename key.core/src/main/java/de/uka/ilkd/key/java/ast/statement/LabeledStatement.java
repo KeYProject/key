@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -13,6 +15,8 @@ import de.uka.ilkd.key.logic.ProgramPrefix;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Labeled statement.
@@ -96,6 +100,38 @@ public class LabeledStatement extends JavaStatement
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
+    /**
+     * Creates a labeled statement with explicit metadata.
+     *
+     * @param pi the position information
+     * @param comments the comments
+     * @param id the label
+     * @param statement the labeled statement
+     */
+    public LabeledStatement(PositionInfo pi, List<Comment> comments, Label id, Statement statement) {
+        super(pi, comments);
+        this.name = id;
+        this.body = statement;
+        firstActiveChildPos = body instanceof StatementBlock
+                ? (((StatementBlock) body).isEmpty() ? PosInProgram.TOP : PosInProgram.ONE_ZERO)
+                : PosInProgram.ONE;
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        prefixLength = info.getLength();
+        innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
+    /**
+     * Copies the given labeled statement, replacing its label and body while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the statement to copy metadata from
+     * @param id the new label
+     * @param statement the new body
+     */
+    public LabeledStatement(LabeledStatement source, Label id, Statement statement) {
+        this(source.getPositionInfo(), List.of(source.getComments()), id, statement);
     }
 
     @Override

@@ -87,12 +87,27 @@ public class MethodReference extends JavaNonTerminalProgramElement
         this(ImmutableList.of(children.collect(Expression.class)), n, p, pos);
     }
 
-    public MethodReference(PositionInfo pi, List<Comment> c, ReferencePrefix prefix,
+    public MethodReference(PositionInfo pi, List<Comment> c, @Nullable ReferencePrefix prefix,
             MethodName name, ImmutableList<Expression> args) {
         super(pi, c);
         this.arguments = ImmutableList.asArray(args);
         this.name = name;
         this.prefix = prefix;
+    }
+
+    /**
+     * Copies the given method reference, replacing its arguments, name, and prefix while preserving
+     * position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param args the new arguments
+     * @param n the new method name
+     * @param p the new reference prefix, or null
+     */
+    public MethodReference(MethodReference source, ImmutableList<Expression> args, MethodName n,
+            @Nullable ReferencePrefix p) {
+        this(source.getPositionInfo(), List.of(source.getComments()), p, n, args);
+        checkArguments();
     }
 
     protected void checkArguments() {

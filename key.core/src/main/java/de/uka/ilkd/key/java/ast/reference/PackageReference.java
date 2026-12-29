@@ -4,7 +4,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -49,6 +53,35 @@ public class PackageReference extends JavaNonTerminalProgramElement
         this.prefix = prefix;
         this.name = name;
         assert name != null;
+    }
+
+    /**
+     * Creates a package reference with explicit metadata.
+     *
+     * @param pi the position information
+     * @param c the comments
+     * @param name the package name
+     * @param prefix the package prefix, or null
+     */
+    public PackageReference(PositionInfo pi, List<Comment> c, ProgramElementName name,
+            ReferencePrefix prefix) {
+        super(pi, c);
+        this.prefix = prefix;
+        this.name = name;
+        assert name != null;
+    }
+
+    /**
+     * Copies the given package reference, replacing its name and prefix while preserving position
+     * and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param name the new name
+     * @param prefix the new prefix
+     */
+    public PackageReference(PackageReference source, ProgramElementName name,
+            ReferencePrefix prefix) {
+        this(source.getPositionInfo(), List.of(source.getComments()), name, prefix);
     }
 
     public SourceElement getFirstElement() {

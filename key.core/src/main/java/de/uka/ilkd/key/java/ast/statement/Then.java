@@ -41,6 +41,16 @@ public final class Then extends BranchImp {
     }
 
     /**
+     * Copies the given then-branch, replacing its body while preserving position and comments.
+     *
+     * @param source the branch to copy metadata from
+     * @param body the new body
+     */
+    public Then(Then source, Statement body) {
+        this(source.getPositionInfo(), List.of(source.getComments()), body);
+    }
+
+    /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
      *
      * @param children

@@ -62,6 +62,16 @@ public class ThisReference extends JavaNonTerminalProgramElement
         prefix = o;
     }
 
+    /**
+     * Copies the given this-reference, replacing its prefix while preserving position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param o the new prefix
+     */
+    public ThisReference(ThisReference source, ReferencePrefix o) {
+        this(source.getPositionInfo(), List.of(source.getComments()), o);
+    }
+
 
     public SourceElement getFirstElement() {
         return (prefix == null) ? this : prefix.getFirstElement();

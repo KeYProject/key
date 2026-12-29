@@ -43,6 +43,20 @@ public class EnhancedFor extends LoopStatement implements VariableScope {
         super(pi, comments, inits, null, guard, body, ImmutableList.fromList(specs));
     }
 
+    /**
+     * Copies the given enhanced for-loop, replacing its init, guard, and body while preserving
+     * position, comments, and attached JML.
+     *
+     * @param source the loop to copy metadata from
+     * @param inits the new initializers
+     * @param guard the new guard
+     * @param body the new body
+     */
+    public EnhancedFor(EnhancedFor source, ILoopInit inits, IGuard guard, Statement body) {
+        super(source.getPositionInfo(), List.of(source.getComments()), inits, null, guard, body,
+            source.getAttachedJml());
+    }
+
 
 
     /**

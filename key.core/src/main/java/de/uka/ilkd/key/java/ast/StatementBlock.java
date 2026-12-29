@@ -106,6 +106,18 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
         this(pi, c, body, ImmutableList.fromList(spec));
     }
 
+    /**
+     * Copies the given statement block, replacing its body while preserving position, comments,
+     * attached JML constructs, and derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param body the new body statements
+     */
+    public StatementBlock(StatementBlock source, ImmutableList<? extends Statement> body) {
+        this(source.getPositionInfo(), List.of(source.getComments()), body,
+            source.getAttachedJml());
+    }
+
     @Override
     public ImmutableList<TextualJMLConstruct> getAttachedJml() {
         return attachedJML;

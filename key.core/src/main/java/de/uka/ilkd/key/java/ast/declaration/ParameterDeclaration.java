@@ -122,6 +122,21 @@ public class ParameterDeclaration extends VariableDeclaration {
         this.varArgParameter = parameterIsVarArg;
     }
 
+    /**
+     * Copies the given parameter declaration, replacing its modifiers, type, and variables while
+     * preserving position, comments, parent-interface flag, and vararg flag.
+     *
+     * @param source the declaration to copy metadata from
+     * @param mods the new modifiers
+     * @param type the new type reference
+     * @param specs the new variable specifications
+     */
+    public ParameterDeclaration(ParameterDeclaration source, ImmutableList<Modifier> mods,
+            TypeReference type, ImmutableList<VariableSpecification> specs) {
+        this(specs, source.getPositionInfo(), List.of(source.getComments()), mods, type,
+            source.parentIsInterfaceDeclaration, source.varArgParameter);
+    }
+
 
     public VariableSpecification getVariableSpecification() {
         return varSpec.get(0);

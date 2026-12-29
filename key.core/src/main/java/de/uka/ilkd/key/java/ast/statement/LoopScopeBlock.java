@@ -58,6 +58,24 @@ public final class LoopScopeBlock extends JavaStatement
         this.prefixLength = prefixLength;
     }
 
+    /**
+     * Copies the given loop scope block, replacing its index variable and body while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param indexPV the new index variable, or null
+     * @param body the new body
+     */
+    public LoopScopeBlock(LoopScopeBlock source, @Nullable IProgramVariable indexPV,
+            StatementBlock body) {
+        super(source.getPositionInfo(), List.of(source.getComments()));
+        this.indexPV = indexPV;
+        this.body = body;
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        this.prefixLength = info.getLength();
+        this.innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
     public LoopScopeBlock(StatementBlock body) {
         super((PositionInfo) null, null);
         this.body = body;

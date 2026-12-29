@@ -47,6 +47,17 @@ public class Return extends ExpressionJumpStatement {
     }
 
     /**
+     * Copies the given return statement, replacing its expression while preserving position and
+     * comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param expression the new returned expression
+     */
+    public Return(Return source, Expression expression) {
+        this(expression, source.getPositionInfo(), List.of(source.getComments()));
+    }
+
+    /**
      * calls the corresponding method of a visitor in order to perform some action/transformation on
      * this element
      *

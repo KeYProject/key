@@ -4,6 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.Statement;
@@ -45,6 +49,28 @@ public class Else extends BranchImp {
      */
     public Else(Statement body) {
         this.body = body;
+    }
+
+    /**
+     * Creates an else branch with explicit metadata.
+     *
+     * @param pi the position information
+     * @param c the comments
+     * @param body the statement of the else branch
+     */
+    public Else(PositionInfo pi, List<Comment> c, Statement body) {
+        super(pi, c);
+        this.body = body;
+    }
+
+    /**
+     * Copies the given else branch, replacing its body while preserving position and comments.
+     *
+     * @param source the branch to copy metadata from
+     * @param body the new body
+     */
+    public Else(Else source, Statement body) {
+        this(source.getPositionInfo(), List.of(source.getComments()), body);
     }
 
 

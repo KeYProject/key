@@ -60,6 +60,18 @@ public class ThisConstructorReference extends SpecialConstructorReference {
         super(arguments, pi, comments);
     }
 
+    /**
+     * Copies the given this-constructor reference, replacing its arguments while preserving
+     * position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param arguments the new arguments
+     */
+    public ThisConstructorReference(ThisConstructorReference source,
+            ImmutableList<Expression> arguments) {
+        this(arguments, source.getPositionInfo(), List.of(source.getComments()));
+    }
+
 
     /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
