@@ -5,6 +5,9 @@
 package de.uka.ilkd.key.java;
 
 
+import java.util.ArrayList;
+import java.util.List;
+
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -12,7 +15,6 @@ import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.rule.TacletForTests;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -47,8 +49,8 @@ public class RecoderExample {
      *        the while-loop to transform
      * @return the transformed AST
      */
-    public ExtList transform(While _while) {
-        ExtList stmnt = new ExtList();
+    public List<Statement> transform(While _while) {
+        List<Statement> stmnt = new ArrayList<>();
         stmnt.add(createIfThen(((Guard) _while.getGuard()).getExpression(),
             (JavaStatement) _while.getBody()));
         stmnt.add(_while);
@@ -63,7 +65,7 @@ public class RecoderExample {
      *        the Statementblock to be transformed
      */
     public StatementBlock transform(StatementBlock prg) {
-        ExtList newBody = new ExtList();
+        List<Statement> newBody = new ArrayList<>();
 
         ImmutableList<? extends Statement> body = prg.getBody();
         for (int i = 0; i < body.size(); i++) {
@@ -73,7 +75,7 @@ public class RecoderExample {
                 newBody.add(body.get(i));
             }
         }
-        return new StatementBlock(newBody);
+        return new StatementBlock(ImmutableList.fromList(newBody));
     }
 
 
