@@ -15,6 +15,8 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
+import org.key_project.util.collection.ImmutableList;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -108,7 +110,8 @@ public class TestTermBuilder {
         double doubleVal = Double.parseDouble(number);
         JTerm doubleTerm = tb.dfpTerm(doubleVal);
         DoubleLiteral literal =
-            services.getTypeConverter().getDoubleLDT().translateTerm(doubleTerm, null, services);
+            services.getTypeConverter().getDoubleLDT().translateTerm(doubleTerm,
+                ImmutableList.of(), services);
         assertEquals(doubleVal, Double.parseDouble(literal.getValue()),
             "for double value " + number);
     }
@@ -129,7 +132,8 @@ public class TestTermBuilder {
         float floatval = Float.parseFloat(number);
         JTerm floatTerm = tb.fpTerm(floatval);
         FloatLiteral literal =
-            services.getTypeConverter().getFloatLDT().translateTerm(floatTerm, null, services);
+            services.getTypeConverter().getFloatLDT().translateTerm(floatTerm, ImmutableList.of(),
+                services);
         assertEquals(floatval, Float.parseFloat(literal.getValue()), "for double value " + number);
     }
 

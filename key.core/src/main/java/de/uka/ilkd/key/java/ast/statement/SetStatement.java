@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -43,6 +46,18 @@ public class SetStatement extends JavaStatement {
     /** Constructor used when cloning */
     public SetStatement(SetStatement copyFrom) {
         this(copyFrom.context, copyFrom.getPositionInfo());
+    }
+
+    /**
+     * Copies the given set statement with an explicit position and comments.
+     *
+     * @param copyFrom the statement to copy metadata from
+     * @param position the new position information
+     * @param comments the comments
+     */
+    public SetStatement(SetStatement copyFrom, PositionInfo position, List<Comment> comments) {
+        super(position, comments);
+        this.context = copyFrom.context;
     }
 
 

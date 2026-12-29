@@ -17,13 +17,19 @@ import de.uka.ilkd.key.java.ast.SingleLineComment;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.MethodReference;
 import de.uka.ilkd.key.java.ast.reference.SuperConstructorReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.Assert;
+import de.uka.ilkd.key.java.ast.statement.Break;
 import de.uka.ilkd.key.java.ast.statement.EmptyStatement;
+import de.uka.ilkd.key.java.ast.statement.SynchronizedBlock;
+import de.uka.ilkd.key.java.ast.statement.Try;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.rule.TacletForTests;
@@ -152,6 +158,8 @@ public class TestProgVarReplaceVisitor {
 
     @Test
     public void schemaListReplacementKeepsAllStatements() {
+        Break first = new Break(new ProgramElementName("first"));
+        Break second = new Break(new ProgramElementName("second"));
         ProgramTransformer transformer = new ProgramTransformer(new Name("split"),
             new EmptyStatement()) {
             @Override
@@ -162,7 +170,7 @@ public class TestProgVarReplaceVisitor {
             @Override
             public ProgramElement[] transform(ProgramElement pe, Services services,
                     SVInstantiations svInst) {
-                return new ProgramElement[] { new EmptyStatement(), new EmptyStatement() };
+                return new ProgramElement[] { first, second };
             }
         };
         StatementBlock source =
@@ -174,7 +182,77 @@ public class TestProgVarReplaceVisitor {
         StatementBlock result = assertInstanceOf(StatementBlock.class, visitor.result());
 
         assertEquals(2, result.getChildCount());
-        assertInstanceOf(EmptyStatement.class, result.getChildAt(0));
-        assertInstanceOf(EmptyStatement.class, result.getChildAt(1));
+        assertSame(first, result.getChildAt(0));
+        assertSame(second, result.getChildAt(1));
+    }
+
+    @Test
+    public void nullTransformerResultIsDropped() {
+        ProgramTransformer transformer = new ProgramTransformer(new Name("noop"),
+            new EmptyStatement()) {
+            @Override
+            public ImmutableList<ProgramElement> getArguments() {
+                return ImmutableList.nil();
+            }
+
+            @Override
+            public ProgramElement[] transform(ProgramElement pe, Services services,
+                    SVInstantiations svInst) {
+                return null;
+            }
+        };
+        StatementBlock source =
+            new StatementBlock(ImmutableList.<Statement>of(transformer));
+
+        ProgramReplaceVisitor visitor =
+            new ProgramReplaceVisitor(source, services, SVInstantiations.EMPTY_SVINSTANTIATIONS);
+        visitor.start();
+        StatementBlock result = assertInstanceOf(StatementBlock.class, visitor.result());
+
+        assertEquals(0, result.getChildCount());
+    }
+
+    @Test
+    public void anonymousClassNewReplacementKeepsArgumentsAndBody() {
+        ClassDeclaration anonymousClass = new ClassDeclaration(new Modifier[0],
+            new ProgramElementName("Anon"), null, new ProgramElementName("Anon"), null,
+            new MemberDeclaration[0], false, false);
+        PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
+        New source = new New(position, List.of(), ImmutableList.of(q), new TypeRef(object),
+            anonymousClass, null);
+
+        New result = (New) replaced(source);
+
+        assertSame(r, result.getChildAt(1));
+        assertSame(anonymousClass, result.getClassDeclaration());
+    }
+
+    @Test
+    public void synchronizedBlockReplacementResetsPosition() {
+        PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
+        SynchronizedBlock source = new SynchronizedBlock(position, List.of(), q,
+            new StatementBlock(), null, 0);
+
+        ProgramElementReplacer replacer =
+            new ProgramElementReplacer(source, TacletForTests.services());
+        ProgramElement result = replacer.replace(q, r);
+
+        assertSame(PositionInfo.UNDEFINED, result.getPositionInfo());
+    }
+
+    @Test
+    public void tryReplacementResetsPosition() {
+        PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
+        EmptyStatement oldStatement = new EmptyStatement();
+        EmptyStatement newStatement = new EmptyStatement();
+        Try source = new Try(position, List.of(),
+            new StatementBlock(ImmutableList.<Statement>of(oldStatement)), ImmutableList.of(),
+            null, 0);
+
+        ProgramElementReplacer replacer =
+            new ProgramElementReplacer(source, TacletForTests.services());
+        ProgramElement result = replacer.replace(oldStatement, newStatement);
+
+        assertSame(PositionInfo.UNDEFINED, result.getPositionInfo());
     }
 }

@@ -67,7 +67,21 @@ public final class LoopScopeBlock extends JavaStatement
      */
     public LoopScopeBlock(LoopScopeBlock source, @Nullable IProgramVariable indexPV,
             StatementBlock body) {
-        super(source.getPositionInfo(), List.of(source.getComments()));
+        this(source, source.getPositionInfo(), indexPV, body);
+    }
+
+    /**
+     * Copies the given loop scope block with an explicit position, replacing its index variable and
+     * body while preserving comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param position the new position information
+     * @param indexPV the new index variable, or null
+     * @param body the new body
+     */
+    public LoopScopeBlock(LoopScopeBlock source, PositionInfo position,
+            @Nullable IProgramVariable indexPV, StatementBlock body) {
+        super(position, List.of(source.getComments()));
         this.indexPV = indexPV;
         this.body = body;
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);

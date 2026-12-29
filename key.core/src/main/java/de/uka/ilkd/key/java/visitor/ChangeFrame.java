@@ -48,12 +48,14 @@ public final class ChangeFrame {
     }
 
     public void addChild(@Nullable ProgramElement child) {
-        children.add(child);
+        if (child != null) {
+            children.add(child);
+        }
     }
 
     public void addChildren(ImmutableList<ProgramElement> newChildren) {
         for (int i = 0; i < newChildren.size(); i++) {
-            children.add(newChildren.get(i));
+            addChild(newChildren.get(i));
         }
     }
 

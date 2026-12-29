@@ -26,7 +26,9 @@ public class EmptyStatement extends JavaProgramElement
         super();
     }
 
-    public EmptyStatement(PositionInfo pi, List<Comment> c) {}
+    public EmptyStatement(PositionInfo pi, List<Comment> c) {
+        super(pi, c);
+    }
 
     /**
      * calls the corresponding method of a visitor in order to perform some action/transformation on

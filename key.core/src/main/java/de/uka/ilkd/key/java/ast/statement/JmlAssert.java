@@ -81,6 +81,17 @@ public class JmlAssert extends JavaStatement {
             other.condition, other.assertionProof);
     }
 
+    /**
+     * Copies the given JML assert statement with an explicit position.
+     *
+     * @param other the statement to copy metadata from
+     * @param position the new position information
+     */
+    public JmlAssert(JmlAssert other, PositionInfo position) {
+        this(position, List.of(other.getComments()), other.kind, other.optLabel, other.condition,
+            other.assertionProof);
+    }
+
     public JmlAssert(TextualJMLAssertStatement.Kind kind, TextualJMLAssertStatement construct,
             PositionInfo pi) {
         super(pi);

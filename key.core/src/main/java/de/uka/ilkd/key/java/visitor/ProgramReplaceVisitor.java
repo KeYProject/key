@@ -100,12 +100,7 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
         final ProgramElement[] transformResult = //
             x.transform(body, services, svinsts);
         if (transformResult == null) {
-            /*
-             * NOTE (DS, 2018-10-19): This is awkward... But there are transformers returning null
-             * since "no work is needed" (see StaticInitialization transformer). And obviously,
-             * addChild(null) has a different behavior than addChildren(<emptyArray>), since in the
-             * first case, a null value is added to the stack. So we add null on top.
-             */
+            // Transformers returning null mean "no work is needed"; no child is emitted.
             addChild(null);
         } else {
             addChildren(ImmutableList.of(transformResult));

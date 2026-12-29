@@ -43,6 +43,7 @@ public class If extends BranchStatement implements ExpressionContainer {
         expression = accept;
         elseBranch = anElse;
         thenBranch = then;
+        checkValidity();
     }
 
     /**

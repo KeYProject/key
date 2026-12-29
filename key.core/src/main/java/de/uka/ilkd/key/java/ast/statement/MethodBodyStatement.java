@@ -146,9 +146,33 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      */
     public MethodBodyStatement(MethodBodyStatement source, IProgramVariable resultVar,
             TypeReference bodySource, MethodReference methodReference) {
-        this(source.getPositionInfo(), List.of(source.getComments()), resultVar, bodySource,
-            methodReference, source.useSpecification,
+        this(source, source.getPositionInfo(), resultVar, bodySource, methodReference);
+    }
+
+    /**
+     * Copies the given method body statement with an explicit position, replacing its result
+     * variable, body source, and method reference while preserving comments, specification flag,
+     * and a compatible resolved method.
+     *
+     * @param source the statement to copy metadata from
+     * @param position the new position information
+     * @param resultVar the new result variable
+     * @param bodySource the new body source type
+     * @param methodReference the new method reference
+     */
+    public MethodBodyStatement(MethodBodyStatement source, PositionInfo position,
+            IProgramVariable resultVar, TypeReference bodySource, MethodReference methodReference) {
+        this(position, List.of(source.getComments()), resultVar, bodySource,
+            validateMethodReference(methodReference), source.useSpecification,
             compatibleMethod(source, methodReference, bodySource));
+    }
+
+    private static MethodReference validateMethodReference(MethodReference methodReference) {
+        assert methodReference != null : "Missing methodreference";
+        assert methodReference.getReferencePrefix() != null
+                : "Method reference of a method body statement needs an explicit reference prefix.";
+        checkOnlyProgramVarsAsArgumentsStatic(methodReference.getArguments());
+        return methodReference;
     }
 
     private static @Nullable IProgramMethod compatibleMethod(MethodBodyStatement source,
@@ -162,6 +186,11 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
 
 
     private void checkOnlyProgramVarsAsArguments(ImmutableList<? extends Expression> arguments) {
+        checkOnlyProgramVarsAsArgumentsStatic(arguments);
+    }
+
+    private static void checkOnlyProgramVarsAsArgumentsStatic(
+            ImmutableList<? extends Expression> arguments) {
         for (int i = 0, sz = arguments.size(); i < sz; i++) {
             final Expression argument = arguments.get(i);
             if (!((argument instanceof LocationVariable locVar

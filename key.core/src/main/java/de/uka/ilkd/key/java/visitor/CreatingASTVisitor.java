@@ -189,7 +189,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
             IProgramVariable identifier = child(frame, 0, IProgramVariable.class);
-            MergePointStatement newMps = new MergePointStatement(x, identifier);
+            MergePointStatement newMps = new MergePointStatement(positionOf(x), commentsOf(x),
+                x.getContext(), identifier);
             performActionOnMergeContract(x, newMps);
             addChild(newMps);
             changed();
@@ -473,7 +474,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             StatementBlock body = x.getBody() != null ? child(frame, idx++, StatementBlock.class)
                     : null;
             List<Branch> branches = elements(frame, idx, Branch.class);
-            addChild(new Try(x, body, ImmutableList.fromList(branches)));
+            addChild(new Try(x, positionOf(x), body, ImmutableList.fromList(branches)));
             changed();
         } else {
             doDefaultAction(x);
@@ -488,7 +489,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             StatementBlock body = x.getBody() != null ? child(frame, idx++, StatementBlock.class)
                     : null;
             List<Branch> branches = elements(frame, idx, Branch.class);
-            addChild(new Exec(x, body, ImmutableList.fromList(branches)));
+            addChild(new Exec(x, positionOf(x), body, ImmutableList.fromList(branches)));
             changed();
         } else {
             doDefaultAction(x);
@@ -622,7 +623,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             IProgramVariable resultVar =
                 x.getResultVariable() != null ? child(frame, idx++, IProgramVariable.class) : null;
             MethodReference methodReference = child(frame, idx, MethodReference.class);
-            addChild(new MethodBodyStatement(x, resultVar, bodySource, methodReference));
+            addChild(new MethodBodyStatement(x, positionOf(x), resultVar, bodySource,
+                methodReference));
             changed();
         } else {
             doDefaultAction(x);
@@ -637,7 +639,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             Expression expression =
                 x.getExpression() != null ? child(frame, idx++, Expression.class) : null;
             StatementBlock body = child(frame, idx, StatementBlock.class);
-            addChild(new SynchronizedBlock(x, expression, body));
+            addChild(new SynchronizedBlock(x, positionOf(x), expression, body));
             changed();
         } else {
             doDefaultAction(x);
@@ -652,7 +654,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             IProgramVariable indexPV =
                 x.getIndexPV() != null ? child(frame, idx++, IProgramVariable.class) : null;
             StatementBlock body = child(frame, idx, StatementBlock.class);
-            addChild(new LoopScopeBlock(x, indexPV, body));
+            addChild(new LoopScopeBlock(x, positionOf(x), indexPV, body));
             changed();
         } else {
             doDefaultAction(x);
@@ -663,7 +665,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     public void performActionOnSetStatement(SetStatement x) {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
-            addChild(new SetStatement(x));
+            addChild(new SetStatement(x, positionOf(x), commentsOf(x)));
             changed();
         } else {
             doDefaultAction(x);
@@ -764,8 +766,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             int end = frame.childCount();
             ClassDeclaration anonymousClass = null;
             if (x.getClassDeclaration() != null) {
-                anonymousClass = child(frame, idx, ClassDeclaration.class);
-                end = idx + 1;
+                anonymousClass = child(frame, --end, ClassDeclaration.class);
             }
             List<Expression> args = expressions(frame, idx, end);
             addChild(new New(positionOf(x), commentsOf(x), ImmutableList.fromList(args), type,
@@ -1123,7 +1124,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     public void performActionOnJmlAssert(JmlAssert x) {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
-            addChild(new JmlAssert(x));
+            addChild(new JmlAssert(x, positionOf(x)));
             changed();
         } else {
             doDefaultAction(x);

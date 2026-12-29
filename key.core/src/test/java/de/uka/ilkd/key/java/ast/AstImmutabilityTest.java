@@ -23,6 +23,8 @@ import de.uka.ilkd.key.java.ast.statement.Then;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformer;
 
+import org.key_project.util.parsing.Position;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -90,6 +92,11 @@ public class AstImmutabilityTest {
         assertNotSame(returnedByNode, then.getComments());
         returnedByNode[0] = second;
         assertArrayEquals(new Comment[] { first }, then.getComments());
+
+        PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
+        EmptyStatement empty = new EmptyStatement(position, List.of(first));
+        assertSame(position, empty.getPositionInfo());
+        assertArrayEquals(new Comment[] { first }, empty.getComments());
     }
 
     private static List<Class<?>> astClasses() {
