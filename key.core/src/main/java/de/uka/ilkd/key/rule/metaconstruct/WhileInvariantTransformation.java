@@ -13,11 +13,10 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.*;
+import de.uka.ilkd.key.java.visitor.ChangeFrame;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
-
-import org.key_project.util.ExtList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,10 +116,6 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             if (runMode == CHECK) {
                 needInnerLabel = true;
             } else {
-                ExtList changeList = stack.peek();
-                if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
-                    changeList.removeFirst();
-                }
                 returnOccurred = true;
                 Statement assignFlag = KeYJavaASTFactory.assign(rtrn, BooleanLiteral.TRUE);
                 final StatementBlock stmnts;
@@ -205,16 +200,14 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
     }
 
     public void performActionOnWhile(While x) {
-        ExtList changeList = stack.peek();
+        ChangeFrame frame = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
             // the most outer while loop
-            // get guard
-            if (changeList.getFirst() == CHANGED) {
-                changeList.removeFirst();
-            }
+            int idx = 0;
             @SuppressWarnings("unused")
-            Expression guard = ((Guard) changeList.removeFirst()).getExpression();
-            Statement body = (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
+            Expression guard = x.getGuard() != null
+                    ? child(frame, idx++, Guard.class).getExpression() : null;
+            Statement body = x.getBody() != null ? child(frame, idx, Statement.class) : null;
             body = KeYJavaASTFactory.ifThen(x.getGuardExpression(), body);
             if (breakInnerLabel != null) {
                 // an unlabeled continue needs to be handled with (replaced)
@@ -244,18 +237,7 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             addChild(res);
             changed();
         } else {
-            if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
-                changeList.removeFirst();
-                Expression guard = ((Guard) changeList.removeFirst()).getExpression();
-                Statement body =
-                    (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
-                While newLoop = KeYJavaASTFactory.whileLoop(guard, body, x.getPositionInfo());
-                services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
-                addChild(newLoop);
-                changed();
-            } else {
-                doDefaultAction(x);
-            }
+            super.performActionOnWhile(x);
         }
     }
 
@@ -276,18 +258,15 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
      * If the loop is not top most, act like the super class.
      */
     public void performActionOnEnhancedFor(EnhancedFor x) {
-        ExtList changeList = stack.peek();
+        ChangeFrame frame = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
-            if (changeList.getFirst() == CHANGED) {
-                changeList.removeFirst();
-            }
-
             if (breakInnerLabel != breakOuterLabel) {
                 LOGGER.warn("inner and outer label must be the same in "
                     + "WhileInvariantTransformation.performActionOnEnhancedFor");
             }
 
-            Statement body = changeList.get(Statement.class);
+            Statement body = x.getBody() != null
+                    ? child(frame, frame.childCount() - 1, Statement.class) : null;
 
             // label statement if there are returns / continue / breaks
             if (breakOuterLabel != null) {

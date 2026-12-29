@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
@@ -12,13 +14,17 @@ import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.reference.SuperConstructorReference;
 import de.uka.ilkd.key.java.ast.reference.ThisConstructorReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.Break;
+import de.uka.ilkd.key.java.ast.statement.Continue;
 import de.uka.ilkd.key.java.ast.statement.LabeledStatement;
 import de.uka.ilkd.key.java.ast.statement.LoopInit;
 import de.uka.ilkd.key.java.ast.statement.LoopStatement;
+import de.uka.ilkd.key.java.ast.statement.While;
+import de.uka.ilkd.key.java.visitor.InnerBreakAndContinueReplacer;
 import de.uka.ilkd.key.java.visitor.JavaASTCollector;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
@@ -27,6 +33,8 @@ import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.init.AbstractProfile;
 import de.uka.ilkd.key.rule.TacletForTests;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
+
+import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -189,6 +197,41 @@ public class TestProgramMetaConstructs {
         assertSame(a, argument.getInitializer());
         final ThisConstructorReference call = (ThisConstructorReference) block.getStatementAt(1);
         assertSame(argument.getProgramVariable(), call.getArguments().get(0));
+    }
+
+    @Test
+    public void testForToWhileTransformationKeepsForOrder() {
+        Services services = TacletForTests.services();
+        ProgramElement root = TacletForTests
+                .parsePrg("{ for (int i = 0; i < 3; i++) { int x = i; } }");
+        ForToWhileTransformation transformation = new ForToWhileTransformation(root,
+            new ProgramElementName("outer"), new ProgramElementName("inner"), services);
+
+        transformation.start();
+
+        String result = String.valueOf(transformation.result());
+        assertTrue(result.contains("while"), result);
+        assertTrue(result.indexOf("int i = 0") < result.indexOf("while"), result);
+    }
+
+    @Test
+    public void testInnerBreakAndContinueReplacerLabelsJumps() {
+        Services services = TacletForTests.services();
+        ProgramElementName loopName = new ProgramElementName("loop");
+        ProgramElementName breakLabel = new ProgramElementName("out");
+        ProgramElementName continueLabel = new ProgramElementName("in");
+        While loop = new While(BooleanLiteral.TRUE,
+            new StatementBlock(ImmutableList.<Statement>of(new Break(loopName),
+                new Continue(loopName))));
+        StatementBlock root = new StatementBlock(ImmutableList.<Statement>of(loop));
+
+        StatementBlock result = new InnerBreakAndContinueReplacer(root, List.of(loopName),
+            breakLabel, continueLabel, services).replace();
+
+        While transformed = (While) result.getChildAt(0);
+        StatementBlock body = (StatementBlock) transformed.getBody();
+        assertSame(breakLabel, ((Break) body.getChildAt(0)).getLabel());
+        assertSame(continueLabel, ((Break) body.getChildAt(1)).getLabel());
     }
 
     private static LocationVariable variable(String name, String type) {

@@ -15,10 +15,9 @@ import de.uka.ilkd.key.java.ast.statement.Guard;
 import de.uka.ilkd.key.java.ast.statement.IForUpdates;
 import de.uka.ilkd.key.java.ast.statement.ILoopInit;
 import de.uka.ilkd.key.java.ast.statement.While;
+import de.uka.ilkd.key.java.visitor.ChangeFrame;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.LoopSpecification;
-
-import org.key_project.util.ExtList;
 
 /**
  * This transformation is used to transform a for-loop into a while-loop.
@@ -45,26 +44,16 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
      * change the for-loop to a while loop with inits and updates.
      */
     public void performActionOnFor(For x) {
-        ExtList changeList = stack.peek();
+        ChangeFrame frame = stack.peek();
 
         if (replaceBreakWithNoLabel == 0) {
             // most outer for loop
-
-            if (changeList.getFirst() == CHANGED) {
-                changeList.removeFirst();
-            }
-
-            ILoopInit inits = null;
-            IForUpdates updates = null;
-            Statement body = null;
-
-            if (changeList.get(0) instanceof ILoopInit) {
-                inits = (ILoopInit) changeList.removeFirst();
-            }
+            int idx = 0;
+            ILoopInit inits = x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
 
             Guard guard;
             if (x.getGuard() != null) {
-                guard = (Guard) changeList.removeFirst();
+                guard = child(frame, idx++, Guard.class);
                 if (guard.getExpression() == null) {
                     guard = KeYJavaASTFactory.trueGuard();
                 }
@@ -72,11 +61,10 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
                 guard = KeYJavaASTFactory.trueGuard();
             }
 
-            if (changeList.get(0) instanceof IForUpdates) {
-                updates = (IForUpdates) changeList.removeFirst();
-            }
+            IForUpdates updates =
+                x.getIForUpdates() != null ? child(frame, idx++, IForUpdates.class) : null;
 
-            body = (Statement) changeList.removeFirst();
+            Statement body = x.getBody() != null ? child(frame, idx, Statement.class) : null;
 
             if (innerLabelNeeded() && breakInnerLabel != null) {
                 body = KeYJavaASTFactory.labeledStatement(breakInnerLabel.getLabel(), body,
