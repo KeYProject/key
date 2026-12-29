@@ -6,7 +6,7 @@ package de.uka.ilkd.key.logic;
 
 import de.uka.ilkd.key.java.ast.expression.Expression;
 
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 /**
  * represents something in logic that originates from a program like queries, program variables and
@@ -14,6 +14,6 @@ import org.key_project.util.ExtList;
  */
 public interface ProgramInLogic {
 
-    Expression convertToProgram(JTerm t, ExtList list);
+    Expression convertToProgram(JTerm t, ImmutableList<Expression> children);
 
 }

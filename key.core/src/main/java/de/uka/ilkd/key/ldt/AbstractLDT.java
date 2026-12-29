@@ -13,11 +13,11 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.op.ParametricFunctionDecl;
 
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.logic.Name;
 import org.key_project.logic.Named;
 import org.key_project.logic.Namespace;
 import org.key_project.logic.op.Function;
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -157,5 +157,5 @@ public abstract class AbstractLDT implements Named {
     public abstract boolean hasLiteralFunction(Function f);
 
     /// Is called whenever `hasLiteralFunction()` returns true.
-    public abstract Expression translateTerm(JTerm t, ExtList children, Services services);
+    public abstract Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services);
 }

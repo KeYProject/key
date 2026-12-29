@@ -48,7 +48,6 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.Behavior;
 import de.uka.ilkd.key.util.InfFlowSpec;
 
 import org.key_project.logic.SyntaxElement;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
@@ -384,7 +383,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
         final StatementBlock sb;
 
         if (loop instanceof For) {
-            ExtList headStatements = new ExtList();
+            List<Statement> headStatements = new ArrayList<>();
 
             if (data != null) {
                 headStatements.add(data.head());
@@ -394,7 +393,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
                 headStatements.add(statement);
             }
 
-            sb = new StatementBlock(headStatements);
+            sb = new StatementBlock(ImmutableList.fromList(headStatements));
         } else if (loop instanceof While) {
             if (data != null) {
                 sb = data.head();
@@ -432,20 +431,20 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
                 sb = new StatementBlock(loop.getBody());
             }
         } else if (loop instanceof For) {
-            ExtList bodyStatements = new ExtList();
-            bodyStatements.add(loop.getBody());
+            StatementBlock bodyBlock =
+                new StatementBlock(ImmutableList.<Statement>of((Statement) loop.getBody()));
             StatementBlock innerBody =
-                new InnerBreakAndContinueReplacer(new StatementBlock(bodyStatements), loopLabels,
-                    outerLabel, innerLabel, services).replace();
+                new InnerBreakAndContinueReplacer(bodyBlock, loopLabels, outerLabel, innerLabel,
+                    services).replace();
 
-            ExtList updateStatements = new ExtList();
-            for (Expression statement : loop.getUpdates()) {
-                updateStatements.add(statement);
+            List<Statement> updateStatements = new ArrayList<>();
+            for (Expression update : loop.getUpdates()) {
+                updateStatements.add((Statement) update);
             }
 
             sb = new StatementBlock(new StatementBlock(
                 new LabeledStatement(innerLabel, innerBody, PositionInfo.UNDEFINED),
-                new StatementBlock(updateStatements)));
+                new StatementBlock(ImmutableList.fromList(updateStatements))));
         } else {
             throw new IllegalArgumentException("Only blocks that begin with a while or a for "
                 + "loop may have a loop contract! \n" + "This block begins with "
@@ -465,13 +464,13 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
         final StatementBlock sb;
 
         if (loop instanceof For || loop instanceof While) {
-            ExtList tailStatements = new ExtList();
+            List<Statement> tailStatements = new ArrayList<>();
 
             for (int i = 1; i < block.getStatementCount(); ++i) {
                 tailStatements.add(block.getStatementAt(i));
             }
 
-            sb = new StatementBlock(tailStatements);
+            sb = new StatementBlock(ImmutableList.fromList(tailStatements));
         } else {
             throw new IllegalArgumentException("Only blocks that begin with a while or a for "
                 + "loop may have a loop contract! \n" + "This block begins with "

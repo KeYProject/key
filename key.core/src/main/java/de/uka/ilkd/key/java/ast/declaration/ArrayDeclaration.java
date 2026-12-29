@@ -100,6 +100,19 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
     }
 
     /**
+     * Creates an array declaration with explicit typed members.
+     *
+     * @param members the explicit members, without the implicit length field
+     * @param baseType the element type reference
+     * @param superType the super array type
+     */
+    public ArrayDeclaration(ImmutableList<MemberDeclaration> members, TypeReference baseType,
+            KeYJavaType superType) {
+        this(PositionInfo.UNDEFINED, List.of(), ImmutableList.of(), createName(baseType),
+            createName(baseType), members, false, false, ImmutableList.nil(), baseType, superType);
+    }
+
+    /**
      * Returns the number of children of this node.
      *
      * @return an int giving the number of children of this node

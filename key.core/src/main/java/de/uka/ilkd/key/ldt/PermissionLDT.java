@@ -13,9 +13,9 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
 
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
-import org.key_project.util.ExtList;
 
 public class PermissionLDT extends LDT {
 
@@ -68,7 +68,7 @@ public class PermissionLDT extends LDT {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
         assert false : "PermissionLDT: Cannot convert term to program: " + t;
         return null;
     }

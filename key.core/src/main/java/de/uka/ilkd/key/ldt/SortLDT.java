@@ -22,7 +22,6 @@ import de.uka.ilkd.key.proof.io.ProofSaver;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 
@@ -96,7 +95,7 @@ public final class SortLDT extends LDT {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
         if (t.op() instanceof ParametricFunctionInstance sf && sf.getBase() == ssort) {
             // TODO
         }

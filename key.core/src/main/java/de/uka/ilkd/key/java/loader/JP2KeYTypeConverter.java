@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.loader;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJPMapping;
@@ -31,7 +33,6 @@ import de.uka.ilkd.key.util.AssertionFailure;
 import org.key_project.logic.Name;
 import org.key_project.logic.Namespace;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.*;
 
 import com.github.javaparser.resolution.TypeSolver;
@@ -402,12 +403,11 @@ public class JP2KeYTypeConverter {
                 ImmutableList.of(), 0, null, baseType);
         }
 
-        ExtList members = new ExtList();
-        members.add(baseTypeRef);
+        List<MemberDeclaration> members = new ArrayList<>();
         addImplicitArrayMembers(members, arrayType, baseType,
             (ProgramVariable) length.getFieldSpecifications().get(0).getProgramVariable());
 
-        return new ArrayDeclaration(members, baseTypeRef, sat);
+        return new ArrayDeclaration(ImmutableList.fromList(members), baseTypeRef, sat);
     }
 
     /**
@@ -432,12 +432,12 @@ public class JP2KeYTypeConverter {
     /**
      * Adds several implicit fields and methods to given list of members.
      *
-     * @param members an ExtList with the members of parent
+     * @param members the members of the parent
      * @param parent the KeYJavaType of the array to be enriched by its implicit members
      * @param baseType the KeYJavaType of the parent's element type
      */
-    private void addImplicitArrayMembers(ExtList members, KeYJavaType parent, KeYJavaType baseType,
-            ProgramVariable len) {
+    private void addImplicitArrayMembers(List<MemberDeclaration> members, KeYJavaType parent,
+            KeYJavaType baseType, ProgramVariable len) {
 
         Type base = baseType.getJavaType();
         int dimension = base instanceof ArrayType ? ((ArrayType) base).getDimension() + 1 : 1;
@@ -487,16 +487,15 @@ public class JP2KeYTypeConverter {
      * extracts all field specifications out of the given list. Therefore it descends into field
      * declarations.
      *
-     * @param list the ExtList with the members of a type declaration
+     * @param list the members of a type declaration
      * @return a IList<Field> the includes all field specifications found int the field declaration
      *         of the given list
      */
-    private ImmutableList<Field> filterField(ExtList list) {
+    private ImmutableList<Field> filterField(List<MemberDeclaration> list) {
         ImmutableList<Field> result = ImmutableList.nil();
-        for (Object aList : list) {
-            Object pe = aList;
-            if (pe instanceof FieldDeclaration) {
-                result = result.prepend(filterField((FieldDeclaration) pe));
+        for (MemberDeclaration member : list) {
+            if (member instanceof FieldDeclaration fieldDeclaration) {
+                result = result.prepend(filterField(fieldDeclaration));
             }
         }
         return result;

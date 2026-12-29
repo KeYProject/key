@@ -22,7 +22,7 @@ import de.uka.ilkd.key.rule.MatchConditions;
 import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.ParsableVariable;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import org.slf4j.Logger;
@@ -209,7 +209,7 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
     }
 
     @Override
-    public Expression convertToProgram(JTerm t, ExtList l) {
+    public Expression convertToProgram(JTerm t, ImmutableList<Expression> children) {
         if (isStatic()) {
             return new FieldReference(this, new TypeRef(getContainerType()));
         } else {
