@@ -98,7 +98,7 @@ public class MethodDeclaration extends JavaDeclaration
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments, modArray, attachedJml);
         this.returnType = returnType;
-        this.voidComments = voidComments;
+        this.voidComments = voidComments == null ? null : voidComments.clone();
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
         this.exceptions = exceptions;
@@ -127,7 +127,7 @@ public class MethodDeclaration extends JavaDeclaration
             Comment[] voidComments) {
         super(children);
         returnType = children.get(TypeReference.class);
-        this.voidComments = voidComments;
+        this.voidComments = voidComments == null ? null : voidComments.clone();
         name = children.get(ProgramElementName.class);
         this.parameters =
             ImmutableList.asArray(children.collect(ParameterDeclaration.class));
@@ -356,7 +356,7 @@ public class MethodDeclaration extends JavaDeclaration
      * @return the "void comments"
      */
     public Comment[] getVoidComments() {
-        return voidComments;
+        return voidComments == null ? null : voidComments.clone();
     }
 
 

@@ -21,6 +21,8 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * A shortcut-statement for a method body, i.e. no dynamic dispatching any longer.
@@ -56,8 +58,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      */
     private final MethodReference methodReference;
 
-    /** cache resolved method */
-    private IProgramMethod method;
+    /** resolved method, preserved when copying compatible statements */
+    private final @Nullable IProgramMethod method;
 
     /**
      * indicates whether this stands for the specification of a method rather than the concrete body
@@ -80,6 +82,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         this.resultVar = resultVar;
         this.methodReference = methodReference;
         this.useSpecification = false;
+        this.method = null;
 
         assert methodReference != null : "Missing methodreference";
         assert methodReference.getReferencePrefix() != null
@@ -89,6 +92,11 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public MethodBodyStatement(ExtList list) {
+        this(list, null, false);
+    }
+
+    private MethodBodyStatement(ExtList list, @Nullable MethodBodyStatement original,
+            boolean copy) {
         this.bodySource = list.get(TypeReference.class);
         this.resultVar = list.get(IProgramVariable.class);
 
@@ -100,6 +108,14 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
                     + "explicit reference prefix.";
         checkOnlyProgramVarsAsArguments(methodReference.getArguments());
         this.useSpecification = false;
+        IProgramMethod resolved = null;
+        if (original != null && original.method != null
+                && original.methodReference.getName().equals(methodReference.getName())
+                && Objects.equals(original.bodySource.getKeYJavaType(),
+                    bodySource.getKeYJavaType())) {
+            resolved = original.method;
+        }
+        this.method = resolved;
     }
 
     /**
@@ -113,13 +129,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      * @param original the copied method body statement
      */
     public MethodBodyStatement(ExtList list, MethodBodyStatement original) {
-        this(list);
-        if (original.method != null
-                && original.methodReference.getName().equals(methodReference.getName())
-                && Objects.equals(original.bodySource.getKeYJavaType(),
-                    bodySource.getKeYJavaType())) {
-            this.method = original.method;
-        }
+        this(list, original, true);
     }
 
     public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
@@ -158,6 +168,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         this.methodReference = methodReference;
         // TODO weigl default value of this parameter on main?
         this.useSpecification = true;
+        this.method = null;
     }
 
 
@@ -189,10 +200,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      * @return the Statement
      */
     public Statement getBody(Services services) {
-        if (method == null) {
-            resolveMethod(services);
-        }
-        return method.getBody();
+        return resolvedMethod(services).getBody();
     }
 
     /**
@@ -256,10 +264,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public boolean isStatic(Services services) {
-        if (method == null) {
-            resolveMethod(services);
-        }
-        return method.isStatic();
+        return resolvedMethod(services).isStatic();
     }
 
 
@@ -288,14 +293,15 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
 
 
     public IProgramMethod getProgramMethod(Services services) {
-        if (method == null) {
-            resolveMethod(services);
-        }
-        return method;
+        return resolvedMethod(services);
     }
 
-    private void resolveMethod(Services services) {
-        method = services.getJavaInfo().getProgramMethod(getBodySource(), methodReference.getName(),
+    private IProgramMethod resolvedMethod(Services services) {
+        return method != null ? method : resolveMethod(services);
+    }
+
+    private IProgramMethod resolveMethod(Services services) {
+        return services.getJavaInfo().getProgramMethod(getBodySource(), methodReference.getName(),
             services.getJavaInfo().createSignature(methodReference.getArguments()),
             getBodySource());
     }

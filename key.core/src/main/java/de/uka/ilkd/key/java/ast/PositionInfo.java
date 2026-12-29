@@ -53,12 +53,13 @@ public class PositionInfo {
      * The URI of the parent class of this location (the class the statement originates from). May
      * be null.
      */
-    private @Nullable URI parentClassURI;
+    private final @Nullable URI parentClassURI;
 
     private PositionInfo() {
         this.startPos = Position.UNDEFINED;
         this.endPos = Position.UNDEFINED;
         fileURI = null;
+        parentClassURI = null;
     }
 
     /**
@@ -73,6 +74,7 @@ public class PositionInfo {
         this.startPos = startPos;
         this.endPos = endPos;
         fileURI = null;
+        parentClassURI = null;
     }
 
     /**
@@ -93,17 +95,7 @@ public class PositionInfo {
         } else {
             this.fileURI = fileURI.normalize();
         }
-    }
-
-    /**
-     * this violates immutability, but the method is only called right after the object is
-     * created...
-     *
-     * @param parent
-     *        the parent class of this PositionInfo
-     */
-    void setParentClassURI(URI parent) {
-        parentClassURI = (parent == null ? null : parent.normalize());
+        parentClassURI = null;
     }
 
     /**

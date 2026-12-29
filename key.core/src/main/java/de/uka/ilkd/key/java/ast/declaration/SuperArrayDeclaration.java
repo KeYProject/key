@@ -17,7 +17,7 @@ import org.key_project.util.collection.ImmutableList;
  */
 public class SuperArrayDeclaration extends TypeDeclaration {
 
-    private FieldDeclaration length = null;
+    private final FieldDeclaration length;
 
     private SuperArrayDeclaration(ProgramElementName name, FieldDeclaration length) {
         super(new Modifier[0], name, name, new MemberDeclaration[] { length }, false, false);

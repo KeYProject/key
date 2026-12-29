@@ -40,8 +40,6 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
     private final KeYJavaType superType;
 
-    private String altNameRepresentation;
-
     private ArrayDeclaration(ExtList children, TypeReference baseType, ProgramElementName name,
             KeYJavaType superType) {
         super(addLength(children, superType), name, name, false);
@@ -215,23 +213,20 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
 
     public String getAlternativeNameRepresentation() {
-        if (altNameRepresentation == null) {
-            final StringBuilder alt = new StringBuilder();
-            Type baseType = this.baseType.getKeYJavaType().getJavaType();
+        final StringBuilder alt = new StringBuilder();
+        Type baseType = this.baseType.getKeYJavaType().getJavaType();
 
-            if (baseType instanceof ArrayType) {
-                alt.append(((ArrayType) baseType).getAlternativeNameRepresentation());
+        if (baseType instanceof ArrayType) {
+            alt.append(((ArrayType) baseType).getAlternativeNameRepresentation());
+        } else {
+            if (baseType instanceof ClassType) {
+                alt.append(baseType.getFullName());
             } else {
-                if (baseType instanceof ClassType) {
-                    alt.append(baseType.getFullName());
-                } else {
-                    alt.append(baseType.getName());
-                }
+                alt.append(baseType.getName());
             }
-            alt.append("[]");
-            altNameRepresentation = alt.toString();
         }
-        return altNameRepresentation;
+        alt.append("[]");
+        return alt.toString();
     }
 
 

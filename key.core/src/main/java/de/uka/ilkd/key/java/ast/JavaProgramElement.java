@@ -30,8 +30,6 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
     @NonNull
     private final Comment[] comments;
 
-    private int hashCode = -1;
-
     protected JavaProgramElement() {
         comments = NO_COMMENTS;
     }
@@ -91,7 +89,7 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      */
     @Override
     public Comment[] getComments() {
-        return comments;
+        return comments.clone();
     }
 
     protected int computeHashCode() {
@@ -105,14 +103,8 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      */
     @Override
     public final int hashCode() {
-        if (hashCode == -1) {
-            int localHash = computeHashCode();
-            if (localHash == -1) {
-                localHash = 1;
-            }
-            this.hashCode = localHash;
-        }
-        return hashCode;
+        int localHash = computeHashCode();
+        return localHash == -1 ? 1 : localHash;
     }
 
     @Override

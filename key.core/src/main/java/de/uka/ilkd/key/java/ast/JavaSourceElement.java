@@ -150,17 +150,6 @@ public abstract class JavaSourceElement implements SourceElement {
         return pp.result();
     }
 
-    /**
-     * this violates immutability, but the method is only called right after the object is
-     * created...
-     *
-     * @param s
-     *        the path of the parent class as String
-     */
-    protected void setParentClass(URI s) {
-        posInfo.setParentClassURI(s);
-    }
-
     /** get the class the statement originates from */
     public URI getParentClass() {
         return posInfo.getParentClassURI();

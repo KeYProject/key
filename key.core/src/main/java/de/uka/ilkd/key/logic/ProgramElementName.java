@@ -52,7 +52,7 @@ public class ProgramElementName extends Name
         this.qualifierString = "";
         this.shortName = name.intern();
         this.creationInfo = null;
-        comments = c;
+        comments = c == null ? new Comment[0] : c.clone();
     }
 
     public ProgramElementName(String name, NameCreationInfo creationInfo) {
@@ -68,7 +68,7 @@ public class ProgramElementName extends Name
         this.qualifierString = "";
         this.shortName = name.intern();
         this.creationInfo = creationInfo;
-        comments = c;
+        comments = c == null ? new Comment[0] : c.clone();
     }
 
     public ProgramElementName(String n, String q) {
@@ -82,7 +82,7 @@ public class ProgramElementName extends Name
     }
 
     public Comment[] getComments() {
-        return comments;
+        return comments.clone();
     }
 
     /**
