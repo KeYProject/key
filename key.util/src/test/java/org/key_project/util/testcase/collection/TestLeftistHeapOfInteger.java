@@ -4,11 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.util.testcase.collection;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableHeap;
 import org.key_project.util.collection.ImmutableLeftistHeap;
 import org.key_project.util.collection.ImmutableList;
@@ -60,7 +61,8 @@ public class TestLeftistHeapOfInteger {
     }
 
     private boolean equals(Iterator<Integer> t0, Iterator<Integer> t1) {
-        ExtList l0 = new ExtList(), l1 = new ExtList();
+        List<Object> l0 = new ArrayList<>();
+        List<Object> l1 = new ArrayList<>();
 
         while (t0.hasNext()) {
             l0.add(t0.next());
@@ -70,8 +72,8 @@ public class TestLeftistHeapOfInteger {
             l1.add(t1.next());
         }
 
-        Object[] a0 = l0.collect(Object.class);
-        Object[] a1 = l1.collect(Object.class);
+        Object[] a0 = l0.toArray();
+        Object[] a1 = l1.toArray();
 
         Arrays.sort(a0);
         Arrays.sort(a1);
