@@ -21,7 +21,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -53,11 +52,6 @@ public final class UnaryOperator extends Operator
      */
     public UnaryOperator(UnaryOperator source, UnaryOperatorKind kind, Expression child) {
         this(source.getPositionInfo(), List.of(source.getComments()), kind, child);
-    }
-
-    public UnaryOperator(UnaryOperatorKind kind, ExtList changeList) {
-        super(changeList);
-        this.kind = Objects.requireNonNull(kind);
     }
 
     public UnaryOperatorKind getKind() {

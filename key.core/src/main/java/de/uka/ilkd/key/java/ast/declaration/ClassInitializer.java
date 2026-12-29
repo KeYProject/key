@@ -9,7 +9,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import static de.uka.ilkd.key.java.ast.declaration.Modifier.createModifierList;
@@ -55,18 +54,6 @@ public class ClassInitializer extends JavaDeclaration
             source.getAttachedJml());
         this.body = body;
     }
-
-    /**
-     * Class initializer.
-     *
-     * @param children list with all children. May include: a StatementBlock (taken as body of the
-     *        ClassInitialiyer), several Modifier (taken as modifiers of the declaration), a Comment
-     */
-    public ClassInitializer(ExtList children) {
-        super(children);
-        body = children.get(StatementBlock.class);
-    }
-
 
     public StatementBlock getBody() {
         return body;

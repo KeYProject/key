@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 public class Guard extends JavaNonTerminalProgramElement implements IGuard {
 
@@ -18,10 +17,6 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
 
     public Guard(Expression expression) {
         expr = expression;
-    }
-
-    public Guard(ExtList children) {
-        expr = children.get(Expression.class);
     }
 
     public Guard(PositionInfo pi, List<Comment> o1, Expression expression) {

@@ -25,7 +25,6 @@ import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -74,23 +73,6 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
 
     public JavaDeclaration(ImmutableList<Modifier> mods) {
         this(null, null, mods, ImmutableList.nil());
-    }
-
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May
-     *        include: several Modifier (taken as modifiers of the declaration),
-     *        a Comment
-     */
-    public JavaDeclaration(ExtList children) {
-        super(children);
-        modArray =
-            ImmutableList.asArray(children.collect(Modifier.class));
-        this.attachedJml =
-            ImmutableList.fromList(List.of(children.collect(TextualJMLConstruct.class)));
     }
 
 

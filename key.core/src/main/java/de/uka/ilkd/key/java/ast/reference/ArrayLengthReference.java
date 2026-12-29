@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Array length reference. As a length reference is int-valued, and hence it is no valid prefix. Do
@@ -35,18 +34,6 @@ public class ArrayLengthReference extends JavaNonTerminalProgramElement
      */
     public ArrayLengthReference() {
         prefix = null;
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a
-     *        ReferencePrefix (for the array length), Comments
-     */
-    public ArrayLengthReference(ExtList children) {
-        super(children);
-        prefix = children.get(ReferencePrefix.class);
     }
 
     /**

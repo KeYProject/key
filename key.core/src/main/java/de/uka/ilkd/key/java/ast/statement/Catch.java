@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -53,20 +52,6 @@ public class Catch extends BranchImp implements ParameterContainer, VariableScop
         super();
         this.body = body;
         parameter = e;
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments, a
-     *        ParameterDeclaration (declaring the catched exceptions) a StatementBlock (as the
-     *        action to do when catching)
-     */
-    public Catch(ExtList children) {
-        super(children);
-        parameter = children.get(ParameterDeclaration.class);
-        body = children.get(StatementBlock.class);
     }
 
     public Catch(PositionInfo pi, List<Comment> c, @Nullable ParameterDeclaration param,

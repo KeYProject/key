@@ -14,7 +14,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -25,15 +24,6 @@ public class ForUpdates extends JavaNonTerminalProgramElement
 
     public ForUpdates(ImmutableList<Expression> exprarr) {
         updates = ImmutableList.asArray(exprarr);
-    }
-
-    public ForUpdates(ExtList ups, PositionInfo pos) {
-        super(pos);
-        Expression[] exps = new Expression[ups.size()];
-        for (int i = 0; i < exps.length; i++) {
-            exps[i] = (Expression) ups.get(i);
-        }
-        updates = ImmutableList.asArray(exps);
     }
 
     /**

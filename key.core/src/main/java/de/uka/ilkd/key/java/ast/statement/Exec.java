@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.logic.ProgramPrefix;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -97,23 +96,6 @@ public class Exec extends BranchStatement implements StatementContainer, Program
         super(null, null);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
-    }
-
-    /**
-     * Exec.
-     *
-     * @param children
-     *        a list with all children
-     */
-    public Exec(ExtList children) {
-        super(children);
-        this.body = children.get(StatementBlock.class);
-        this.branches =
-            ImmutableList.asArray(children.collect(Branch.class));
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

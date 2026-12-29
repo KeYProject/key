@@ -27,7 +27,6 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -69,13 +68,6 @@ public class MergePointStatement extends JavaStatement
 
     public MergePointStatement(IProgramVariable indexPV) {
         this(null, null, null, indexPV);
-    }
-
-    public MergePointStatement(ExtList children) {
-        super(children);
-        identifier = Objects.requireNonNull(children.get(IProgramVariable.class));
-        // comments = children.get(Comment[].class);
-        this.context = null;
     }
 
     public TextualJMLMergePointDecl getContext() {

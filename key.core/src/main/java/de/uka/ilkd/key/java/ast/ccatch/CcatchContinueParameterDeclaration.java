@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * A "\Continue" parameter declaration of a ccatch clause.
@@ -19,10 +18,6 @@ import org.key_project.util.ExtList;
  * @author Dominic Steinhöfel
  */
 public class CcatchContinueParameterDeclaration extends CcatchNonstandardParameterDeclaration {
-
-    public CcatchContinueParameterDeclaration(ExtList children) {
-        super();
-    }
 
     public CcatchContinueParameterDeclaration(PositionInfo pi, List<Comment> c) {
         super(pi, c);

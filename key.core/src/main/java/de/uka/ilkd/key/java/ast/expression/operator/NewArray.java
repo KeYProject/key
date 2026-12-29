@@ -16,7 +16,6 @@ import de.uka.ilkd.key.java.ast.reference.ReferencePrefix;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
@@ -55,28 +54,6 @@ public class NewArray extends TypeOperator implements Reference, ReferencePrefix
      * the key java type of this array
      */
     private final KeYJavaType keyJavaType;
-
-
-    /**
-     * New array.
-     *
-     * @param children
-     *        an ExtList with the children of this node (remove the ArrayInitializer out of
-     *        the list).
-     * @param init
-     *        the arrayInitializer
-     * @param dimensions
-     *        an int value.
-     */
-
-    public NewArray(ExtList children, KeYJavaType keyJavaType, ArrayInitializer init,
-            int dimensions) {
-        super(children);
-        this.arrayInitializer = init;
-        this.dimensions = dimensions;
-        this.keyJavaType = keyJavaType;
-        assert dimensions > 0;
-    }
 
 
     /**

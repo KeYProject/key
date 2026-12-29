@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -45,11 +44,6 @@ public class For extends LoopStatement implements VariableScope {
 
     public For(ILoopInit inits, IGuard guard, IForUpdates updates, Statement body) {
         super(inits, guard, updates, body);
-    }
-
-    public For(ExtList children) {
-        super(children.get(ILoopInit.class), children.get(IGuard.class),
-            children.get(IForUpdates.class), children.get(Statement.class), children);
     }
 
     public For(PositionInfo pi, List<Comment> comments, ILoopInit inits, IForUpdates updates,

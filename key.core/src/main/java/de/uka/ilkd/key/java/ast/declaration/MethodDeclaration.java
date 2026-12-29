@@ -17,7 +17,6 @@ import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.njml.SpecMathMode;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -104,37 +103,6 @@ public class MethodDeclaration extends JavaDeclaration
         this.exceptions = exceptions;
         this.body = body;
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
-        this.jmlModifiers = JMLInfoExtractor.parseMethod(this);
-    }
-
-
-    /**
-     * Method declaration.
-     *
-     * @param children
-     *        an ExtList of children. Must include: a TypeReference (as a reference to the
-     *        return type),
-     *        a {@link ProgramElementName} (as Name of the method),
-     *        one or more {@link ParameterDeclaration} (as parameters of the declared method),
-     *        optionally a {@link StatementBlock} (as body of the declared method),
-     *        optionally a {@link Throws} to indicate exceptional behaviour
-     * @param parentIsInterfaceDeclaration
-     *        a boolean set true iff parent is an InterfaceDeclaration
-     * @param voidComments
-     *        in case of void return type: comments associated with the method
-     */
-    public MethodDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
-            Comment[] voidComments) {
-        super(children);
-        returnType = children.get(TypeReference.class);
-        this.voidComments = voidComments == null ? null : voidComments.clone();
-        name = children.get(ProgramElementName.class);
-        this.parameters =
-            ImmutableList.asArray(children.collect(ParameterDeclaration.class));
-        exceptions = children.get(Throws.class);
-        body = children.get(StatementBlock.class);
-        this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
-        assert returnType == null || voidComments == null;
         this.jmlModifiers = JMLInfoExtractor.parseMethod(this);
     }
 

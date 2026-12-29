@@ -23,7 +23,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.pp.PrettyPrinter;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
@@ -67,12 +66,6 @@ public class LogicFunctionalOperator extends Operator
             ImmutableList<Expression> args) {
         this(source.getPositionInfo(), List.of(source.getComments()), function, args);
     }
-
-    public LogicFunctionalOperator(LogicFunction function, ExtList changeList) {
-        super(changeList);
-        this.function = Objects.requireNonNull(function);
-    }
-
 
     public enum LogicFunction {
         Intersect(2, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\intersect")),

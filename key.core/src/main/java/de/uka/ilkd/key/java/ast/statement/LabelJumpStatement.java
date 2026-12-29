@@ -14,7 +14,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.reference.NameReference;
 import de.uka.ilkd.key.logic.ProgramElementName;
 
-import org.key_project.util.ExtList;
 
 /**
  * Label jump statement.
@@ -47,17 +46,6 @@ public abstract class LabelJumpStatement extends JumpStatement implements NameRe
         super();
         name = label;
 
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes.
-     */
-    protected LabelJumpStatement(ExtList children) {
-        super(children);
-        name = children.get(Label.class);
     }
 
     public LabelJumpStatement(PositionInfo pi, List<Comment> c, Label name) {

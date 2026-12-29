@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -30,22 +29,6 @@ public class ArrayInitializer extends JavaNonTerminalProgramElement
 
     protected final ImmutableListArray<Expression> children;
     protected final KeYJavaType kjt;
-
-    /**
-     * Array initializer.
-     *
-     * @param list
-     *        with all children. May contain: several of Expression (as the initializing
-     *        expression) Comments
-     */
-    public ArrayInitializer(ExtList list, KeYJavaType kjt) {
-        super(list);
-        assert kjt != null;
-        this.kjt = kjt;
-        this.children =
-            ImmutableList.asArray(list.collect(Expression.class));
-    }
-
 
     /**
      * create a new array initializer with the given expressions as elements.

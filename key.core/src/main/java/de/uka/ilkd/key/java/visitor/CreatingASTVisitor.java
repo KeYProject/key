@@ -707,8 +707,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     public void performActionOnTypeCast(TypeCast x) {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
-            Expression expr = child(frame, 0, Expression.class);
-            TypeReference type = child(frame, 1, TypeReference.class);
+            TypeReference type = child(frame, 0, TypeReference.class);
+            Expression expr = child(frame, 1, Expression.class);
             addChild(new TypeCast(positionOf(x), commentsOf(x), expr, type));
             changed();
         } else {

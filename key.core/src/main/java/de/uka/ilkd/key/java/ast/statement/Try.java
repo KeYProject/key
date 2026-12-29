@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.logic.ProgramPrefix;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -108,24 +107,6 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
-    }
-
-    /**
-     * Try.
-     *
-     * @param children
-     *        a list with all children
-     */
-
-    public Try(ExtList children) {
-        super(children);
-        this.body = children.get(StatementBlock.class);
-        this.branches =
-            ImmutableList.asArray(children.collect(Branch.class));
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
     }
 
     @Override

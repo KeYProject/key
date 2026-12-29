@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -36,18 +35,6 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
 
 
     /**
-     * Java program element.
-     *
-     * @param list
-     *        ExtList with comments
-     */
-    protected JavaProgramElement(ExtList list) {
-        super(list);
-        comments = extractComments(list);
-    }
-
-
-    /**
      * creates a java program element with the given position information
      *
      * @param pos
@@ -59,26 +46,9 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
     }
 
 
-    protected JavaProgramElement(ExtList children, PositionInfo pos) {
-        super(children, pos);
-        comments = extractComments(children);
-    }
-
     public JavaProgramElement(@NonNull PositionInfo pi, @Nullable List<Comment> comments) {
         super(pi);
         this.comments = comments == null ? NO_COMMENTS : comments.toArray(new Comment[0]);
-    }
-
-
-    /**
-     * collects comments contained in the given list
-     *
-     * @param list
-     *        the ExtList with children and comments of this node
-     */
-    private Comment[] extractComments(ExtList list) {
-        final Comment[] c = list.collect(Comment.class);
-        return c == null ? NO_COMMENTS : c;
     }
 
 

@@ -19,7 +19,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
@@ -56,12 +55,6 @@ public final class BinaryAssignment extends Operator
     }
 
     private final BinaryAssignmentKind kind;
-
-    public BinaryAssignment(BinaryAssignmentKind kind, ExtList changeList) {
-        super(changeList);
-        this.kind = Objects.requireNonNull(kind);
-    }
-
 
     public BinaryAssignment(BinaryAssignmentKind kind, Expression lhs, Expression rhs) {
         super(lhs, rhs);

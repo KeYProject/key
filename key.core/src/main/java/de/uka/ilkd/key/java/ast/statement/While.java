@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -19,21 +18,6 @@ import org.key_project.util.collection.ImmutableList;
  */
 
 public class While extends LoopStatement {
-    /**
-     * While.
-     *
-     * @param guard
-     *        an expression.
-     * @param body
-     *        a statement.
-     * @param pos
-     *        a PositionInformation.
-     */
-
-    public While(Expression guard, Statement body, PositionInfo pos, ExtList comments) {
-        super(guard, body, comments, pos);
-    }
-
     /**
      * create a new While statement with no position info and no comments but guard and body set
      *
@@ -44,7 +28,7 @@ public class While extends LoopStatement {
      */
 
     public While(Expression guard, Statement body) {
-        super(guard, body, new ExtList());
+        super(guard, body);
     }
 
     /**

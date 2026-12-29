@@ -7,14 +7,18 @@ package de.uka.ilkd.key.java.ast.declaration;
 import java.util.ArrayList;
 import java.util.List;
 
+import de.uka.ilkd.key.java.ast.Comment;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.logic.JavaDLFieldNames;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
+import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
+
 
 /**
  * This class is used for wrapping an enum into a standard class type.
@@ -35,29 +39,35 @@ public class EnumClassDeclaration extends ClassDeclaration {
     private final List<IProgramVariable> constants = new ArrayList<>();
 
     /**
-     * create a new EnumClassDeclaration that describes an enum defintion. It merely wraps a
-     * ClassDeclaration but has memory about which fields have been declared as enum constants.
+     * Creates an enum class declaration with explicit typed metadata and members.
      *
-     * @param children
-     *        children in the ast (members)
-     * @param fullName
-     *        of the class/enum
-     * @param isLibrary
-     *        see class constructor
+     * @param pi the position information
+     * @param c the comments
+     * @param modArray the modifiers
+     * @param name the simple name
+     * @param fullName the fully qualified name
+     * @param members the member declarations
+     * @param parentIsInterface whether the parent is an interface
+     * @param isLibrary whether this is a library type
+     * @param extending the extends clause
+     * @param implementing the implements clause
+     * @param innerClass whether this is an inner class
+     * @param localClassDeclaration whether this is a local class
+     * @param anonymousClass whether this is an anonymous class
+     * @param spec the attached JML constructs
      */
-    // TODO javaparser
-    public EnumClassDeclaration(
-            ExtList children, ProgramElementName fullName, boolean isLibrary
-    /* , List<EnumConstantDeclaration> enumConstantDeclarations */) {
-        super(children, fullName, isLibrary);
-
-        // for (EnumConstantDeclaration ecd : enumConstantDeclarations) {
-        // String constName = ecd.getEnumConstantSpecification().getName();
-        // constants.add(findAttr(constName));
-        // }
+    public EnumClassDeclaration(PositionInfo pi, List<Comment> c,
+            ImmutableList<Modifier> modArray, ProgramElementName name,
+            ProgramElementName fullName, ImmutableList<MemberDeclaration> members,
+            boolean parentIsInterface, boolean isLibrary, Extends extending,
+            Implements implementing, boolean innerClass, boolean localClassDeclaration,
+            boolean anonymousClass, ImmutableList<TextualJMLConstruct> spec) {
+        super(pi, c, modArray, name, fullName, members, parentIsInterface, isLibrary, extending,
+            implementing, innerClass, localClassDeclaration, anonymousClass, spec);
     }
 
     /*
+     * find the program variable for a constant given by name.
      * find the program variable for a constant given by name.
      *
      * The "<Name>::" have to be prepended to obtain the internal name. Throw IllegalStateException

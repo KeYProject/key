@@ -29,7 +29,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.ldt.CharListLDT;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 
 import com.github.javaparser.utils.StringEscapeUtils;
 import org.jspecify.annotations.Nullable;
@@ -53,20 +52,6 @@ public final class StringLiteral extends Literal implements ReferencePrefix {
     public StringLiteral(String value) {
         this(null, null, value);
     }
-
-    /**
-     * String literal.
-     *
-     * @param children
-     *        an ExtList with children(here:comments)
-     * @param value
-     *        a string.
-     */
-    public StringLiteral(ExtList children, String value) {
-        super(children);
-        this.value = value;
-    }
-
 
     public boolean equalsModRenaming(SourceElement o, NameAbstractionTable nat) {
         if (!(o instanceof StringLiteral)) {

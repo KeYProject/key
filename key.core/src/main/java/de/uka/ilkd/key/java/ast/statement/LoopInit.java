@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -30,15 +29,6 @@ public class LoopInit extends JavaNonTerminalProgramElement
 
     public LoopInit(LoopInitializer[] exprarr) {
         inits = ImmutableList.asArray(exprarr);
-    }
-
-    public LoopInit(ExtList ups, PositionInfo pos) {
-        super(pos);
-        final LoopInitializer[] exps = new LoopInitializer[ups.size()];
-        for (int i = 0; i < exps.length; i++) {
-            exps[i] = (LoopInitializer) ups.get(i);
-        }
-        inits = ImmutableList.asArray(exps);
     }
 
     /**

@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -19,18 +18,6 @@ import org.key_project.util.collection.ImmutableList;
  *
  */
 public class Do extends LoopStatement {
-    /**
-     * Do.
-     *
-     * @param guard
-     *        an expression.
-     * @param body
-     *        a statement.
-     */
-    public Do(Expression guard, Statement body, ExtList l, PositionInfo pos) {
-        super(guard, body, l, pos);
-    }
-
     /**
      * Do.
      *

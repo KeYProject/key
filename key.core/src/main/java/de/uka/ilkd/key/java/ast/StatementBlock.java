@@ -19,7 +19,6 @@ import de.uka.ilkd.key.logic.ProgramPrefix;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.util.Debug;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 import org.key_project.util.parsing.Position;
@@ -64,22 +63,6 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
         attachedJML = ImmutableList.of();
     }
 
-
-    /**
-     * Statement block.
-     *
-     * @param children
-     *        an ExtList that contains the children
-     */
-    public StatementBlock(ExtList children) {
-        super(children);
-        body = ImmutableList.asArray(children.collect(Statement.class));
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-        attachedJML =
-            ImmutableList.fromList(Arrays.asList(children.collect(TextualJMLConstruct.class)));
-    }
 
     public StatementBlock(@NonNull ImmutableList<? extends Statement> as) {
         super((PositionInfo) null, null);

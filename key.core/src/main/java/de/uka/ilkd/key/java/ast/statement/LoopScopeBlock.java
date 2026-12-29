@@ -28,7 +28,6 @@ import de.uka.ilkd.key.logic.ProgramPrefix;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -100,23 +99,6 @@ public final class LoopScopeBlock extends JavaStatement
         this.indexPV = iProgramVariable;
         this.body = body;
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
-    }
-
-    /**
-     * Synchronized block.
-     *
-     * @param children
-     *        a list with all children
-     */
-    public LoopScopeBlock(ExtList children) {
-        super(children);
-        indexPV = children.get(IProgramVariable.class);
-        body = children.get(StatementBlock.class);
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil
-                .computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
 

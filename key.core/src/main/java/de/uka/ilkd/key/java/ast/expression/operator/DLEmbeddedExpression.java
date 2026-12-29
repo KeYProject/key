@@ -24,7 +24,6 @@ import de.uka.ilkd.key.logic.op.JFunction;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -37,11 +36,6 @@ public class DLEmbeddedExpression extends Operator {
             @NonNull ImmutableList<Expression> children) {
         super(pi, comments, children);
         this.functionSymbol = functionSymbol;
-    }
-
-    public DLEmbeddedExpression(JFunction f, ExtList children) {
-        super(children);
-        this.functionSymbol = f;
     }
 
     /**

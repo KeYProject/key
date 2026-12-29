@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.ReferencePrefix;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -22,18 +21,6 @@ import org.key_project.util.collection.ImmutableList;
 
 public class ParenthesizedExpression extends Operator
         implements ExpressionStatement, ReferencePrefix {
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. In this case the order of
-     *        the children is IMPORTANT. May contain: several of Expression (should be one, the
-     *        first is taken as parenthesized expression), Comments
-     */
-    public ParenthesizedExpression(ExtList children) {
-        super(children);
-    }
 
     public ParenthesizedExpression(Expression child) {
         super(child);

@@ -17,7 +17,6 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
 import de.uka.ilkd.key.speclang.njml.JmlParser;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -75,19 +74,6 @@ public class JmlAssert extends JavaStatement {
         this.optLabel = label;
         this.condition = condition;
         this.assertionProof = assertionProof;
-    }
-
-    /**
-     * @param children
-     *        the children of this element
-     */
-    public JmlAssert(ExtList children) {
-        super(children);
-        this.kind = Objects.requireNonNull(children.get(TextualJMLAssertStatement.Kind.class));
-        this.optLabel = children.get(String.class);
-        this.condition = Objects.requireNonNull(children.get(KeyAst.Expression.class));
-        // script may be null
-        this.assertionProof = children.get(KeyAst.JMLProofScript.class);
     }
 
     public JmlAssert(JmlAssert other) {

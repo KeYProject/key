@@ -27,7 +27,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -111,23 +110,6 @@ public class LongLiteral extends AbstractIntegerLiteral {
      */
     public LongLiteral(String valStr) {
         this(null, null, valStr);
-    }
-
-    /**
-     * Constructor for Recoder2KeY transformation.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes, may contain: Comments
-     * @param valStr
-     *        the value of the literal
-     * @throws NumberFormatException
-     *         if the given String does not represent a syntactically valid
-     *         literal or represents a value out of long range
-     */
-    public LongLiteral(ExtList children, String valStr) {
-        super(children);
-        this.value = parseFromString(valStr);
-        this.valueStr = (Long.toString(value) + 'L').intern();
     }
 
     @Override

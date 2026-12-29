@@ -26,7 +26,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -55,25 +54,6 @@ public class CharLiteral extends AbstractIntegerLiteral {
      */
     public CharLiteral(char charVal) {
         this(null, null, charVal);
-    }
-
-    /**
-     * Creates a new CharLiteral from the given String.
-     * Char literals can be given as described in the Java 8 Language Specification:
-     * chars written directly (like 'a', '0', 'Z'), Java escape chars (like '\n', '\r'), and
-     * octal Unicode escapes (like '\040'). Note that unicode escapes in hexadecimal form are
-     * processed earlier and don't have to be handled here.
-     * <p>
-     * Note that the char must be enclosed in single-quotes.
-     *
-     * @param children
-     *        an ExtList with all children(comments). May contain: Comments
-     * @param valueStr
-     *        a string.
-     */
-    public CharLiteral(ExtList children, String valueStr) {
-        super(children);
-        this.charVal = parseFromString(valueStr);
     }
 
     /**

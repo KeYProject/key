@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -68,20 +67,6 @@ public class Switch extends BranchStatement
     public Switch(Expression e, Branch[] branches) {
         this.branches = ImmutableList.asArray(branches);
         this.expression = e;
-    }
-
-    /**
-     * Switch.
-     *
-     * @param children
-     *        a list with all children
-     */
-
-    public Switch(ExtList children) {
-        super(children);
-        this.expression = children.get(Expression.class);
-        this.branches =
-            ImmutableList.asArray(children.collect(Branch.class));
     }
 
     public Switch(PositionInfo pi, List<Comment> c, Expression expr,

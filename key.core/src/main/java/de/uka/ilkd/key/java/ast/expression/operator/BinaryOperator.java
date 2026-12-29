@@ -21,18 +21,11 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 public final class BinaryOperator extends Operator
         implements ProgramElementWithKind<BinaryOperatorKind> {
     private final BinaryOperatorKind kind;
-
-    public BinaryOperator(BinaryOperatorKind binaryOperatorKind, ExtList operands) {
-        super(operands);
-        kind = Objects.requireNonNull(binaryOperatorKind);
-        assert getChildCount() == 2;
-    }
 
     public BinaryOperator(BinaryOperatorKind kind, Expression lhs, Expression rhs) {
         super(lhs, rhs);

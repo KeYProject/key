@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.reference.PackageReference;
 import de.uka.ilkd.key.java.ast.reference.PackageReferenceContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Package specification. taken from COMPOST and changed to achieve an immutable structure
@@ -25,18 +24,6 @@ public class PackageSpecification extends JavaNonTerminalProgramElement
      */
 
     protected final PackageReference reference;
-
-    /**
-     * Package specification.
-     *
-     * @param children
-     *        an ExtList with children
-     */
-
-    public PackageSpecification(ExtList children) {
-        super(children);
-        reference = children.get(PackageReference.class);
-    }
 
     public PackageSpecification(PackageReference packageReference) {
         this.reference = packageReference;

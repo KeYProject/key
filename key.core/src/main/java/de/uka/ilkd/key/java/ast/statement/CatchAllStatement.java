@@ -8,7 +8,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
-import org.key_project.util.ExtList;
 
 
 
@@ -20,13 +19,6 @@ public class CatchAllStatement extends JavaNonTerminalProgramElement
     public CatchAllStatement(StatementBlock body, LocationVariable param) {
         this.body = body;
         this.param = param;
-    }
-
-
-    public CatchAllStatement(ExtList children) {
-        super(children); // for comments
-        this.body = children.get(StatementBlock.class);
-        this.param = children.get(LocationVariable.class);
     }
 
 

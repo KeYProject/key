@@ -16,7 +16,6 @@ import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.logic.ProgramPrefix;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -72,23 +71,6 @@ public class SynchronizedBlock extends JavaStatement
     public SynchronizedBlock(Expression e, StatementBlock body) {
         expression = e;
         this.body = body;
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
-    }
-
-    /**
-     * Synchronized block.
-     *
-     * @param children
-     *        a list with all children
-     */
-
-    public SynchronizedBlock(ExtList children) {
-        super(children);
-        expression = children.get(Expression.class);
-        body = children.get(StatementBlock.class);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

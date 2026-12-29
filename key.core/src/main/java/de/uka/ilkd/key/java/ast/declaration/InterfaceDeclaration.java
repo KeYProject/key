@@ -27,7 +27,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -73,28 +72,6 @@ public class InterfaceDeclaration extends TypeDeclaration {
             Extends extended, MemberDeclaration[] members,
             boolean isLibrary) {
         this(modifiers, name, name, extended, members, isLibrary);
-    }
-
-    /**
-     * uses children list to create non-anonymous class
-     *
-     * @param children
-     *        an ExtList that may contain: an Extends
-     *        (as pointer to a class), ProgramElementName (as name),
-     *        several MemberDeclaration (as members of
-     *        the type), a parentIsInterfaceDeclaration (indicating if parent is
-     *        interface), several Modifier (as modifiers of the type decl), a Comment
-     * @param fullName
-     *        the fully qualified ProgramElementName of the declared
-     *        type
-     * @param isLibrary
-     *        a boolean flag indicating if this interface is part of
-     *        a library (library interfaces come often with a specification and are
-     *        only available as bytecode)
-     */
-    public InterfaceDeclaration(ExtList children, ProgramElementName fullName, boolean isLibrary) {
-        super(children, fullName, isLibrary);
-        extending = children.get(Extends.class);
     }
 
     public InterfaceDeclaration(ProgramElementName name) {

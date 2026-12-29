@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
-import org.key_project.util.ExtList;
 
 /*
  * FieldSpecification taken from COMPOST and changed to achieve an immutable structure
@@ -77,24 +76,6 @@ public class FieldSpecification extends VariableSpecification implements Field {
         super(var, dimensions, init, type, null);
     }
 
-
-    /**
-     * Field specification.
-     *
-     * @param children
-     *        an ExtList with the children. May contain: an Expression (as initializer of
-     *        the variable) a ProgramElementName (as name of the variable) a Comment
-     * @param var
-     *        the ProgramVariable representing this concrete field
-     * @param dimensions
-     *        an int defining the dimension
-     * @param type
-     *        the Type of this field
-     */
-
-    public FieldSpecification(ExtList children, ProgramVariable var, int dimensions, Type type) {
-        super(children, var, dimensions, type);
-    }
 
     public FieldSpecification(PositionInfo pi, List<Comment> comments, Expression init,
             IProgramVariable var, int dim, Type type) {

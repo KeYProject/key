@@ -16,7 +16,6 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -89,24 +88,6 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
         this.type = type;
     }
 
-
-    /**
-     * Constructor for the transformation of RECODER ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: an Expression
-     *        (as initializer of the variable) a Comment
-     * @param dim
-     *        the dimension of this type
-     */
-    public VariableSpecification(ExtList children, IProgramVariable programVariable, int dim,
-            Type type) {
-        super(children);
-        this.programVariable = programVariable;
-        initializer = children.get(Expression.class);
-        dimensions = dim;
-        this.type = type;
-    }
 
     public VariableSpecification(PositionInfo pi, List<Comment> comments, @Nullable Expression init,
             IProgramVariable programVariable, int dim, Type type) {

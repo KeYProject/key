@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
@@ -52,31 +51,6 @@ public abstract class LoopStatement extends JavaStatement
     protected final Statement body;
 
     protected final ImmutableList<TextualJMLConstruct> attachedJml;
-
-    /**
-     * Loop statement.
-     *
-     * @param body
-     *        a statement.
-     */
-    public LoopStatement(@NonNull Expression guard, @NonNull Statement body, ExtList comments) {
-        super(comments);
-        this.body = body;
-        this.updates = null;
-        this.inits = null;
-        this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
-    }
-
-    public LoopStatement(Expression guard, @NonNull Statement body, ExtList comments,
-            PositionInfo pos) {
-        super(add(comments, pos));
-        this.body = body;
-        this.updates = null;
-        this.inits = null;
-        this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
-    }
 
     public LoopStatement(Expression guard, @NonNull Statement body) {
         this.body = body;
@@ -120,44 +94,6 @@ public abstract class LoopStatement extends JavaStatement
         this.guard = new Guard(guard);
         this.attachedJml = ImmutableList.nil();
     }
-
-    /**
-     * Loop statement. This constructor is used for the transformation of Recoder to KeY.
-     *
-     * @param inits
-     *        the initializers of the loop
-     * @param guard
-     *        the guard of the loop
-     * @param updates
-     *        the updates of the loop
-     * @param body
-     *        the body of the loop
-     * @param comments
-     *        the comments attached to this statement.
-     */
-    public LoopStatement(ILoopInit inits, @NonNull IGuard guard, IForUpdates updates,
-            @NonNull Statement body,
-            ExtList comments) {
-        super(comments);
-        this.body = body;
-        this.updates = updates;
-        this.inits = inits;
-        this.guard = guard;
-        this.attachedJml = ImmutableList.nil();
-    }
-
-
-    public LoopStatement(ILoopInit inits, @NonNull IGuard guard, IForUpdates updates,
-            @NonNull Statement body,
-            ExtList comments, PositionInfo pos) {
-        super(add(comments, pos));
-        this.body = body;
-        this.updates = updates;
-        this.inits = inits;
-        this.guard = guard;
-        this.attachedJml = ImmutableList.nil();
-    }
-
 
     /**
      * Loop statement. This constructor is used for the transformation of Recoder to KeY.
@@ -215,11 +151,6 @@ public abstract class LoopStatement extends JavaStatement
         this.guard = guard;
         this.body = body;
         this.attachedJml = attachedJml;
-    }
-
-    static private ExtList add(ExtList e, Object o) {
-        e.add(o);
-        return e;
     }
 
     @Override

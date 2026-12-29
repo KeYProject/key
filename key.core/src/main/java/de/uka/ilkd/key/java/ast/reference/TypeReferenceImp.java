@@ -14,7 +14,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -48,25 +47,6 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
      * Java Annotations (like @NonNull or @Rep).
      */
     protected final ImmutableList<Annotation> annotations;
-
-
-    /**
-     * Constructor for the transformation of RECODER ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a
-     *        ReferencePrefix (as prefix of the type reference) a ProgramElementName (as name for
-     *        the type reference) Comments
-     * @param dim
-     *        the dimension of this type
-     */
-    protected TypeReferenceImp(ExtList children, int dim) {
-        super(children);
-        prefix = children.get(ReferencePrefix.class);
-        name = children.get(ProgramElementName.class);
-        annotations = ImmutableList.of(children.collect(Annotation.class));
-        dimensions = dim;
-    }
 
 
     protected TypeReferenceImp(ProgramElementName name) {

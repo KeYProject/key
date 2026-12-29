@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 
@@ -36,16 +35,6 @@ public class TypeCast extends TypeOperator {
      */
     public TypeCast(Expression child, TypeReference typeref) {
         super(child, typeref);
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes.
-     */
-    public TypeCast(ExtList children) {
-        super(children);
     }
 
     public TypeCast(PositionInfo pi, List<Comment> c, Expression expr, TypeReference type) {

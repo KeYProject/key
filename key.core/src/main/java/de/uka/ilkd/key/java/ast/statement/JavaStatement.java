@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.Statement;
 
-import org.key_project.util.ExtList;
 
 /**
  * Default implementation for non-terminal Java statements.
@@ -26,20 +25,6 @@ public abstract class JavaStatement extends JavaNonTerminalProgramElement implem
      * Java statement.
      */
     public JavaStatement() {}
-
-    /**
-     * Java statement.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments
-     */
-    public JavaStatement(ExtList children) {
-        super(children);
-    }
-
-    public JavaStatement(ExtList children, PositionInfo pos) {
-        super(children, pos);
-    }
 
     public JavaStatement(PositionInfo pos) {
         super(pos);

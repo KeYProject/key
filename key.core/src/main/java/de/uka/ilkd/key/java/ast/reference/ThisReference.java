@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * A reference to the current object. "this" can be prefixed by a type reference (to resolve
@@ -43,18 +42,6 @@ public class ThisReference extends JavaNonTerminalProgramElement
      */
     public ThisReference(TypeReference outer) {
         prefix = outer;
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a TypeReference
-     *        (as reference for the ThisReference) Comments
-     */
-    public ThisReference(ExtList children) {
-        super(children);
-        prefix = children.get(TypeReference.class);
     }
 
     public ThisReference(PositionInfo pi, List<Comment> c, ReferencePrefix o) {

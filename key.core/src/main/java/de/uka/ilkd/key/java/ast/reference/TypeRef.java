@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
 import de.uka.ilkd.key.logic.ProgramElementName;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -46,11 +45,6 @@ public class TypeRef extends TypeReferenceImp {
         this.kjt = kjt;
     }
 
-
-    public TypeRef(ExtList children, KeYJavaType kjt, int dim) {
-        super(children, dim);
-        this.kjt = kjt;
-    }
 
     public TypeRef(ProgramElementName name, ImmutableList<Annotation> annotations,
             int dimension, ReferencePrefix prefix,

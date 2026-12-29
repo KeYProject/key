@@ -9,7 +9,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Import.
@@ -29,19 +28,6 @@ public class Import extends JavaNonTerminalProgramElement
      * Type reference infix.
      */
     protected final TypeReferenceInfix reference;
-
-    /**
-     * children may contain: TypeReference (for import), a Comment
-     *
-     * @param isMultiImport
-     *        indicates whether the import contains multiple imports
-     */
-    public Import(ExtList children, boolean isMultiImport) {
-        super(children);
-        reference = children.get(TypeReferenceInfix.class);
-        this.isMultiImport = isMultiImport;
-    }
-
 
     /**
      * Import.

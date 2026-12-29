@@ -18,7 +18,6 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
 import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
@@ -89,41 +88,6 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
                 : "Method reference of a method body statement needs an "
                     + "explicit reference prefix.";
         checkOnlyProgramVarsAsArguments(methodReference.getArguments());
-    }
-
-    public MethodBodyStatement(ExtList list) {
-        this(list, null, false);
-    }
-
-    private MethodBodyStatement(ExtList list, @Nullable MethodBodyStatement original,
-            boolean copy) {
-        this.bodySource = list.get(TypeReference.class);
-        this.resultVar = list.get(IProgramVariable.class);
-
-        this.methodReference = list.get(MethodReference.class);
-
-        assert methodReference != null : "Missing methodreference";
-        assert methodReference.getReferencePrefix() != null
-                : "Method reference of a method body statement needs an "
-                    + "explicit reference prefix.";
-        checkOnlyProgramVarsAsArguments(methodReference.getArguments());
-        this.useSpecification = false;
-        this.method = original == null ? null
-                : compatibleMethod(original, methodReference, bodySource);
-    }
-
-    /**
-     * Creates a copy of a method body statement with new children, for example with other
-     * variables as arguments. The copy calls the method of the original if the original has
-     * resolved it and the copy calls a method of the same name in the same class. Resolving the
-     * method again by the types of the arguments could choose another overloaded method, for
-     * example one that is not accessible where the call occurs (JLS 15.12.2, 15.9.3).
-     *
-     * @param list the children of the copy
-     * @param original the copied method body statement
-     */
-    public MethodBodyStatement(ExtList list, MethodBodyStatement original) {
-        this(list, original, true);
     }
 
     public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,

@@ -16,25 +16,12 @@ import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /** The most weird ternary C operator ?: */
 
 public class Conditional extends Operator {
 
-
-    /**
-     * Conditional.
-     *
-     * @param children
-     *        list of children the first one is the guard expression, the second one the
-     *        then expression and the last one the else expr.
-     */
-
-    public Conditional(ExtList children) {
-        super(children);
-    }
 
     public Conditional(
             PositionInfo pi, List<Comment> c, Expression accept, Expression accept1,

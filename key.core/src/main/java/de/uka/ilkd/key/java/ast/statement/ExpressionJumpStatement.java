@@ -9,7 +9,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 
-import org.key_project.util.ExtList;
 
 /**
  * Expression jump statement.
@@ -24,15 +23,6 @@ public abstract class ExpressionJumpStatement extends JumpStatement implements E
      */
 
     protected final Expression expression;
-
-    /**
-     * Expression jump statement. May contain: an Expression (as expression of the
-     * ExpressionJumpStatement), Comments
-     */
-    protected ExpressionJumpStatement(ExtList children) {
-        super(children);
-        expression = children.get(Expression.class);
-    }
 
     /**
      * Expression jump statement.

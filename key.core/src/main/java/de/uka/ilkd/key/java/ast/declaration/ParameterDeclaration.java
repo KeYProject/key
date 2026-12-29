@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -88,29 +87,6 @@ public class ParameterDeclaration extends VariableDeclaration {
         this(mods, typeRef, var, parentIsInterfaceDeclaration, false);
     }
 
-
-    /**
-     * Parameter declaration.
-     *
-     * @param children
-     *        an ExtList of children. May contain: a VariableSpecification (specifying the
-     *        parameter) a TypeReference (as reference to the type of the declared variable) several
-     *        Modifier (taken as modifiers of the declaration), a Comment
-     * @param parentIsInterfaceDeclaration
-     *        a boolean set true iff the parent is an
-     *        InterfaceDeclaration
-     * @param parameterIsVarArg
-     *        true iff this the last parameter of a method with variable number of
-     *        arguments
-     */
-    public ParameterDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
-            boolean parameterIsVarArg) {
-        super(children, parentIsInterfaceDeclaration);
-        this.varSpec =
-            ImmutableList
-                    .asArray(children.get(VariableSpecification.class));
-        this.varArgParameter = parameterIsVarArg;
-    }
 
     public ParameterDeclaration(
             ImmutableList<VariableSpecification> specs,

@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Throw.
@@ -37,17 +36,6 @@ public class Throw extends ExpressionJumpStatement {
         if (expr == null) {
             throw new IllegalArgumentException("Throw requires one argument");
         }
-    }
-
-    /**
-     * Throw.
-     *
-     * @param children
-     *        an ExtList with all children
-     */
-
-    public Throw(ExtList children) {
-        super(children);
     }
 
     /**

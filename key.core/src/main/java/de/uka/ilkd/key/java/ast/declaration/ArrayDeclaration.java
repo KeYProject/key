@@ -16,7 +16,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -44,20 +43,6 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
     private final int dim;
 
     private final KeYJavaType superType;
-
-    private ArrayDeclaration(ExtList children, TypeReference baseType, ProgramElementName name,
-            KeYJavaType superType) {
-        super(addLength(children, superType), name, name, false);
-        assert name != null;
-        this.baseType = baseType;
-        this.dim = dimension();
-        this.superType = superType;
-    }
-
-    private static ExtList addLength(ExtList children, KeYJavaType superType) {
-        children.add(((SuperArrayDeclaration) superType.getJavaType()).length());
-        return children;
-    }
 
     /**
      * Creates an array declaration with explicit typed members. The implicit length field of the
@@ -87,16 +72,6 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
         this.baseType = baseType;
         this.dim = dimension();
         this.superType = superType;
-    }
-
-    /**
-     * ArrayDeclaration
-     *
-     * @param children
-     *        an ExtList with the basetype and member declarations of this type
-     */
-    public ArrayDeclaration(ExtList children, TypeReference baseType, KeYJavaType superType) {
-        this(children, baseType, createName(baseType), superType);
     }
 
     /**

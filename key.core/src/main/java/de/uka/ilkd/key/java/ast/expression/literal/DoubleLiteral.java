@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.ldt.DoubleLDT;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 
 /**
  * Double literal.
@@ -48,20 +47,6 @@ public non-sealed class DoubleLiteral extends Literal {
 
     public DoubleLiteral(double value) {
         this.value = String.valueOf(value);
-    }
-
-    /**
-     * Double literal.
-     *
-     * @param children
-     *        list with all children(here:comments) May contain: Comments
-     * @param value
-     *        a string.
-     */
-
-    public DoubleLiteral(ExtList children, String value) {
-        super(children);
-        this.value = value;
     }
 
     /**

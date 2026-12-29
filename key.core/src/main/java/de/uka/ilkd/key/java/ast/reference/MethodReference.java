@@ -19,7 +19,6 @@ import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramSV;
 import de.uka.ilkd.key.util.Debug;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -49,15 +48,6 @@ public class MethodReference extends JavaNonTerminalProgramElement
      */
     protected final ImmutableListArray<? extends Expression> arguments;
 
-    public MethodReference(ExtList args, MethodName n, ReferencePrefix p, PositionInfo pos) {
-        super(pos);
-        this.prefix = p;
-        name = n;
-        Debug.assertTrue(name != null, "Tried to reference unnamed method.");
-        this.arguments =
-            ImmutableList.asArray(args.collect(Expression.class));
-    }
-
     public MethodReference(ImmutableList<? extends Expression> args, MethodName n,
             ReferencePrefix p) {
         this.prefix = p;
@@ -75,16 +65,6 @@ public class MethodReference extends JavaNonTerminalProgramElement
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
         checkArguments();
-    }
-
-    public MethodReference(ExtList children, MethodName n, ReferencePrefix p) {
-        this(ImmutableList.of(children.collect(Expression.class)), n, p,
-            children.get(PositionInfo.class));
-    }
-
-    public MethodReference(ExtList children, MethodName n, ReferencePrefix p, PositionInfo pos,
-            String scope) {
-        this(ImmutableList.of(children.collect(Expression.class)), n, p, pos);
     }
 
     public MethodReference(PositionInfo pi, List<Comment> c, @Nullable ReferencePrefix prefix,
