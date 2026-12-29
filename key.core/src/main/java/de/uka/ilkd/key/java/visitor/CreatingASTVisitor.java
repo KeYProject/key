@@ -1,5 +1,5 @@
 /* This file is part of KeY - https://key-project.org
- * KeY is licensed under the GNU General Public License Version 2,
+ * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.visitor;
@@ -237,7 +237,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
             int idx = 0;
-            ILoopInit inits = x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
+            ILoopInit inits =
+                x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
             IGuard guard = x.getGuard() != null ? child(frame, idx++, IGuard.class) : null;
             IForUpdates updates =
                 x.getIForUpdates() != null ? child(frame, idx++, IForUpdates.class) : null;
@@ -421,7 +422,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         if (frame.isChanged()) {
             int idx = 0;
             ParameterDeclaration param = x.getParameterDeclaration() != null
-                    ? child(frame, idx++, ParameterDeclaration.class) : null;
+                    ? child(frame, idx++, ParameterDeclaration.class)
+                    : null;
             StatementBlock body = x.getBody() != null ? child(frame, idx, StatementBlock.class)
                     : null;
             addChild(new Catch(positionOf(x), commentsOf(x), param, body));
@@ -559,7 +561,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
             int idx = 0;
-            ILoopInit inits = x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
+            ILoopInit inits =
+                x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
             IGuard guard = x.getGuard() != null ? child(frame, idx++, IGuard.class) : null;
             Statement body = x.getBody() != null ? child(frame, idx, Statement.class) : null;
             EnhancedFor enhancedFor =

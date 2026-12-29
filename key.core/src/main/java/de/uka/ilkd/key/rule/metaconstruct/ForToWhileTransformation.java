@@ -49,7 +49,8 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
         if (replaceBreakWithNoLabel == 0) {
             // most outer for loop
             int idx = 0;
-            ILoopInit inits = x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
+            ILoopInit inits =
+                x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
 
             Guard guard;
             if (x.getGuard() != null) {

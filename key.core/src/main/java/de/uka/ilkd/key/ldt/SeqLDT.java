@@ -223,7 +223,8 @@ public final class SeqLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op().equals(seqEmpty)) {
             return EmptySeqLiteral.INSTANCE;
         }

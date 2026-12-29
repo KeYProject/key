@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.java.ast;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import de.uka.ilkd.key.java.ProgramPrefixUtil;

@@ -13,9 +13,9 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
 
-import org.key_project.util.collection.ImmutableList;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
+import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
 
@@ -76,7 +76,8 @@ public final class FreeLDT extends LDT {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() instanceof Function && hasLiteralFunction((Function) t.op())) {
             return FreeLiteral.INSTANCE;
         }

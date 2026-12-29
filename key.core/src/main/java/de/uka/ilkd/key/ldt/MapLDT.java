@@ -89,7 +89,8 @@ public final class MapLDT extends ParametricLDT {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() instanceof ParametricFunctionInstance pfi && pfi.getBase().equals(mapEmpty)) {
             return EmptyMapLiteral.INSTANCE;
         }

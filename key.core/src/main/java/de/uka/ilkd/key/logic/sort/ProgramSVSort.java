@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic.sort;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import de.uka.ilkd.key.java.Services;
@@ -22,8 +23,6 @@ import de.uka.ilkd.key.logic.op.*;
 import org.key_project.logic.Name;
 import org.key_project.logic.Named;
 import org.key_project.logic.Namespace;
-import java.util.List;
-
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.DefaultImmutableSet;

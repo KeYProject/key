@@ -555,7 +555,8 @@ public final class HeapLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() instanceof ParametricFunctionInstance pfi
                 && pfi.getBase() == (select)) {
             ProgramVariable heap = (ProgramVariable) children.get(0);

@@ -1,5 +1,5 @@
 /* This file is part of KeY - https://key-project.org
- * KeY is licensed under the GNU General Public License Version 2,
+ * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
@@ -362,7 +362,8 @@ public class WhileLoopTransformation extends CreatingASTVisitor {
         if (replaceBreakWithNoLabel == 0) {
             // most outer for loop
             int idx = 0;
-            ILoopInit inits = x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
+            ILoopInit inits =
+                x.getILoopInit() != null ? child(frame, idx++, ILoopInit.class) : null;
             Guard guard;
             if (x.getGuard() != null) {
                 guard = child(frame, idx++, Guard.class);
@@ -444,7 +445,8 @@ public class WhileLoopTransformation extends CreatingASTVisitor {
             ChangeFrame frame = stack.peek();
             int idx = 0;
             Expression guard = x.getGuard() != null
-                    ? child(frame, idx++, Guard.class).getExpression() : null;
+                    ? child(frame, idx++, Guard.class).getExpression()
+                    : null;
             Statement body =
                 x.getBody() != null ? child(frame, idx, Statement.class) : null;
 
@@ -485,7 +487,8 @@ public class WhileLoopTransformation extends CreatingASTVisitor {
             int idx = 0;
             Statement body = x.getBody() != null ? child(frame, idx++, Statement.class) : null;
             Expression guard = x.getGuard() != null
-                    ? child(frame, idx, Guard.class).getExpression() : null;
+                    ? child(frame, idx, Guard.class).getExpression()
+                    : null;
             Statement unwindedBody = null;
             if (innerLabelNeeded() && breakInnerLabel != null) {
                 // an unlabeled continue needs to be handled with (replaced)

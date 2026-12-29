@@ -27,7 +27,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-
 import org.jspecify.annotations.Nullable;
 
 public class LongLiteral extends AbstractIntegerLiteral {

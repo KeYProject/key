@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-
 import org.jspecify.annotations.Nullable;
 
 /**

@@ -432,7 +432,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
             }
         } else if (loop instanceof For) {
             StatementBlock bodyBlock =
-                new StatementBlock(ImmutableList.<Statement>of((Statement) loop.getBody()));
+                new StatementBlock(ImmutableList.<Statement>of(loop.getBody()));
             StatementBlock innerBody =
                 new InnerBreakAndContinueReplacer(bodyBlock, loopLabels, outerLabel, innerLabel,
                     services).replace();

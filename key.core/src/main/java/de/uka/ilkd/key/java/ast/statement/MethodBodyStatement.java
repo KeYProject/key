@@ -156,7 +156,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         return source.method != null
                 && source.methodReference.getName().equals(methodReference.getName())
                 && Objects.equals(source.bodySource.getKeYJavaType(), bodySource.getKeYJavaType())
-                        ? source.method : null;
+                        ? source.method
+                        : null;
     }
 
 

@@ -18,7 +18,6 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
-import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;

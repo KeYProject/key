@@ -199,7 +199,8 @@ public class JavaDLTheory extends LDT {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         return null;
     }
 

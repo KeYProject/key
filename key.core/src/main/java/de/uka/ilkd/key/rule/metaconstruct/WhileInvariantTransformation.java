@@ -206,7 +206,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             int idx = 0;
             @SuppressWarnings("unused")
             Expression guard = x.getGuard() != null
-                    ? child(frame, idx++, Guard.class).getExpression() : null;
+                    ? child(frame, idx++, Guard.class).getExpression()
+                    : null;
             Statement body = x.getBody() != null ? child(frame, idx, Statement.class) : null;
             body = KeYJavaASTFactory.ifThen(x.getGuardExpression(), body);
             if (breakInnerLabel != null) {
@@ -266,7 +267,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             }
 
             Statement body = x.getBody() != null
-                    ? child(frame, frame.childCount() - 1, Statement.class) : null;
+                    ? child(frame, frame.childCount() - 1, Statement.class)
+                    : null;
 
             // label statement if there are returns / continue / breaks
             if (breakOuterLabel != null) {

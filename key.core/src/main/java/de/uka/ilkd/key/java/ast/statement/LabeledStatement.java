@@ -15,7 +15,6 @@ import de.uka.ilkd.key.logic.ProgramPrefix;
 
 import org.key_project.util.collection.ImmutableList;
 
-import org.jspecify.annotations.Nullable;
 
 /**
  * Labeled statement.
@@ -84,7 +83,8 @@ public class LabeledStatement extends JavaStatement
      * @param id the label
      * @param statement the labeled statement
      */
-    public LabeledStatement(PositionInfo pi, List<Comment> comments, Label id, Statement statement) {
+    public LabeledStatement(PositionInfo pi, List<Comment> comments, Label id,
+            Statement statement) {
         super(pi, comments);
         this.name = id;
         this.body = statement;

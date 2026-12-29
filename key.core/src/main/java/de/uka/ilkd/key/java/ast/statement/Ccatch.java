@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.ccatch.CcatchNonstandardParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 

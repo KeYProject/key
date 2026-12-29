@@ -10,7 +10,6 @@ import de.uka.ilkd.key.logic.op.LocationVariable;
 
 
 
-
 public class CatchAllStatement extends JavaNonTerminalProgramElement
         implements Statement, StatementContainer {
     private final StatementBlock body;

@@ -95,7 +95,8 @@ public final class SortLDT extends LDT {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() instanceof ParametricFunctionInstance sf && sf.getBase() == ssort) {
             // TODO
         }

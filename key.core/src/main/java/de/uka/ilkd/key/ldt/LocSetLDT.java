@@ -230,7 +230,8 @@ public final class LocSetLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ImmutableList<Expression> children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op().equals(empty)) {
             return EmptySetLiteral.LOCSET;
         }
