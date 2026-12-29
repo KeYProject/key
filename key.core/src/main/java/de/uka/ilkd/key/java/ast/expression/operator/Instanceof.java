@@ -52,6 +52,18 @@ public class Instanceof extends TypeOperator {
     }
 
     /**
+     * Copies the given instanceof expression, replacing its operand and type while preserving
+     * position and comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param lhs the new operand
+     * @param type the new type reference
+     */
+    public Instanceof(Instanceof source, Expression lhs, TypeReference type) {
+        this(source.getPositionInfo(), List.of(source.getComments()), lhs, type);
+    }
+
+    /**
      * Returns the number of children of this node.
      *
      * @return an int giving the number of children of this node

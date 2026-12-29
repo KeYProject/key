@@ -44,6 +44,19 @@ public class DLEmbeddedExpression extends Operator {
         this.functionSymbol = f;
     }
 
+    /**
+     * Copies the given embedded expression, replacing its function symbol and children while
+     * preserving position and comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param functionSymbol the new function symbol
+     * @param children the new argument expressions
+     */
+    public DLEmbeddedExpression(DLEmbeddedExpression source, JFunction functionSymbol,
+            ImmutableList<Expression> children) {
+        this(source.getPositionInfo(), List.of(source.getComments()), functionSymbol, children);
+    }
+
     public JFunction getFunctionSymbol() {
         return functionSymbol;
     }

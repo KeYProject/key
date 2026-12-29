@@ -263,8 +263,8 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         ChangeFrame frame = stack.peek();
         if (frame.isChanged()) {
             int idx = 0;
-            Guard guard = x.getGuard() != null ? child(frame, idx++, Guard.class) : null;
-            Statement body = x.getBody() != null ? child(frame, idx, Statement.class) : null;
+            Statement body = x.getBody() != null ? child(frame, idx++, Statement.class) : null;
+            Guard guard = x.getGuard() != null ? child(frame, idx, Guard.class) : null;
 
             Do newX = preservesPositionInfo ? new Do(x, guard, body)
                     : new Do(PositionInfo.UNDEFINED, commentsOf(x), guard, body, attachedJmlOf(x));
