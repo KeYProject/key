@@ -13,12 +13,11 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.statement.CatchAllStatement;
 import de.uka.ilkd.key.java.ast.statement.LabeledStatement;
 import de.uka.ilkd.key.java.ast.statement.MethodFrame;
+import de.uka.ilkd.key.java.visitor.ChangeFrame;
 import de.uka.ilkd.key.java.visitor.CreatingASTVisitor;
 import de.uka.ilkd.key.java.visitor.JavaASTVisitor;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.ProgramPrefix;
-
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -77,10 +76,9 @@ public final class JavaTools {
             private boolean done = false;
 
             public ProgramElement go() {
-                stack.push(new ExtList());
+                stack.push(new ChangeFrame(root(), root().getPositionInfo()));
                 walk(root());
-                ExtList el = stack.peek();
-                return el.get(ProgramElement.class);
+                return firstResult();
             }
 
             @Override
@@ -89,7 +87,7 @@ public final class JavaTools {
                     done = true;
                     stack.pop();
                     if (with != null) {
-                        addToTopOfStack(with);
+                        addToTopOfStack((ProgramElement) with);
                     }
                     changed();
                 } else {

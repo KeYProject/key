@@ -5,9 +5,7 @@
 package de.uka.ilkd.key.java.visitor;
 
 import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
-import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.ArrayLengthReference;
 import de.uka.ilkd.key.java.ast.reference.FieldReference;
 import de.uka.ilkd.key.java.ast.reference.MethodReference;
@@ -16,7 +14,7 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.pp.PrettyPrinter;
 
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 /**
  * Replaces field references o.a by methodcalls o._a(). This is needed for unit test generation.
@@ -34,14 +32,9 @@ public class FieldReplaceVisitor extends CreatingASTVisitor {
     /** starts the walker */
     @Override
     public void start() {
-        stack.push(new ExtList());
+        stack.push(new ChangeFrame(root(), root().getPositionInfo()));
         walk(root());
-        final ExtList el = stack.peek();
-        int i = 0;
-        while (!(el.get(i) instanceof ProgramElement)) {
-            i++;
-        }
-        result = (ProgramElement) stack.peek().get(i);
+        result = firstResult();
     }
 
     public ProgramElement result() {
@@ -50,35 +43,32 @@ public class FieldReplaceVisitor extends CreatingASTVisitor {
 
     @Override
     public void performActionOnFieldReference(final FieldReference x) {
-        final ExtList changeList = stack.peek();
-        if (changeList.getFirst() == CHANGED) {
-            changeList.removeFirst();
+        ChangeFrame frame = stack.peek();
+        if (!frame.isChanged()) {
+            doDefaultAction(x);
+            return;
         }
-        changeList.removeFirstOccurrence(PositionInfo.class);
-        if (x.getReferencePrefix() != null) {
-            final Expression field = (Expression) changeList.get(1);
-            if (field instanceof ProgramVariable) {
-                final String shortName =
-                    ((ProgramVariable) field).getProgramElementName().getProgramName();
+        int idx = 0;
+        ReferencePrefix prefix =
+            x.getReferencePrefix() != null ? child(frame, idx++, ReferencePrefix.class) : null;
+        ProgramElement variableChild = child(frame, idx, ProgramElement.class);
+        if (prefix != null) {
+            if (variableChild instanceof ProgramVariable field) {
+                final String shortName = field.getProgramElementName().getProgramName();
                 if ("length".equals(shortName)) {
-                    final ExtList l = new ExtList();
-                    l.add(changeList.get(0));
-                    addChild(new ArrayLengthReference(l));
+                    addChild(new ArrayLengthReference(x.getPositionInfo(), commentsOf(x), prefix));
                 } else {
-                    String typeName =
-                        ((ProgramVariable) x.getChildAt(1)).getKeYJavaType().getName();
+                    String typeName = field.getKeYJavaType().getName();
                     typeName = PrettyPrinter.getTypeNameForAccessMethods(typeName);
-                    addChild(new MethodReference(new ExtList(),
-                        new ProgramElementName("_" + shortName + typeName),
-                        (ReferencePrefix) changeList.get(0)));
+                    addChild(new MethodReference(ImmutableList.of(),
+                        new ProgramElementName("_" + shortName + typeName), prefix));
                 }
             }
-        } else {
-            String typeName = ((ProgramVariable) x.getChildAt(0)).getKeYJavaType().getName();
+        } else if (variableChild instanceof ProgramVariable field) {
+            String typeName = field.getKeYJavaType().getName();
             typeName = PrettyPrinter.getTypeNameForAccessMethods(typeName);
-            addChild(new MethodReference(new ExtList(),
-                new ProgramElementName("_"
-                    + ((ProgramVariable) changeList.get(0)).getProgramElementName().getProgramName()
+            addChild(new MethodReference(ImmutableList.of(),
+                new ProgramElementName("_" + field.getProgramElementName().getProgramName()
                     + typeName),
                 null));
         }

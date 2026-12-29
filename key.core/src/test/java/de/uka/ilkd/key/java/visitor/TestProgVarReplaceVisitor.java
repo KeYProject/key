@@ -7,23 +7,40 @@ package de.uka.ilkd.key.java.visitor;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.Comment;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
+import de.uka.ilkd.key.java.ast.SingleLineComment;
+import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.MethodReference;
 import de.uka.ilkd.key.java.ast.reference.SuperConstructorReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.java.ast.statement.Assert;
+import de.uka.ilkd.key.java.ast.statement.EmptyStatement;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.rule.TacletForTests;
+import de.uka.ilkd.key.rule.inst.SVInstantiations;
+import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformer;
+
+import org.key_project.logic.Name;
+import org.key_project.util.collection.ImmutableList;
+import org.key_project.util.parsing.Position;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -96,5 +113,70 @@ public class TestProgVarReplaceVisitor {
             (MethodReference) replaced(KeYJavaASTFactory.methodCall(q, "hashCode", a));
         assertSame(r, result.getReferencePrefix());
         assertSame(b, result.getArguments().get(0));
+    }
+
+    @Test
+    public void replacementPreservesPositionAndComments() {
+        PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
+        Comment comment = new SingleLineComment("keep me");
+        New source = new New(position, List.of(comment), ImmutableList.of(q), new TypeRef(object),
+            null, null);
+
+        New result = (New) replaced(source);
+
+        assertSame(position, result.getPositionInfo());
+        assertSame(comment, result.getComments()[0]);
+        assertSame(r, result.getChildAt(1));
+    }
+
+    @Test
+    public void replacementWithoutPositionPreservationResetsPosition() {
+        PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
+        New source = new New(position, List.of(), ImmutableList.of(q), new TypeRef(object), null,
+            null);
+
+        ProgramElementReplacer replacer =
+            new ProgramElementReplacer(source, TacletForTests.services());
+        ProgramElement result = replacer.replace(q, r);
+
+        assertSame(PositionInfo.UNDEFINED, result.getPositionInfo());
+    }
+
+    @Test
+    public void orderedExpressionsNotSwapped() {
+        Assert source = new Assert(q, a, PositionInfo.UNDEFINED);
+
+        Assert result = (Assert) replaced(source);
+
+        assertSame(r, result.getCondition());
+        assertSame(b, result.getMessage());
+    }
+
+    @Test
+    public void schemaListReplacementKeepsAllStatements() {
+        ProgramTransformer transformer = new ProgramTransformer(new Name("split"),
+            new EmptyStatement()) {
+            @Override
+            public ImmutableList<ProgramElement> getArguments() {
+                return ImmutableList.nil();
+            }
+
+            @Override
+            public ProgramElement[] transform(ProgramElement pe, Services services,
+                    SVInstantiations svInst) {
+                return new ProgramElement[] { new EmptyStatement(), new EmptyStatement() };
+            }
+        };
+        StatementBlock source =
+            new StatementBlock(ImmutableList.<Statement>of(transformer));
+
+        ProgramReplaceVisitor visitor =
+            new ProgramReplaceVisitor(source, services, SVInstantiations.EMPTY_SVINSTANTIATIONS);
+        visitor.start();
+        StatementBlock result = assertInstanceOf(StatementBlock.class, visitor.result());
+
+        assertEquals(2, result.getChildCount());
+        assertInstanceOf(EmptyStatement.class, result.getChildAt(0));
+        assertInstanceOf(EmptyStatement.class, result.getChildAt(1));
     }
 }

@@ -14,7 +14,6 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformer;
 
 import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 
@@ -44,15 +43,9 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
     @Override
     public void start() {
         assert result == null : "ProgramReplaceVisitor is not designed for multiple walks";
-        stack.push(new ExtList());
+        stack.push(new ChangeFrame(root(), root().getPositionInfo()));
         walk(root());
-        final ExtList astList = stack.pop();
-        for (int i = 0, sz = astList.size(); result == null && i < sz; i++) {
-            final Object element = astList.get(i);
-            if (element instanceof ProgramElement) {
-                result = (ProgramElement) element;
-            }
-        }
+        result = firstResult();
     }
 
     /**
@@ -68,7 +61,7 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
      */
     @Override
     protected void doDefaultAction(SourceElement x) {
-        addChild(x);
+        super.doDefaultAction(x);
     }
 
     @Override
@@ -93,12 +86,12 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
 
     @Override
     public void performActionOnProgramMetaConstruct(ProgramTransformer x) {
-        final ExtList changeList = stack.peek();
+        final ChangeFrame frame = stack.peek();
 
         ProgramElement body = null;
-        for (Object element : changeList) {
-            if (element instanceof SourceElement) {
-                body = (ProgramElement) element;
+        for (ProgramElement element : frame.children()) {
+            if (element != null) {
+                body = element;
             }
         }
 
