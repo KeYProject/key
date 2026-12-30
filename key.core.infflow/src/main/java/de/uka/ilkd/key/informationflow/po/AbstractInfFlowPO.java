@@ -9,6 +9,7 @@ import java.io.PrintWriter;
 
 import de.uka.ilkd.key.informationflow.proof.InfFlowCheckInfo;
 import de.uka.ilkd.key.informationflow.proof.InfFlowProof;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.proof.Proof;
@@ -34,6 +35,16 @@ public abstract class AbstractInfFlowPO extends AbstractOperationPO implements I
 
     protected AbstractInfFlowPO(InitConfig initConfig, String name) {
         super(initConfig, name);
+    }
+
+    @Override
+    protected Services postInit() {
+        final Services proofServices = super.postInit();
+        if (environmentServices != null) {
+            proofServices.getSpecificationStore()
+                    .copyFrom(environmentServices.getSpecificationStore());
+        }
+        return proofServices;
     }
 
     @Override

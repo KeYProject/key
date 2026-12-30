@@ -85,6 +85,42 @@ public final class SpecificationStore {
         return new SpecificationStore(this);
     }
 
+    /**
+     * Replaces the contents of this store with the contents of the given store. The AST nodes
+     * referenced as keys are shared with the source store.
+     *
+     * @param source the store to copy from
+     */
+    public void copyFrom(SpecificationStore source) {
+        if (source == this) {
+            return;
+        }
+        synchronized (source) {
+            synchronized (this) {
+                contracts.clear();
+                source.contracts.forEach(
+                    (decl, list) -> contracts.put(decl, new ArrayList<>(list)));
+                contractCounters.clear();
+                source.contractCounters.forEach(
+                    (decl, ids) -> contractCounters.put(decl, new HashMap<>(ids)));
+                loopInvariants.clear();
+                loopInvariants.putAll(source.loopInvariants);
+                expandedLoopInvariants.clear();
+                expandedLoopInvariants.putAll(source.expandedLoopInvariants);
+                blockContracts.clear();
+                blockContracts.putAll(source.blockContracts);
+                loopContractsOnBlocks.clear();
+                loopContractsOnBlocks.putAll(source.loopContractsOnBlocks);
+                loopContractsOnLoops.clear();
+                loopContractsOnLoops.putAll(source.loopContractsOnLoops);
+                mergeContracts.clear();
+                mergeContracts.putAll(source.mergeContracts);
+                statementSpecs.clear();
+                statementSpecs.putAll(source.statementSpecs);
+            }
+        }
+    }
+
     // -------------------------------------------------------------------------
     // contracts on Java declarations
     // -------------------------------------------------------------------------
