@@ -10,12 +10,12 @@ shadow = "9.6.1"
 
 # Core dependencies
 slf4j = "2.0.20"
-logback = "1.6.8"
+logback = "1.6.10"
 jspecify = "1.0.1"
 eisop = "3.55.1-eisop1"
 assertj = "3.27.7"
 junit = "6.1.3"
-jackson = "2.23.0"
+jackson = "2.23.1"
 
 # ANTLR
 antlr = "4.13.2"
@@ -28,7 +28,7 @@ truth = "1.4.5"
 
 # UI and CLI
 flatlaf = "3.8"
-miglayout = "11.5.2"
+miglayout = "11.5.3"
 picocli = "4.7.7"
 docking-frames = "1.1.3p1"
 
@@ -98,4 +98,4 @@ spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 checkerframework = { id = "org.checkerframework", version.ref = "checkerframework-gradle" }
 maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
-license-report = { id = "com.github.jk1.dependency-license-report", version = "3.1.5" }
+license-report = { id = "com.github.jk1.dependency-license-report", version = "3.1.6" }
