@@ -316,7 +316,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             IProgramVariable pv = child(frame, 0, IProgramVariable.class);
             Expression initializer = optionalChild(frame, 1, Expression.class);
             addChild(new VariableSpecification(positionOf(x), commentsOf(x), initializer, pv,
-                x.getDimensions(), x.getType()));
+                x.getDimensions(), pv.getKeYJavaType()));
             changed();
         } else {
             doDefaultAction(x);

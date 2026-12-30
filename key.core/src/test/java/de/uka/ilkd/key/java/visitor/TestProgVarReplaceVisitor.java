@@ -20,6 +20,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.Modifier;
+import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.MethodReference;
@@ -238,6 +239,20 @@ public class TestProgVarReplaceVisitor {
         ProgramElement result = replacer.replace(q, r);
 
         assertSame(PositionInfo.UNDEFINED, result.getPositionInfo());
+    }
+
+    @Test
+    public void variableSpecificationUsesReplacementVariableType() {
+        KeYJavaType intType = services.getJavaInfo().getKeYJavaType("int");
+        VariableSpecification source = new VariableSpecification(PositionInfo.UNDEFINED, List.of(),
+            null, q, 0, intType);
+
+        ProgramElementReplacer replacer =
+            new ProgramElementReplacer(source, TacletForTests.services());
+        VariableSpecification result = (VariableSpecification) replacer.replace(q, r);
+
+        assertSame(r, result.getProgramVariable());
+        assertSame(r.getKeYJavaType(), result.getType());
     }
 
     @Test
