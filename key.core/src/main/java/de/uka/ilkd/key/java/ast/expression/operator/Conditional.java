@@ -24,9 +24,9 @@ public class Conditional extends Operator {
 
 
     public Conditional(
-            PositionInfo pi, List<Comment> c, Expression accept, Expression accept1,
-            Expression accept2) {
-        super(pi, c, ImmutableList.of(accept, accept1, accept2));
+            PositionInfo pi, List<Comment> c, Expression condition, Expression thenExpression,
+            Expression elseExpression) {
+        super(pi, c, ImmutableList.of(condition, thenExpression, elseExpression));
     }
 
     /**
@@ -34,13 +34,14 @@ public class Conditional extends Operator {
      * position and comments.
      *
      * @param source the expression to copy metadata from
-     * @param accept the new condition
-     * @param accept1 the new then expression
-     * @param accept2 the new else expression
+     * @param condition the new condition
+     * @param thenExpression the new then expression
+     * @param elseExpression the new else expression
      */
-    public Conditional(Conditional source, Expression accept, Expression accept1,
-            Expression accept2) {
-        this(source.getPositionInfo(), List.of(source.getComments()), accept, accept1, accept2);
+    public Conditional(Conditional source, Expression condition, Expression thenExpression,
+            Expression elseExpression) {
+        this(source.getPositionInfo(), List.of(source.getComments()), condition, thenExpression,
+            elseExpression);
     }
 
 

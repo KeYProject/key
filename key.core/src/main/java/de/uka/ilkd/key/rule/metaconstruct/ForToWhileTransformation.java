@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.statement.Guard;
 import de.uka.ilkd.key.java.ast.statement.IForUpdates;
 import de.uka.ilkd.key.java.ast.statement.ILoopInit;
 import de.uka.ilkd.key.java.ast.statement.While;
-import de.uka.ilkd.key.java.visitor.ChangeFrame;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.LoopSpecification;
 
