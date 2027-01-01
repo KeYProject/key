@@ -24,11 +24,8 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
 import org.key_project.util.ExtList;
-import org.key_project.util.collection.ImmutableList;
 
 /**
  * A statement indicating a merge point.
@@ -41,34 +38,19 @@ public class MergePointStatement extends JavaStatement
     // Those are used for JML to JavaDL conversions
     protected final IProgramVariable identifier;
 
-    private final TextualJMLMergePointDecl context;
-
-    @Override
-    public ImmutableList<TextualJMLConstruct> getAttachedJml() {
-        return context == null ? ImmutableList.nil() : ImmutableList.of(context);
-    }
-
     public MergePointStatement(
-            PositionInfo pi, List<Comment> c, TextualJMLMergePointDecl context,
-            IProgramVariable identifier) {
+            PositionInfo pi, List<Comment> c, IProgramVariable identifier) {
         super(pi, c);
         this.identifier = identifier;
-        this.context = context;
     }
 
     public MergePointStatement(IProgramVariable indexPV) {
-        this(null, null, null, indexPV);
+        this(null, null, indexPV);
     }
 
     public MergePointStatement(ExtList children) {
         super(children);
         identifier = Objects.requireNonNull(children.get(IProgramVariable.class));
-        // comments = children.get(Comment[].class);
-        this.context = null;
-    }
-
-    public TextualJMLMergePointDecl getContext() {
-        return context;
     }
 
     /*

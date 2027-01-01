@@ -21,14 +21,12 @@ import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
-import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
-import org.jspecify.annotations.Nullable;
 
 import static com.github.javaparser.ast.Modifier.DefaultKeyword.*;
 import static de.uka.ilkd.key.java.transformations.AstFactory.assign;
@@ -84,27 +82,6 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         var generated =
             createEquals(recordDeclaration, clazz) && createHashCode(recordDeclaration, clazz);
 
-        if (generated && false) { // weigl: disabled, further discussion required.
-            services.attachTypeSpec(clazz,
-                equalFieldsEqualRecords(recordDeclaration));
-
-            services.attachTypeSpec(clazz,
-                "public static invariant_free (\\forall %s a; a.equals(a));"
-                        .formatted(recordDeclaration.getNameAsString()));
-
-            services.attachTypeSpec(clazz,
-                "public static invariant_free (\\forall %s a,b; a.equals(b); b.equals(a));"
-                        .formatted(recordDeclaration.getNameAsString()));
-
-            services.attachTypeSpec(clazz,
-                "public static invariant_free (\\forall %s a,b,c; a.equals(b) && b.equals(c); a.equals(c));"
-                        .formatted(recordDeclaration.getNameAsString()));
-
-            services.attachTypeSpec(clazz,
-                "public static invariant_free (\\forall %s a,b; a.equals(b); a.hashCode() == b.hashCode());"
-                        .formatted(recordDeclaration.getNameAsString()));
-        }
-
         createToString(recordDeclaration, clazz);
 
         clazz.getMembers().addAll(recordDeclaration.getMembers());
@@ -153,6 +130,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
 
         for (var compactConstructor : compactConstructors) {
             userSpecs.addAll(takePrecedingJmlDocs(recordDeclaration, compactConstructor));
+            new ArrayList<>(compactConstructor.getContracts())
+                    .forEach(fullConstructor::addContract);
             fullConstructor.getBody().get().getStatements().add(0, compactConstructor.getBody());
             compactConstructor.remove();
         }
@@ -167,7 +146,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         // fields (JLS 8.10.4.2), while a parameter in a postcondition denotes its value in the
         // pre-state. A compact constructor may also throw, so its contract is behavior instead of
         // normal_behavior. An explicit constructor and a user specification are left alone.
-        if (optConstructor.isEmpty() && userSpecs.isEmpty() && !assignsParameter) {
+        if (optConstructor.isEmpty() && userSpecs.isEmpty()
+                && fullConstructor.getContracts().isEmpty() && !assignsParameter) {
             var fieldParamEqual = conjunction(componentNames.stream()
                     .map(it -> "%s == this.%s".formatted(it, it)));
             var behavior = compactConstructors.isEmpty() ? "normal_behavior" : "behavior";
@@ -212,11 +192,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         accessor.addModifier(PUBLIC);
         accessor.getModifiers().add(JavaTransformer.addedByKey(new Modifier(FINAL)));
         accessor.setAnnotations(propagatedAnnotations(component, ElementType.METHOD));
-        for (var modifier : component.getModifiers()) {
-            if (modifier.getKeyword() instanceof JmlDocModifier) {
-                accessor.getModifiers().add(modifier.clone());
-            }
-        }
+        // a record component has no Java modifiers, so all of them are JML modifiers
+        component.getModifiers().forEach(it -> accessor.getModifiers().add(it.clone()));
         accessor.getBody().get().addStatement(new ReturnStmt(component.getNameAsExpression()));
         return accessor;
     }
@@ -460,21 +437,6 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             addGenerated(JavaTransformer.implicitlyDeclared(equals));
         }
         return hasNoEquals;
-    }
-
-    private static @Nullable String equalFieldsEqualRecords(RecordDeclaration recordDeclaration) {
-        if (recordDeclaration.getParameters().isEmpty()) {
-            return null;
-        }
-
-        var identityOfFields = recordDeclaration.getParameters().stream()
-                .map(Parameter::getNameAsString)
-                .map(it -> "a.%s == b.%s".formatted(it, it))
-                .collect(Collectors.joining(" && "));
-
-        return "public invariant_free (\\forall %s a,b; %s; a.equals(b));".formatted(
-            recordDeclaration.getNameAsString(),
-            identityOfFields);
     }
 
     private Expression callObjects(String method, Expression... exprs) {

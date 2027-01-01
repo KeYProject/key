@@ -744,6 +744,12 @@ public class PrettyPrinter implements Visitor {
     }
 
     @Override
+    public void performActionOnJmlClassLevelDeclaration(
+            JmlClassLevelDeclaration x) {
+        layouter.print(x.getJmlDeclaration().toString());
+    }
+
+    @Override
     public void performActionOnAnnotationInterfaceMemberDeclaration(
             AnnotationInterfaceMemberDeclaration x) {
         layouter.beginI();
@@ -1816,11 +1822,11 @@ public class PrettyPrinter implements Visitor {
         layouter.brk();
 
         if (services == null) {
-            layouter.print(jmlAssert.getCondition().getText().trim());
+            layouter.print(jmlAssert.getCondition().toString().trim());
         } else {
-            var spec = services.getSpecificationRepository().getStatementSpec(jmlAssert);
+            var spec = services.getSpecificationStore().getStatementSpec(jmlAssert);
             if (spec == null) {
-                layouter.print(jmlAssert.getCondition().getText().trim());
+                layouter.print(jmlAssert.getCondition().toString().trim());
             } else {
                 JTerm t = spec.term(JmlAssert.INDEX_CONDITION);
                 String text = printInLogicPrinter(t);
@@ -1849,20 +1855,17 @@ public class PrettyPrinter implements Visitor {
         layouter.brk();
 
         if (services != null) {
-            var spec =
-                Objects.requireNonNull(services.getSpecificationRepository().getStatementSpec(x));
+            var spec = Objects.requireNonNull(
+                services.getSpecificationStore().getStatementSpec(x));
             JTerm target = spec.term(SetStatement.INDEX_TARGET);
             JTerm value = spec.term(SetStatement.INDEX_VALUE);
             layouter.print(printInLogicPrinter(target));
             layouter.print(" = ");
             layouter.print(printInLogicPrinter(value));
         } else {
-            var context = x.getParserContext();
-            if (context != null) {
-                layouter.print(context.getAssignee().getText());
-                layouter.print(" = ");
-                layouter.print(context.getValue().getText());
-            }
+            layouter.print(x.getAssignment().getTarget().toString());
+            layouter.print(" = ");
+            layouter.print(x.getAssignment().getValue().toString());
         }
         layouter.end();
     }

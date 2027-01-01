@@ -106,7 +106,7 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
 
         final Services services = goal.proof().getServices();
         final MergeContract mc =
-            services.getSpecificationRepository().getMergeContracts(mps).iterator().next();
+            services.getSpecificationStore().getMergeContracts(mps).iterator().next();
 
         final Node node = goal.node();
 

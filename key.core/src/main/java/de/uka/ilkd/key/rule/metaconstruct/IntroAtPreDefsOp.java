@@ -80,16 +80,14 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         for (JavaStatement statement : statements) {
             ImmutableSet<AuxiliaryContract> contracts = DefaultImmutableSet.nil();
 
+            var specs = services.getSpecificationStore();
             if (statement instanceof StatementBlock block) {
 
-                contracts =
-                    contracts.union(services.getSpecificationRepository().getBlockContracts(block));
-                contracts =
-                    contracts.union(services.getSpecificationRepository().getLoopContracts(block));
+                contracts = contracts.union(specs.getBlockContracts(block));
+                contracts = contracts.union(specs.getLoopContracts(block));
             } else {
                 LoopStatement loop = (LoopStatement) statement;
-                contracts =
-                    contracts.union(services.getSpecificationRepository().getLoopContracts(loop));
+                contracts = contracts.union(specs.getLoopContracts(loop));
             }
 
             for (AuxiliaryContract contract : contracts) {
@@ -176,11 +174,13 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
             if (spec instanceof PredicateAbstractionMergeContract pamc) {
                 final MergePointStatement mps = spec.getMergePointStatement();
                 addNeededVariables(pamc.getAtPres().keySet());
-                services.getSpecificationRepository().removeMergeContracts(mps);
-                services.getSpecificationRepository()
-                        .addMergeContract(new PredicateAbstractionMergeContract(mps, atPres,
-                            pamc.getKJT(), pamc.getLatticeTypeName(),
-                            pamc.getAbstractionPredicates(atPres, services)));
+                // Set the single re-bound contract atomically: the former removeMergeContracts()
+                // + addMergeContract() sequence left a window in which the parallel prover's
+                // MergeRuleBuiltInRuleApp could observe an empty merge contract set.
+                services.getSpecificationStore().setMergeContracts(mps, ImmutableSet.singleton(
+                    new PredicateAbstractionMergeContract(mps, atPres,
+                        pamc.getKJT(), pamc.getLatticeTypeName(),
+                        pamc.getAbstractionPredicates(atPres, services))));
             }
         }
 
@@ -196,10 +196,10 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
 
         private void handleJmlStatement(Statement x) {
             var spec =
-                Objects.requireNonNull(services.getSpecificationRepository().getStatementSpec(x));
+                Objects.requireNonNull(services.getSpecificationStore().getStatementSpec(x));
             addNeededVariables(spec.vars().atPres.keySet());
             var newSpec = spec.updateVariables(atPres, services);
-            services.getSpecificationRepository().addStatementSpec(x, newSpec);
+            services.getSpecificationStore().setStatementSpec(x, newSpec);
         }
 
         @Override
@@ -261,7 +261,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 frame.getProgramMethod().getContainerType(), newInvariants, newFreeInvariants,
                 newModifiables, newFreeModifiables, newInfFlowSpecs, newVariant, self, newLocalIns,
                 newLocalOuts, atPres);
-            services.getSpecificationRepository().addLoopInvariant(newInv);
+            services.getSpecificationStore().setLoopInvariant(loop, newInv);
         }
 
         public void addNeededVariables(Collection<LocationVariable> variables) {
@@ -359,29 +359,48 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 newModifiableClauses, newFreeModifiableClauses,
                 contract.getInfFlowSpecs(), newVariables, contract.getMby(newVariables, services));
 
-            services.getSpecificationRepository().removeBlockContract((BlockContract) contract);
-            services.getSpecificationRepository().addBlockContract(newBlockContract, false);
+            StatementBlock block = (StatementBlock) statement;
+            var specs = services.getSpecificationStore();
+            specs.removeBlockContract(block, (BlockContract) contract);
+            specs.addBlockContract(block, newBlockContract);
         } else if (contract instanceof LoopContract) {
             final LoopContract newLoopContract;
 
-            if (statement instanceof StatementBlock) {
-                newLoopContract = ((LoopContract) contract).update((StatementBlock) statement,
+            if (statement instanceof StatementBlock block) {
+                newLoopContract = ((LoopContract) contract).update(block,
                     newPreconditions, newFreePreconditions, newPostconditions,
                     newFreePostconditions, newModifiableClauses,
                     newFreeModifiableClauses, contract.getInfFlowSpecs(),
                     newVariables, contract.getMby(newVariables, services),
                     ((LoopContract) contract).getDecreases(newVariables, services));
+
+                removeAttachedLoopContract((LoopContract) contract, services);
+                services.getSpecificationStore().addLoopContract(block, newLoopContract);
             } else {
-                newLoopContract = ((LoopContract) contract).update((LoopStatement) statement,
+                LoopStatement loop = (LoopStatement) statement;
+                newLoopContract = ((LoopContract) contract).update(loop,
                     newPreconditions, newFreePreconditions, newPostconditions,
                     newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
                     contract.getInfFlowSpecs(), newVariables,
                     contract.getMby(newVariables, services),
                     ((LoopContract) contract).getDecreases(newVariables, services));
-            }
 
-            services.getSpecificationRepository().removeLoopContract((LoopContract) contract);
-            services.getSpecificationRepository().addLoopContract(newLoopContract, false);
+                removeAttachedLoopContract((LoopContract) contract, services);
+                services.getSpecificationStore().addLoopContract(loop, newLoopContract);
+            }
+        }
+    }
+
+    /**
+     * Removes the loop contract from whichever node it is attached to (the block it belongs to if
+     * it is an on-block contract, the loop otherwise).
+     */
+    private static void removeAttachedLoopContract(final LoopContract contract,
+            Services services) {
+        if (contract.isOnBlock()) {
+            services.getSpecificationStore().removeLoopContract(contract.getBlock(), contract);
+        } else {
+            services.getSpecificationStore().removeLoopContract(contract.getLoop(), contract);
         }
     }
 }

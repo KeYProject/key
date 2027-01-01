@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.java.ast;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import de.uka.ilkd.key.java.ProgramPrefixUtil;
@@ -16,7 +15,6 @@ import de.uka.ilkd.key.java.ast.statement.MethodFrame;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.logic.ProgramPrefix;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.ExtList;
@@ -43,25 +41,21 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
 
     @Nullable
     private final MethodFrame innerMostMethodFrame;
-    private final ImmutableList<TextualJMLConstruct> attachedJML;
 
     public StatementBlock(
             PositionInfo pi, List<Comment> comments,
-            @NonNull ImmutableList<? extends Statement> body,
-            ImmutableList<TextualJMLConstruct> attachedJML) {
+            @NonNull ImmutableList<? extends Statement> body) {
         super(pi, comments);
         this.body = ImmutableList.asArray(body);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
-        this.attachedJML = attachedJML;
     }
 
     public StatementBlock() {
         body = ImmutableList.asArray();
         prefixLength = 1;
         innerMostMethodFrame = null;
-        attachedJML = ImmutableList.of();
     }
 
 
@@ -77,8 +71,6 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
-        attachedJML =
-            ImmutableList.fromList(Arrays.asList(children.collect(TextualJMLConstruct.class)));
     }
 
     public StatementBlock(@NonNull ImmutableList<? extends Statement> as) {
@@ -89,7 +81,6 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
-        attachedJML = ImmutableList.nil();
     }
 
 
@@ -99,16 +90,6 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
 
     public StatementBlock(Statement... body) {
         this(ImmutableList.ofFixedSize(body));
-    }
-
-    public StatementBlock(PositionInfo pi, List<Comment> c, ImmutableList<Statement> body,
-            List<TextualJMLConstruct> spec) {
-        this(pi, c, body, ImmutableList.fromList(spec));
-    }
-
-    @Override
-    public ImmutableList<TextualJMLConstruct> getAttachedJml() {
-        return attachedJML;
     }
 
     @Override
@@ -329,4 +310,5 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
     public PosInProgram getFirstActiveChildPos() {
         return isEmpty() ? PosInProgram.TOP : PosInProgram.ZERO;
     }
+
 }

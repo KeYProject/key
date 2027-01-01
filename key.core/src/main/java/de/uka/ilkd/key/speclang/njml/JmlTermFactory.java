@@ -16,9 +16,15 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.ldt.*;
+import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.*;
+import de.uka.ilkd.key.logic.GenericParameter;
 import de.uka.ilkd.key.logic.op.*;
+import de.uka.ilkd.key.logic.op.ParametricFunctionDecl;
+import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
 import de.uka.ilkd.key.logic.sort.ArraySort;
+import de.uka.ilkd.key.logic.sort.GenericSort;
+import de.uka.ilkd.key.logic.sort.ParametricSortInstance;
 import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.proof.OpReplacer;
@@ -67,7 +73,7 @@ public final class JmlTermFactory {
         tmp.put("\\map_empty", "mapEmpty");
         tmp.put("\\map_singleton", "mapSingleton");
         tmp.put("\\map_override", "mapOverride");
-        tmp.put("\\seq_2_map", "seq2map");
+        tmp.put("\\seq_2_map", "pseq2map");
         tmp.put("\\map_update", "mapUpdate");
         tmp.put("\\map_remove", "mapRemove");
         tmp.put("\\in_domain", "inDomain");
@@ -1384,6 +1390,14 @@ public final class JmlTermFactory {
             }
         }
 
+        if (symbol == null) {
+            ParametricFunctionDecl parametric =
+                services.getNamespaces().parametricFunctions().lookup(new Name(functName));
+            if (parametric != null) {
+                return translateParametricFunction(parametric, list);
+            }
+        }
+
         if (symbol != null) {
             // Function or predicate symbol found
 
@@ -1447,6 +1461,61 @@ public final class JmlTermFactory {
         }
     }
 
+
+    /**
+     * Instantiates a parametric function declaration for the given JML arguments and creates the
+     * corresponding term. Generic sort parameters are inferred from the argument sorts and fall
+     * back to {@link JavaDLTheory#ANY} when they cannot be determined (e.g. for an empty map).
+     *
+     * @param declaration the parametric function declaration
+     * @param list the JML arguments
+     * @return the translated term
+     */
+    private SLExpression translateParametricFunction(ParametricFunctionDecl declaration,
+            @Nullable ImmutableList<SLExpression> list) {
+        if (list == null) {
+            list = ImmutableList.nil();
+        }
+        java.util.Map<GenericSort, GenericArgument> inferred = new java.util.HashMap<>();
+        JTerm[] args = new JTerm[list.size()];
+        int index = 0;
+        for (SLExpression expr : list) {
+            if (!expr.isTerm()) {
+                throw exc.createException0("Expecting a term here, not: " + expr);
+            }
+            args[index] = expr.getTerm();
+            if (index < declaration.argSorts().size()) {
+                inferGenericArguments(declaration.argSorts().get(index), args[index].sort(),
+                    inferred);
+            }
+            index++;
+        }
+        ImmutableList<GenericArgument> genericArgs = ImmutableList.nil();
+        for (GenericParameter parameter : declaration.getParameters()) {
+            genericArgs = genericArgs.append(
+                inferred.getOrDefault(parameter.sort(), new GenericArgument(JavaDLTheory.ANY)));
+        }
+        Function function = ParametricFunctionInstance.get(declaration, genericArgs, services);
+        JTerm resultTerm = services.getTermFactory().createTerm(function, args);
+        KeYJavaType type = services.getJavaInfo().getKeYJavaType(resultTerm.sort());
+        return type == null ? new SLExpression(resultTerm) : new SLExpression(resultTerm, type);
+    }
+
+    private static void inferGenericArguments(Sort pattern, Sort actual,
+            java.util.Map<GenericSort, GenericArgument> inferred) {
+        if (pattern instanceof GenericSort genericSort) {
+            inferred.putIfAbsent(genericSort, new GenericArgument(actual));
+        } else if (pattern instanceof ParametricSortInstance patternSort
+                && actual instanceof ParametricSortInstance actualSort
+                && patternSort.getBase() == actualSort.getBase()) {
+            ImmutableList<GenericArgument> patternArgs = patternSort.getArgs();
+            ImmutableList<GenericArgument> actualArgs = actualSort.getArgs();
+            for (int i = 0; i < Math.min(patternArgs.size(), actualArgs.size()); i++) {
+                inferGenericArguments(patternArgs.get(i).sort(), actualArgs.get(i).sort(),
+                    inferred);
+            }
+        }
+    }
 
     /*
      * Translate a term of type \map to JavaDL, if it occurs in a JML expression.

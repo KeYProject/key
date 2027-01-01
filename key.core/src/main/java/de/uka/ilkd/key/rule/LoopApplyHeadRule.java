@@ -13,6 +13,7 @@ import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.Transformer;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.rule.metaconstruct.ForToWhileTransformation;
+import de.uka.ilkd.key.speclang.BlockContract;
 import de.uka.ilkd.key.speclang.LoopContract;
 import de.uka.ilkd.key.speclang.LoopContractImpl;
 
@@ -93,10 +94,15 @@ public class LoopApplyHeadRule implements BuiltInRule {
         for (LoopContract c : contracts) {
             LoopContract newContract = c.replaceEnhancedForVariables(block, services);
 
-            services.getSpecificationRepository().removeLoopContract(c);
-            services.getSpecificationRepository().addLoopContract(newContract, false);
-            services.getSpecificationRepository()
-                    .addBlockContract(c.toBlockContract().setBlock(headAndBlock));
+            var specs = services.getSpecificationStore();
+            if (c.isOnBlock()) {
+                specs.removeLoopContract(c.getBlock(), c);
+            } else {
+                specs.removeLoopContract(c.getLoop(), c);
+            }
+            specs.addLoopContract(block, newContract);
+            BlockContract blockContract = c.toBlockContract().setBlock(headAndBlock);
+            specs.addBlockContract(blockContract.getBlock(), blockContract);
         }
 
         Goal result = goal.split(1).head();

@@ -370,8 +370,9 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
         // i.e.
         // the loop spec has not changed since it was computed.
         final Instantiation cached = app.getInstantiation();
-        if (cached != null && cached.inv() == services.getSpecificationRepository()
-                .getLoopSpec(cached.loop())) {
+        if (cached != null
+                && cached.inv() == services.getSpecificationStore()
+                        .getLoopInvariant(cached.loop())) {
             return cached;
         }
 
@@ -410,7 +411,7 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
         final ExecutionContext innermostExecutionContext = //
             innermostMethodFrame == null ? null
                     : (ExecutionContext) innermostMethodFrame.getExecutionContext();
-        services.getSpecificationRepository().addLoopInvariant(spec);
+        services.getSpecificationStore().setLoopInvariant(spec.getLoop(), spec);
 
         // cache and return result
         final Instantiation result = new Instantiation( //

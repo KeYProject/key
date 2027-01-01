@@ -28,21 +28,17 @@ import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.VariableNamer;
 import de.uka.ilkd.key.logic.op.*;
-import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.rule.metaconstruct.*;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLLoopSpec;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
+import de.uka.ilkd.key.speclang.jml.translation.JmlSideEffectChecker;
+import de.uka.ilkd.key.speclang.njml.JmlProofScript;
 
 import org.key_project.logic.MetaSpace;
 import org.key_project.logic.Namespace;
@@ -62,8 +58,13 @@ import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.comments.TraditionalJavadocComment;
 import com.github.javaparser.ast.expr.*;
+import com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration;
+import com.github.javaparser.ast.jml.body.JmlFieldDeclaration;
+import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
+import com.github.javaparser.ast.jml.doc.JmlDocStmt;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt.JmlStmtKind;
+import com.github.javaparser.ast.jml.stmt.JmlMergePointStmt;
 import com.github.javaparser.ast.key.*;
 import com.github.javaparser.ast.key.sv.*;
 import com.github.javaparser.ast.modules.*;
@@ -311,7 +312,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ImmutableList<Statement> body = map(n.getStatements());
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        return new StatementBlock(pi, c, body, getSpec(n));
+        return addToMapping(n, new StatementBlock(pi, c, body));
     }
 
     @Override
@@ -372,6 +373,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         boolean isLibrary = mapping.isParsingLibraries();
         ImmutableList<de.uka.ilkd.key.java.ast.declaration.Modifier> modArray =
             map(n.getModifiers());
+        // Pure class-level JML specification constructs (invariants, initially clauses, axioms,
+        // represents, accessible) have no KeY AST counterpart as members; they stay on the
+        // JMLtk type and are consumed by JMLSpecExtractor via KeYJPMapping.nodeFromKeY.
+        // Declarations containing real Java declarations (model/ghost methods and fields)
+        // are converted to regular KeY members.
         ImmutableList<MemberDeclaration> members = map(n.getMembers());
         boolean parentIsInterface = false;
 
@@ -384,11 +390,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (n.isInterface()) {
             td = new InterfaceDeclaration(
                 pi, c, modArray, name, fullName, members,
-                parentIsInterface, isLibrary, extending, getClassSpec(n));
+                parentIsInterface, isLibrary, extending);
         } else {
             td = new ClassDeclaration(pi, c, modArray, name, fullName, members, parentIsInterface,
                 isLibrary, extending, implementing, n.isInnerClass(), n.isLocalClassDeclaration(),
-                false, ImmutableList.fromList(getClassSpec(n)));
+                false);
         }
         kjt.setJavaType(td);
         mapping.registerType(ref, kjt);
@@ -464,16 +470,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     private static List<Comment> createComments(Node n) {
-        ArrayList<Comment> comments = new ArrayList<Comment>();
-        // if (n.containsData(JMLCommentTransformer.BEFORE_COMMENTS)) {
-        // comments.addAll(n.getData(JMLCommentTransformer.BEFORE_COMMENTS).stream()
-        // .map(c -> new Comment(c.asString(), createPositionInfo(c))).toList());
-        // }
-        comments.addAll(n.getAssociatedSpecificationComments()
-                .map(l -> l.stream().map(c -> new Comment(c.asString(), createPositionInfo(c)))
-                        .toList())
-                .orElse(Collections.emptyList()));
-        return comments;
+        return Collections.emptyList();
     }
 
     /**
@@ -653,8 +650,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 createProgramElementName(n.getName()),
                 map(n.getParameters()),
                 thr,
-                body != null ? accept(body) : new StatementBlock(), isInInterface,
-                getSpec(n));
+                body != null ? accept(body) : new StatementBlock(), isInInterface);
+        // Resolve the KeY declaration back to the JMLtk node that carries the contracts
+        // (CallableDeclaration is a NodeWithContracts).
+        mapping.registerReverse(cd, n);
 
         ClassOrInterfaceDeclaration clazz = getContainingClass(n);
         try {
@@ -716,11 +715,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         List<Comment> c = createComments(n);
         Object guard = accept(n.getCondition());
         Object body = accept(n.getBody());
-        List<TextualJMLConstruct> loopSpecs = new ArrayList<>();
-        loopSpecs.addAll(getLoopSpec(n)); // loop invariants
-        loopSpecs.addAll(getSpec(n)); // loop contracts
-        return new Do(pi, c, new Guard((Expression) guard),
-            (Statement) body, loopSpecs);
+        return addToMapping(n,
+            new Do(pi, c, new Guard((Expression) guard), (Statement) body));
     }
 
     @Override
@@ -737,21 +733,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(EmptyStmt n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        /*
-         * if (n.containsData(JMLTransformer.KEY_CONSTRUCT)) {
-         * var construct = n.getData(JMLTransformer.KEY_CONSTRUCT);
-         * if (construct instanceof TextualJMLAssertStatement a) {
-         * return new JmlAssert(a.getKind(), a.getContext(), pi);
-         * }
-         * if (construct instanceof TextualJMLMergePointDecl a) {
-         * var loc =
-         * new LocationVariable(services.getVariableNamer().getTemporaryNameProposal("x"),
-         * services.getNamespaces().sorts().lookup("boolean"));
-         * return new MergePointStatement(pi, c, a, loc);
-         * }
-         * LOGGER.warn(n.getRange() + " Ignoring statement " + construct.getClass());
-         * }
-         */
         return new EmptyStatement(pi, c);
     }
 
@@ -779,8 +760,21 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(ExpressionStmt n, Void arg) {
-
-        return accept(n.getExpression());
+        var expression = n.getExpression();
+        // Java source merge points are parsed into JmlMergePointStmt and handled by
+        // visit(JmlMergePointStmt). The legacy program syntax `merge_point (#lhs);` still
+        // occurs in the taclet patterns of javaRules.key, which are parsed as plain Java and
+        // therefore as a method call.
+        if (expression instanceof MethodCallExpr call
+                && call.getScope().isEmpty()
+                && "merge_point".equals(call.getNameAsString())
+                && call.getArguments().size() == 1) {
+            PositionInfo pi = createPositionInfo(n);
+            List<Comment> c = createComments(n);
+            IProgramVariable loc = (IProgramVariable) accept(call.getArgument(0));
+            return new MergePointStatement(pi, c, loc);
+        }
+        return accept(expression);
     }
 
     private static FieldSpecification findArrayLength(ArrayDeclaration type) {
@@ -1267,20 +1261,85 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(JmlExpressionStmt n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         return switch (n.getKind()) {
-            case JmlStmtKind.ASSERT -> {
-                TextualJMLAssertStatement construct = n.getData(MarkerStatementHelper.KEY_ASSERT);
-                yield new JmlAssert(TextualJMLAssertStatement.Kind.ASSERT, construct, pi);
-            }
-            case JmlStmtKind.ASSUME -> {
-                TextualJMLAssertStatement construct = n.getData(MarkerStatementHelper.KEY_ASSERT);
-                yield new JmlAssert(TextualJMLAssertStatement.Kind.ASSUME, construct, pi);
+            case JmlStmtKind.ASSERT, JmlStmtKind.ASSUME -> {
+                JmlSideEffectChecker.check(n.getExpression());
+                TextualJMLAssertStatement.Kind kind = n.getKind() == JmlStmtKind.ASSERT
+                        ? TextualJMLAssertStatement.Kind.ASSERT
+                        : TextualJMLAssertStatement.Kind.ASSUME;
+                String label = n.getLabel().map(com.github.javaparser.ast.expr.SimpleName::asString)
+                        .orElse(null);
+                yield new JmlAssert(kind, label, n.getExpression(),
+                    JmlProofScript.fromScript(n.getScript().orElse(null)), pi);
             }
             case JmlStmtKind.SET -> {
-                KeyAst.SetStatementContext context = n.getData(MarkerStatementHelper.KEY_ASSIGN);
-                yield new SetStatement(context, pi);
+                if (!(n.getExpression() instanceof com.github.javaparser.ast.expr.AssignExpr assign)) {
+                    throw new IllegalStateException("JML set statement without assignment: " + n);
+                }
+                yield new SetStatement(assign, pi);
             }
             default -> throw new IllegalStateException("Unexpected value: " + n.getKind());
         };
+    }
+
+    /**
+     * Rejects leftover raw JML comments; the removal pipeline is expected to run before the
+     * converter.
+     */
+    @Override
+    public Object visit(JmlDocStmt n, Void arg) {
+        throw new IllegalArgumentException(
+            "Unprocessed JmlDocStmt reached the converter: " + n);
+    }
+
+    private MemberDeclaration jmlClassLevel(
+            com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration<?> n) {
+        PositionInfo pi = createPositionInfo(n);
+        List<Comment> c = createComments(n);
+        var declaration = new de.uka.ilkd.key.java.ast.declaration.JmlClassLevelDeclaration(pi, c,
+            ImmutableList.of(), n);
+        return addToMapping(n, declaration);
+    }
+
+    @Override
+    public Object visit(
+            com.github.javaparser.ast.jml.body.JmlClassExprDeclaration n, Void arg) {
+        return jmlClassLevel(n);
+    }
+
+    @Override
+    public Object visit(
+            com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration n, Void arg) {
+        return jmlClassLevel(n);
+    }
+
+    @Override
+    public Object visit(
+            com.github.javaparser.ast.jml.body.JmlClassAccessibleDeclaration n, Void arg) {
+        return jmlClassLevel(n);
+    }
+
+    @Override
+    public Object visit(JmlMethodDeclaration n, Void arg) {
+        // A model method appears in the JMLtk class members as a JmlMethodDeclaration wrapping
+        // the real MethodDeclaration. Annotate the inner declaration as a JML method and convert
+        // it; the reverse mapping registered in visit(MethodDeclaration) lets the
+        // JMLSpecExtractor find the contract and definition.
+        var method = n.getMethodDeclaration();
+        if (!method.hasModifier(JML_MODEL) && !method.hasModifier(JML_GHOST)) {
+            method.addModifier(JML_MODEL);
+        }
+        return accept(method);
+    }
+
+    @Override
+    public Object visit(JmlFieldDeclaration n, Void arg) {
+        // Ghost/model field: annotate the contained FieldDeclaration as a JML field and convert
+        // it.
+        var declaration = n.getDecl();
+        if (!declaration.hasModifier(JML_GHOST) && !declaration.hasModifier(JML_MODEL)) {
+            declaration.addModifier(JML_GHOST);
+        }
+        return accept(declaration);
     }
 
     @Override
@@ -1327,10 +1386,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         LocalVariableDeclaration decl = accept(n.getVariable());
         ILoopInit init = new LoopInit(new LoopInitializer[] { decl });
         Guard guard = new Guard(null, null, accept(n.getIterable()));
-        List<TextualJMLConstruct> loopSpecs = new ArrayList<>();
-        loopSpecs.addAll(getLoopSpec(n)); // loop invariants
-        loopSpecs.addAll(getSpec(n)); // loop contracts
-        return new EnhancedFor(pi, c, init, guard, accept(n.getBody()), loopSpecs);
+        return addToMapping(n,
+            new EnhancedFor(pi, c, init, guard, accept(n.getBody())));
     }
 
     @Override
@@ -1361,34 +1418,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         } else if (!n.getUpdate().isEmpty()) {
             forUpdates = new ForUpdates(updates);
         }
-        List<TextualJMLConstruct> loopSpecs = new ArrayList<>();
-        loopSpecs.addAll(getLoopSpec(n)); // loop invariants
-        loopSpecs.addAll(getSpec(n)); // loop contracts
-        return new For(pi, c, forInit, forUpdates, forGuard, accept(n.getBody()), loopSpecs);
-    }
-
-    public static List<TextualJMLConstruct> getSpec(Node n) {
-        try {
-            return n.getData(JMLTransformer.KEY_SPEC_CASE);
-        } catch (IllegalStateException e) {
-            return List.of();
-        }
-    }
-
-    public static List<TextualJMLLoopSpec> getLoopSpec(Node n) {
-        try {
-            return n.getData(JMLTransformer.KEY_LOOP_SPEC);
-        } catch (IllegalStateException e) {
-            return List.of();
-        }
-    }
-
-    public static List<TextualJMLConstruct> getClassSpec(Node n) {
-        try {
-            return n.getData(JMLTransformer.KEY_CLASS_SPEC);
-        } catch (IllegalStateException e) {
-            return List.of();
-        }
+        return addToMapping(n,
+            new For(pi, c, forInit, forUpdates, forGuard, accept(n.getBody())));
     }
 
     @Override
@@ -1493,6 +1524,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         Throws thr = t.isEmpty() ? null : new Throws(null, null, t);
         boolean isInInterface = parentIsInterface(n);
         TypeReference returnType = requireTypeReference(n.getType());
+        final boolean isModel = n.hasModifier(JML_MODEL);
+        // A model method body is a JML definition (specification text), not executable Java.
+        final Optional<BlockStmt> body = isModel ? Optional.empty() : n.getBody();
 
         de.uka.ilkd.key.java.ast.declaration.MethodDeclaration md =
             new de.uka.ilkd.key.java.ast.declaration.MethodDeclaration(
@@ -1502,8 +1536,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 createProgramElementName(n.getName()),
                 map(n.getParameters()),
                 thr,
-                accepto(n.getBody()),
-                isInInterface, ImmutableList.fromList(getSpec(n)));
+                accepto(body),
+                isInInterface);
+        mapping.registerReverse(md, n);
 
         ResolvedReferenceTypeDeclaration containing = getContainingClass(n).resolve();
         final HeapLDT heapLDT = typeConverter.getTypeConverter().getHeapLDT();
@@ -1629,10 +1664,18 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ClassDeclaration decl = null;
         if (n.getAnonymousClassBody().isPresent()) {
             // TODO: Add pipeline step for anonymous classes
+            for (BodyDeclaration<?> member : n.getAnonymousClassBody().get()) {
+                if (member instanceof JmlClassLevelDeclaration<?>
+                        && !(member instanceof JmlMethodDeclaration)
+                        && !(member instanceof JmlFieldDeclaration)) {
+                    return reportError(n,
+                        "JML class-level specifications are not supported in anonymous classes");
+                }
+            }
             ImmutableList<MemberDeclaration> bodies = map(n.getAnonymousClassBody().get());
             decl = new ClassDeclaration(pi, c, ImmutableList.of(), null, null,
                 bodies, true, false, null, null,
-                true, false, true, ImmutableList.of());
+                true, false, true);
         }
         ReferencePrefix enclosingInstance =
             n.getScope().<ReferencePrefix>map(this::accept).orElse(null);
@@ -2122,10 +2165,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         List<Comment> c = createComments(n);
         Guard guard = new Guard((Expression) accept(n.getCondition()));
         Statement body = accept(n.getBody());
-        List<TextualJMLConstruct> loopSpecs = new ArrayList<>();
-        loopSpecs.addAll(getLoopSpec(n)); // loop invariants
-        loopSpecs.addAll(getSpec(n)); // loop contracts
-        return new While(pi, c, guard, body, loopSpecs);
+        return addToMapping(n, new While(pi, c, guard, body));
     }
 
     @Override
@@ -2315,24 +2355,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
         ImmutableList<Expression> args = map(arguments);
 
-        var fn = switch (name) {
-            case "\\all_objects" -> AllObjects;
-            case "\\all_fields" -> AllFields;
-            case "\\intersect" -> Intersect;
-            case "\\set_union" -> SetUnion;
-            case "\\singleton" -> Singleton;
-            case "\\set_minus" -> SetMinus;
-            case "\\seq_sub" -> SeqSub;
-            case "\\seq_reverse" -> SeqReverse;
-            case "\\seq_singleton" -> SeqSingleton;
-            case "\\seq_length" -> SeqLength;
-            case "\\indexOf" -> SeqIndexOf;
-            case "\\seq_concat" -> SeqConcat;
-            case "\\seq_get" -> SeqGet;
-            case "\\seq_upd" -> SeqPut;
-            default -> null;
-        };
-
+        var fn = LogicFunctionalOperator.LogicFunction.fromJmlName(name);
         if (fn != null) {
             return new LogicFunctionalOperator(pi, c, fn, args);
         }
@@ -2390,22 +2413,23 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new LoopScopeBlock(pi, c, indexPV, body, null, 0);
     }
 
+    /**
+     * Translates the JMLtk typed merge point statement, which the front-end produces for the
+     * comment form ({@code //@ merge_point ...}). It carries no executable expression (only
+     * optional merge procedure / lattice / predicate metadata plus JML key tags), so it is
+     * translated exactly like the re-parsed fallback form: a {@link MergePointStatement} holding
+     * a temporary boolean location variable. The concrete merge procedure and parameters are
+     * re-derived by the {@code JMLSpecExtractor} from the node (see
+     * {@code JMLSpecFactory#createJMLMergeContracts}).
+     */
     @Override
-    public Object visit(KeyMergePointStmt n, Void arg) {
+    public Object visit(JmlMergePointStmt n, Void arg) {
         var pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-
-        if (n.containsData(MarkerStatementHelper.KEY_MERGE_POINT)) {
-            // IProgramVariable expr = accept(n.getExpr());
-            var loc = new LocationVariable(
-                services.getVariableNamer().getTemporaryNameProposal("x"),
-                services.getNamespaces().sorts().lookup("boolean"));
-            TextualJMLMergePointDecl a = n.getData(MarkerStatementHelper.KEY_MERGE_POINT);
-            return new MergePointStatement(pi, c, a, loc);
-        } else {
-            IProgramVariable expr = accept(n.getExpr());
-            return new MergePointStatement(pi, c, null, expr);
-        }
+        var loc = new LocationVariable(
+            services.getVariableNamer().getTemporaryNameProposal("x"),
+            services.getNamespaces().sorts().lookup("boolean"));
+        return addToMapping(n, new MergePointStatement(pi, c, loc));
     }
 
     @Override
@@ -2577,8 +2601,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         boolean parentIsInterface = false;
 
         TypeDeclaration td = new AnnotationInterfaceDeclaration(
-            pi, c, modArray, name, fullName, members,
-            parentIsInterface, isLibrary, getClassSpec(n));
+            pi, c, modArray, name, fullName, members, parentIsInterface, isLibrary);
 
         kjt.setJavaType(td);
         mapping.registerType(ref, kjt);

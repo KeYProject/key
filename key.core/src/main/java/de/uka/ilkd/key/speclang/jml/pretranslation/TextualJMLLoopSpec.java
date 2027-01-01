@@ -8,23 +8,22 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.ldt.HeapLDT;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
 
-import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A JML loop specification (invariant, assignable clause, decreases clause, ...) in textual form.
  */
 public final class TextualJMLLoopSpec extends TextualJMLConstruct {
-    private LabeledParserRuleContext variant = null;
+    private JmlAst variant = null;
     private final ArrayList<Entry> clauses = new ArrayList<>(16);
 
-    public Set<ParserRuleContext> getClauses() {
-        return clauses.stream().map(it -> it.ctx.first).collect(Collectors.toSet());
+    public Set<JmlAst> getClauses() {
+        return clauses.stream().map(it -> it.ctx).collect(Collectors.toSet());
     }
 
     /**
@@ -41,16 +40,16 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
     }
 
     /*
-     * public TextualJMLLoopSpec addClause(Clause clause, LabeledParserRuleContext ctx) {
+     * public TextualJMLLoopSpec addClause(Clause clause, JmlAst ctx) {
      * clauses.add(new Entry(clause, ctx)); return this; }
      */
 
-    public TextualJMLLoopSpec addClause(ClauseHd clause, LabeledParserRuleContext ctx) {
+    public TextualJMLLoopSpec addClause(ClauseHd clause, JmlAst ctx) {
         return addClause(clause, null, ctx);
     }
 
     public TextualJMLLoopSpec addClause(ClauseHd clause, @Nullable Name heapName,
-            LabeledParserRuleContext ctx) {
+            JmlAst ctx) {
         if (heapName == null) {
             heapName = HeapLDT.BASE_HEAP_NAME;
         }
@@ -61,14 +60,14 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
         return this;
     }
 
-    public void setVariant(LabeledParserRuleContext ps) {
+    public void setVariant(JmlAst ps) {
         assert variant == null;
         variant = ps;
         setPosition(ps);
     }
 
-    private ImmutableList<LabeledParserRuleContext> getList(Object key) {
-        final List<LabeledParserRuleContext> seq =
+    private ImmutableList<JmlAst> getList(Object key) {
+        final List<JmlAst> seq =
             clauses.stream().filter(it -> it.clauseType.equals(key)).map(it -> it.ctx)
                     .collect(Collectors.toList());
         return ImmutableList.fromList(seq);
@@ -78,7 +77,7 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public ImmutableList<LabeledParserRuleContext> getAssignable() {
+    public ImmutableList<JmlAst> getAssignable() {
         return getList(ClauseHd.ASSIGNABLE);
     }
 
@@ -86,7 +85,7 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public Map<String, ImmutableList<LabeledParserRuleContext>> getAssignables() {
+    public Map<String, ImmutableList<JmlAst>> getAssignables() {
         return getMap(ClauseHd.ASSIGNABLE);
     }
 
@@ -94,7 +93,7 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public Map<String, ImmutableList<LabeledParserRuleContext>> getAssignablesInit() {
+    public Map<String, ImmutableList<JmlAst>> getAssignablesInit() {
         return getMapInit(ClauseHd.ASSIGNABLE);
     }
 
@@ -102,7 +101,7 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public ImmutableList<LabeledParserRuleContext> getAssignableFree() {
+    public ImmutableList<JmlAst> getAssignableFree() {
         return getList(ClauseHd.ASSIGNABLE_FREE);
     }
 
@@ -110,7 +109,7 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public Map<String, ImmutableList<LabeledParserRuleContext>> getAssignablesFree() {
+    public Map<String, ImmutableList<JmlAst>> getAssignablesFree() {
         return getMap(ClauseHd.ASSIGNABLE_FREE);
     }
 
@@ -118,25 +117,25 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public Map<String, ImmutableList<LabeledParserRuleContext>> getAssignablesFreeInit() {
+    public Map<String, ImmutableList<JmlAst>> getAssignablesFreeInit() {
         return getMapInit(ClauseHd.ASSIGNABLE_FREE);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getInfFlowSpecs() {
+    public ImmutableList<JmlAst> getInfFlowSpecs() {
         return getList(ClauseHd.INFORMATION_FLOW);
     }
 
-    public Map<String, ImmutableList<LabeledParserRuleContext>> getInvariants() {
+    public Map<String, ImmutableList<JmlAst>> getInvariants() {
         return getMap(ClauseHd.INVARIANT);
     }
 
-    private Map<String, ImmutableList<LabeledParserRuleContext>> getMapInit(ClauseHd clause) {
+    private Map<String, ImmutableList<JmlAst>> getMapInit(ClauseHd clause) {
         Name defaultHeap = HeapLDT.BASE_HEAP_NAME;
-        Map<String, ImmutableList<LabeledParserRuleContext>> map = new HashMap<>();
+        Map<String, ImmutableList<JmlAst>> map = new HashMap<>();
         for (Entry entry : clauses) {
             if (clause.equals(entry.clauseType)) {
                 String h = (entry.heap != null ? entry.heap : defaultHeap).toString();
-                ImmutableList<LabeledParserRuleContext> l =
+                ImmutableList<JmlAst> l =
                     map.getOrDefault(h, ImmutableList.nil());
                 map.put(h, l.append(entry.ctx));
             }
@@ -150,13 +149,13 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
         return map;
     }
 
-    private Map<String, ImmutableList<LabeledParserRuleContext>> getMap(ClauseHd clause) {
+    private Map<String, ImmutableList<JmlAst>> getMap(ClauseHd clause) {
         Name defaultHeap = HeapLDT.BASE_HEAP_NAME;
-        Map<String, ImmutableList<LabeledParserRuleContext>> map = new HashMap<>();
+        Map<String, ImmutableList<JmlAst>> map = new HashMap<>();
         for (Entry entry : clauses) {
             if (clause.equals(entry.clauseType)) {
                 String h = (entry.heap != null ? entry.heap : defaultHeap).toString();
-                ImmutableList<LabeledParserRuleContext> l =
+                ImmutableList<JmlAst> l =
                     map.getOrDefault(h, ImmutableList.nil());
                 map.put(h, l.append(entry.ctx));
             }
@@ -170,17 +169,17 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
         return map;
     }
 
-    public Map<String, ImmutableList<LabeledParserRuleContext>> getFreeInvariants() {
+    public Map<String, ImmutableList<JmlAst>> getFreeInvariants() {
         return getMap(ClauseHd.INVARIANT_FREE);
     }
 
-    public LabeledParserRuleContext getVariant() {
+    public JmlAst getVariant() {
         return variant;
     }
 
     /*
      * @Override public String toString() { StringBuffer sb = new StringBuffer();
-     * Iterator<LabeledParserRuleContext> it;
+     * Iterator<JmlAst> it;
      *
      * for (Name heap : HeapLDT.VALID_HEAP_NAMES) { it = invariants.get(heap.toString()).iterator();
      * while (it.hasNext()) { sb.append("invariant<" + heap + ">: " + it.next() + "\n"); } } for
@@ -220,16 +219,16 @@ public final class TextualJMLLoopSpec extends TextualJMLConstruct {
 
     static class Entry {
         final Object clauseType;
-        final LabeledParserRuleContext ctx;
+        final JmlAst ctx;
         final Name heap;
 
-        Entry(Object clauseType, LabeledParserRuleContext ctx, Name heap) {
+        Entry(Object clauseType, JmlAst ctx, Name heap) {
             this.clauseType = clauseType;
             this.ctx = ctx;
             this.heap = heap;
         }
 
-        Entry(Object clauseType, LabeledParserRuleContext ctx) {
+        Entry(Object clauseType, JmlAst ctx) {
             this(clauseType, ctx, null);
         }
     }

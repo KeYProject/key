@@ -24,7 +24,6 @@ import de.uka.ilkd.key.speclang.LoopSpecification;
 import de.uka.ilkd.key.speclang.MergeContract;
 
 import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.util.collection.ImmutableSet;
 
 /**
  * Extends the JavaASTWalker to use the visitor mechanism. The methods inherited by the Visitor
@@ -54,28 +53,29 @@ public abstract class JavaASTVisitor extends JavaASTWalker implements Visitor {
         if (done()) {
             return;
         }
-        if (node instanceof LoopStatement && services != null) {
-            LoopSpecification li =
-                services.getSpecificationRepository().getLoopSpec((LoopStatement) node);
+        // Dispatch attached specifications to the visitor hooks. Some program transformations
+        // run without services; in that case no translated specifications are available.
+        if (services == null) {
+            return;
+        }
+        var specs = services.getSpecificationStore();
+        if (node instanceof LoopStatement loop) {
+            LoopSpecification li = specs.getLoopInvariant(loop);
             if (li != null) {
                 performActionOnLoopInvariant(li);
             }
-        } else if (node instanceof StatementBlock && services != null) {
-            ImmutableSet<BlockContract> bcs =
-                services.getSpecificationRepository().getBlockContracts((StatementBlock) node);
-            for (BlockContract bc : bcs) {
+        } else if (node instanceof StatementBlock block) {
+            for (BlockContract bc : specs.getBlockContracts(block)) {
                 performActionOnBlockContract(bc);
             }
 
-            ImmutableSet<LoopContract> lcs =
-                services.getSpecificationRepository().getLoopContracts((StatementBlock) node);
-            for (LoopContract lc : lcs) {
+            for (LoopContract lc : specs.getLoopContracts(block)) {
                 performActionOnLoopContract(lc);
             }
-        } else if (node instanceof MergePointStatement && services != null) {
-            ImmutableSet<MergeContract> mcs =
-                services.getSpecificationRepository().getMergeContracts((MergePointStatement) node);
-            mcs.forEach(this::performActionOnMergeContract);
+        } else if (node instanceof MergePointStatement mps) {
+            for (MergeContract mc : specs.getMergeContracts(mps)) {
+                performActionOnMergeContract(mc);
+            }
         }
     }
 
@@ -338,6 +338,12 @@ public abstract class JavaASTVisitor extends JavaASTWalker implements Visitor {
     @Override
     public void performActionOnAnnotationInterfaceMemberDeclaration(
             AnnotationInterfaceMemberDeclaration x) {
+        doDefaultAction(x);
+    }
+
+    @Override
+    public void performActionOnJmlClassLevelDeclaration(
+            JmlClassLevelDeclaration x) {
         doDefaultAction(x);
     }
 

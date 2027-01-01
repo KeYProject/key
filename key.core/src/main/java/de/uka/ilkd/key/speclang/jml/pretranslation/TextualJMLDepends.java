@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import de.uka.ilkd.key.ldt.HeapLDT;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
@@ -20,11 +20,11 @@ import org.jspecify.annotations.NonNull;
  * *methods* are part of TextualJMLSpecCase.
  */
 public final class TextualJMLDepends extends TextualJMLConstruct {
-    private final Map<Name, ImmutableList<LabeledParserRuleContext>> depends =
+    private final Map<Name, ImmutableList<JmlAst>> depends =
         new LinkedHashMap<>();
 
     public TextualJMLDepends(ImmutableList<JMLModifier> modifiers, Name[] heaps,
-            @NonNull LabeledParserRuleContext depends) {
+            @NonNull JmlAst depends) {
         super(modifiers);
         setPosition(depends);
         for (Name hName : HeapLDT.VALID_HEAP_NAMES) {
@@ -36,11 +36,11 @@ public final class TextualJMLDepends extends TextualJMLConstruct {
         }
     }
 
-    public ImmutableList<LabeledParserRuleContext> getDepends() {
+    public ImmutableList<JmlAst> getDepends() {
         return depends.get(HeapLDT.BASE_HEAP_NAME);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getDepends(Name hName) {
+    public ImmutableList<JmlAst> getDepends(Name hName) {
         return depends.get(hName);
     }
 

@@ -20,6 +20,7 @@ import javax.swing.border.TitledBorder;
 import de.uka.ilkd.key.core.KeYMediator;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.gui.utilities.GuiUtilities;
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.InterfaceDeclaration;
@@ -35,7 +36,6 @@ import de.uka.ilkd.key.proof.init.ProofInputException;
 import de.uka.ilkd.key.proof.init.ProofOblInput;
 import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.proof.mgt.ProofStatus;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.ui.AbstractMediatorUserInterfaceControl;
 
@@ -103,7 +103,7 @@ public final class ProofManagementDialog extends JDialog {
                 final ClassTree.Entry entry = classTree.getSelectedEntry();
                 if (entry.kjt != null && entry.target != null) {
                     final ImmutableSet<Contract> contracts = initConfig.getServices()
-                            .getSpecificationRepository().getContracts(entry.kjt, entry.target);
+                            .getJavaInfo().getContracts(entry.kjt, entry.target);
                     final Contract c = contracts.iterator().next();
                     if (contracts.size() == 1 && c == contractPanelByMethod.getContract()) {
                         startButton.doClick();
@@ -287,10 +287,10 @@ public final class ProofManagementDialog extends JDialog {
         };
 
         for (KeYJavaType javaType : allJavaTypes) {
-            Stream<IObserverFunction> targets = servicesLocal.getSpecificationRepository()
+            Stream<IObserverFunction> targets = servicesLocal.getJavaInfo()
                     .getContractTargets(javaType).stream().sorted(compareFunction)
                     // has contract
-                    .filter(targetTmp -> !servicesLocal.getSpecificationRepository()
+                    .filter(targetTmp -> !servicesLocal.getJavaInfo()
                             .getContracts(javaType, targetTmp).isEmpty());
             Optional<IObserverFunction> t = targets.findFirst();
             if (t.isPresent()) {
@@ -390,8 +390,8 @@ public final class ProofManagementDialog extends JDialog {
         KeYJavaType javaType = allJavaTypes.get();
         Name methodName = new Name(cid.methodName);
         Optional<IObserverFunction> target =
-            servicesLocal.getSpecificationRepository().getContractTargets(javaType).stream()
-                    .filter(targetTmp -> !servicesLocal.getSpecificationRepository()
+            servicesLocal.getJavaInfo().getContractTargets(javaType).stream()
+                    .filter(targetTmp -> !servicesLocal.getJavaInfo()
                             .getContracts(javaType, targetTmp).isEmpty())
                     .filter(it -> it.name().equals(methodName)).findAny();
         if (!target.isPresent()) {
@@ -402,7 +402,7 @@ public final class ProofManagementDialog extends JDialog {
 
         if (!isInstanceMethodOfAbstractClass(javaType, method)) {
             Optional<Contract> contract =
-                initConfig.getServices().getSpecificationRepository().getContracts(javaType, method)
+                initConfig.getServices().getJavaInfo().getContracts(javaType, method)
                         .stream().filter(it -> it.getName().equals(cid.contractName)).findAny();
             contract.ifPresent(value -> contractPanelByMethod.selectContract(value));
         }
@@ -445,7 +445,7 @@ public final class ProofManagementDialog extends JDialog {
         // will the contracts here always be atomic?
         // it seems that way, but not completely sure
         ImmutableSet<Proof> proofs =
-            initConfig.getServices().getSpecificationRepository().getProofs(contract);
+            initConfig.getServices().getProofRegistry().getProofs(contract);
         // no proofs?
         if (proofs.isEmpty()) {
             return null;
@@ -494,7 +494,7 @@ public final class ProofManagementDialog extends JDialog {
         startedProof = true;
         // starting another proof will not execute the ProblemLoader again,
         // so we have to activate the UI here
-        if (initConfig.getServices().getSpecificationRepository().getAllProofs().size() > 1) {
+        if (initConfig.getServices().getProofRegistry().getAllProofs().size() > 1) {
             mediator.startInterface(true);
         }
     }
@@ -542,7 +542,7 @@ public final class ProofManagementDialog extends JDialog {
             if (entry != null && entry.target != null
                     && !isInstanceMethodOfAbstractClass(entry.kjt, entry.target)) {
                 final ImmutableSet<Contract> contracts = initConfig.getServices()
-                        .getSpecificationRepository().getContracts(entry.kjt, entry.target);
+                        .getJavaInfo().getContracts(entry.kjt, entry.target);
                 pan.setContracts(contracts, "Contracts");
 
                 pan.setGrayOutAuxiliaryContracts(Objects.equals(
@@ -566,7 +566,7 @@ public final class ProofManagementDialog extends JDialog {
         // target icons
 
         Services services = initConfig.getServices();
-        SpecificationRepository specRepos = services.getSpecificationRepository();
+        JavaInfo specRepos = services.getJavaInfo();
 
 
         var kjts = services.getJavaInfo().getAllKeYJavaTypes();
@@ -619,7 +619,7 @@ public final class ProofManagementDialog extends JDialog {
 
         // proof list
         DefaultListModel<ProofWrapper> model = new DefaultListModel<>();
-        for (Proof p : specRepos.getAllProofs()) {
+        for (Proof p : services.getProofRegistry().getAllProofs()) {
             model.add(0, new ProofWrapper(p));
         }
         boolean changed;

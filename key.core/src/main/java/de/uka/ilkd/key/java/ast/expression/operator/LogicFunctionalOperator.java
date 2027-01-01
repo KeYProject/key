@@ -62,32 +62,53 @@ public class LogicFunctionalOperator extends Operator
 
 
     public enum LogicFunction {
-        Intersect(2, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\intersect")),
-        SetUnion(2, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\set_union")),
-        SetMinus(2, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\set_minus")),
-        AllObjects(1, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\all_objects")),
-        SeqPut(3, 1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_upd")),
-        SeqGet(1, 1, PrimitiveType.JAVA_INT, AsArrayAccess()),
-        SeqReverse(1, 1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_reverse")),
-        AllFields(1, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\all_fields")),
-        SeqIndexOf(2, 1, PrimitiveType.JAVA_INT, AsFunction("\\indexOf")),
-        SeqSingleton(1, 1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_singleton")),
-        SeqSub(3, 1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_sub")),
-        SeqConcat(2, 1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_concat")),
-        Singleton(1, 1, PrimitiveType.JAVA_LOCSET, AsFunction("\\singleton")),
-        SeqLength(1, 1, PrimitiveType.JAVA_INT, AsSuffix("length"));
+        Intersect(2, PrimitiveType.JAVA_LOCSET, AsFunction("\\intersect"), "\\intersect"),
+        SetUnion(2, PrimitiveType.JAVA_LOCSET, AsFunction("\\set_union"), "\\set_union"),
+        SetMinus(2, PrimitiveType.JAVA_LOCSET, AsFunction("\\set_minus"), "\\set_minus"),
+        AllObjects(1, PrimitiveType.JAVA_LOCSET, AsFunction("\\all_objects"), "\\all_objects"),
+        SeqPut(3, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_upd"), "\\seq_upd"),
+        SeqGet(1, PrimitiveType.JAVA_INT, AsArrayAccess(), "\\seq_get"),
+        SeqReverse(1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_reverse"), "\\seq_reverse"),
+        AllFields(1, PrimitiveType.JAVA_LOCSET, AsFunction("\\all_fields"), "\\all_fields"),
+        SeqIndexOf(2, PrimitiveType.JAVA_INT, AsFunction("\\indexOf"), "\\indexOf"),
+        SeqSingleton(1, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_singleton"),
+                "\\seq_singleton"),
+        SeqSub(3, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_sub"), "\\seq_sub"),
+        SeqConcat(2, PrimitiveType.JAVA_SEQ, AsFunction("\\seq_concat"), "\\seq_concat"),
+        Singleton(1, PrimitiveType.JAVA_LOCSET, AsFunction("\\singleton"), "\\singleton"),
+        SeqLength(1, PrimitiveType.JAVA_INT, AsSuffix("length"), "\\seq_length");
 
         public final int arity;
         public final int precedence;
         public final PrimitiveType returnType;
         public final PrettyPrinter.PrintOp format;
 
-        LogicFunction(int arity, int precedence, PrimitiveType returnType,
-                PrettyPrinter.PrintOp format) {
+        /** The JML function symbol this operator represents. */
+        public final String jmlName;
+
+        LogicFunction(int arity, PrimitiveType returnType, PrettyPrinter.PrintOp format,
+                String jmlName) {
             this.arity = arity;
-            this.precedence = precedence;
+            this.precedence = 1;
             this.returnType = returnType;
             this.format = format;
+            this.jmlName = jmlName;
+        }
+
+        /**
+         * Returns the logic function represented by the given JML function call name, or
+         * {@code null} if the call is not a built-in JML logic function.
+         *
+         * @param name the JML function name (including the leading backslash)
+         * @return the matching function or {@code null}
+         */
+        public static @Nullable LogicFunction fromJmlName(String name) {
+            for (LogicFunction function : values()) {
+                if (function.jmlName.equals(name)) {
+                    return function;
+                }
+            }
+            return null;
         }
     }
 

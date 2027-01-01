@@ -108,6 +108,13 @@ public interface Visitor {
 
     void performActionOnClassInitializer(ClassInitializer x);
 
+    /**
+     * Performs an action on a JML class-level specification declaration.
+     *
+     * @param x the declaration
+     */
+    void performActionOnJmlClassLevelDeclaration(JmlClassLevelDeclaration x);
+
     void performActionOnStatementBlock(StatementBlock x);
 
     void performActionOnBreak(Break x);

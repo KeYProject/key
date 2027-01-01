@@ -62,7 +62,6 @@ public class KeYJPMapping {
     private final Set<String> packageNames;
 
     public KeYJPMapping() {
-
         this.map = new IdentityHashMap<>(4096);
         this.revMap = new IdentityHashMap<>(4096);
         this.typeMap = new LinkedHashMap<>(4096);
@@ -155,6 +154,19 @@ public class KeYJPMapping {
         if (formerType != null && !Objects.equals(rec, formerType))
             LOGGER.error("Duplicate registration of resolved type: {}, former: {}", rec,
                 formerType);
+    }
+
+    /**
+     * Registers only the reverse direction (KeY element to JMLtk node) of the mapping. This is
+     * used for elements whose forward direction is already occupied by a different value, e.g.
+     * the {@link ProgramMethod} of a (constructor) declaration whose KeY {@code MethodDeclaration}
+     * additionally needs to be resolved back to the originating JMLtk node carrying the
+     * specifications.
+     */
+    public void registerReverse(ProgramElement value, Node node) {
+        var formerNode = revMap.putIfAbsent(value, node);
+        if (formerNode != null && formerNode != node)
+            LOGGER.error("Duplicate registration of node: {}, formerNode: {}", node, formerNode);
     }
 
     public boolean mapped(Node rec) {

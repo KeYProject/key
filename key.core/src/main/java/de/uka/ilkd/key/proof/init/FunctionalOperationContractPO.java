@@ -334,7 +334,8 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
         if (!(po instanceof FunctionalOperationContractPO cPO)) {
             return false;
         }
-        return specRepos.splitContract(cPO.contract).subset(specRepos.splitContract(contract));
+        return environmentServices.getJavaInfo().splitContract(cPO.contract)
+                .subset(environmentServices.getJavaInfo().splitContract(contract));
     }
 
     /**

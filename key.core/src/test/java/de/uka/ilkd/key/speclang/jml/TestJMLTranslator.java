@@ -253,7 +253,7 @@ public class TestJMLTranslator {
 
     @Test
     public void testInfiniteUnion() {
-        final String input = "\\infinite_union(Object o; \\empty)";
+        final String input = "(\\infinite_union Object o; \\empty)";
         JTerm result = jmlIO.parseExpression(input);
         assertNotNull(result);
         Operator unionOp = services.getTypeConverter().getLocSetLDT().getInfiniteUnion();
@@ -274,15 +274,15 @@ public class TestJMLTranslator {
     @Test
     public void testInfiniteUnion2() {
         // weigl: adapt to new syntax
-        final String input = "(\\infinite_union nullable Object o; \\empty)";
+        final String input = "(\\infinite_union Object o; \\empty)";
         JTerm result = jmlIO.parseExpression(input);
         assertNotNull(result);
         Operator unionOp = services.getTypeConverter().getLocSetLDT().getInfiniteUnion();
         LogicVariable o =
             new LogicVariable(new Name("o"), services.getJavaInfo().getJavaLangObject().getSort());
         assertSame(unionOp, result.op());
-        JTerm guard =
-            TB.or(TB.convertToFormula(TB.created(TB.var(o))), TB.equals(TB.var(o), TB.NULL()));
+        JTerm guard = TB.and(TB.convertToFormula(TB.created(TB.var(o))),
+            TB.not(TB.equals(TB.var(o), TB.NULL())));
         JTerm expected = TB.infiniteUnion(new QuantifiableVariable[] { o },
             TB.ife(guard, TB.empty(), TB.empty()));
         assertTrue(RENAMING_TERM_PROPERTY.equalsModThisProperty(result, expected),

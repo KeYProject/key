@@ -1,20 +1,12 @@
-/*@ nullable */
-
 @javax.annotation.processing.Generated("RecordClassBuilder")
-final class MyRecord extends Record {
+/*@ nullable */ final class MyRecord extends Record {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
     private final String test;
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures test == this.test;
-      @ assignable this.*;
-
-      @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     MyRecord(String test) {
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:219
         this.test = test;
     }
 

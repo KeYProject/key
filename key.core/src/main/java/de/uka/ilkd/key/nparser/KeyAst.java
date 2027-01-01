@@ -13,10 +13,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.ast.reference.TypeRef;
-import de.uka.ilkd.key.logic.ProgramElementName;
-import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.nparser.builder.BuilderHelpers;
 import de.uka.ilkd.key.nparser.builder.ChoiceFinder;
 import de.uka.ilkd.key.nparser.builder.FindProblemInformation;
@@ -26,13 +22,7 @@ import de.uka.ilkd.key.scripts.ScriptBlock;
 import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofSettings;
-import de.uka.ilkd.key.speclang.PositionedString;
-import de.uka.ilkd.key.speclang.njml.JmlFacade;
-import de.uka.ilkd.key.speclang.njml.JmlIO;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
-import de.uka.ilkd.key.speclang.njml.JmlParserBaseVisitor;
 
-import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;
@@ -84,8 +74,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
     /// Get the text of the parse tree as a cut out of the original input stream.
     /// Hence, Spaces and comments should be preserved.
     public String getText() {
-        // both ends of an interval are inclusive
-        var interval = new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
+        var interval = new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex() + 1);
         return ctx.start.getInputStream().getText(interval);
     }
 
@@ -216,112 +205,6 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     + ctx.start.getTokenSource().getSourceName());
         }
     }
-
-    /// An assignment of a JML expression to a ghost variable: a set statement (JML RM §11.7) or the
-    /// initializer of a ghost field (JML RM §7.5).
-    public static class SetStatementContext extends KeyAst<ParserRuleContext> {
-        private final Expression assignee;
-        private final Expression value;
-
-        public SetStatementContext(JmlParser.@NonNull Set_statementContext ctx) {
-            super(ctx);
-            this.assignee = new Expression(ctx.assignee);
-            this.value = new Expression(ctx.value);
-        }
-
-        /// Creates the assignment of an initializer to its ghost field.
-        ///
-        /// @param ctx the declarator of the ghost field, with an initializer
-        public SetStatementContext(JmlParser.@NonNull DeclaratorContext ctx) {
-            super(ctx);
-            this.assignee = new Expression((JmlParser.ExpressionContext) JmlFacade
-                    .parseExpr(new PositionedString(ctx.IDENT().getText(),
-                        Location.fromToken(ctx.start))));
-            this.value = new Expression(ctx.initialiser().expression());
-        }
-
-        public Expression getAssignee() {
-            return assignee;
-        }
-
-        public Expression getValue() {
-            return value;
-        }
-    }
-
-    public static class Expression extends KeyAst<JmlParser.ExpressionContext> {
-        public Expression(JmlParser.@NonNull ExpressionContext ctx) {
-            super(ctx);
-        }
-    }
-
-    public static class JMLProofScript extends KeyAst<JmlParser.AssertionProofContext> {
-
-        private static class ObtainedVarsVisitor extends JmlParserBaseVisitor<Void> {
-            private ImmutableList<LocationVariable> collectedVars = ImmutableList.of();
-            private final JmlIO io;
-
-            private ObtainedVarsVisitor(JmlIO io) {
-                this.io = io;
-            }
-
-            @Override
-            public Void visitProofCmd(JmlParser.ProofCmdContext ctx) {
-                if (ctx.obtain != null) {
-                    KeYJavaType type = io.translateType(ctx.typespec());
-                    ProgramElementName name = new ProgramElementName(ctx.var.getText());
-                    collectedVars =
-                        collectedVars.prepend(new LocationVariable(name, new TypeRef(type), true));
-                }
-                return null;
-            }
-        }
-
-        private static class TermCollectionVisitor extends JmlParserBaseVisitor<Void> {
-            private ImmutableList<JmlParser.ExpressionContext> collectedTerms = ImmutableList.of();
-
-            @Override
-            public Void visitExpression(JmlParser.ExpressionContext ctx) {
-                collectedTerms = collectedTerms.prepend(ctx);
-                return null;
-            }
-        }
-
-        private ImmutableList<LocationVariable> obtainedProgramVars;
-
-        public JMLProofScript(JmlParser.@NonNull AssertionProofContext ctx) {
-            super(ctx);
-        }
-
-        public static JMLProofScript fromContext(JmlParser.AssertionProofContext ctx) {
-            if (ctx == null) {
-                return null;
-            } else {
-                return new JMLProofScript(ctx);
-            }
-        }
-
-        public ImmutableList<LocationVariable> getObtainedProgramVars(JmlIO io) {
-            if (obtainedProgramVars == null) {
-                var visitor = new ObtainedVarsVisitor(io);
-                ctx.accept(visitor);
-                obtainedProgramVars = visitor.collectedVars;
-            }
-            return obtainedProgramVars;
-        }
-
-        /**
-         * returns a list of all term parse trees in this proof script.
-         *
-         * Todo: Consider caching the result if this is called very often.
-         */
-        public @NonNull ImmutableList<JmlParser.ExpressionContext> collectTerms() {
-            TermCollectionVisitor visitor = new TermCollectionVisitor();
-            ctx.accept(visitor);
-            return visitor.collectedTerms.reverse();
-        }
-    }
-
 
     public static class Term extends KeyAst<JavaKeYParser.TermContext> {
         Term(JavaKeYParser.TermContext ctx) {

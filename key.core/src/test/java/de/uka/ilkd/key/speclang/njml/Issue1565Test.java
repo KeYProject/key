@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * {@code A.java} uses {@code accessible \everything;} inside a loop specification, where only
  * {@code loop_invariant}, {@code decreases}, {@code determines}, {@code separates} and
- * {@code assignable} are allowed (see {@code JmlParser.g4}, {@code loop_specification}). Instead of
+ * {@code assignable} are allowed. Instead of
  * reporting the unknown keyword, KeY loads the file without a diagnostic and drops the whole loop
  * specification: auto mode stops at the loop with an open goal and never applies a loop rule, so
  * the invariant is silently lost.

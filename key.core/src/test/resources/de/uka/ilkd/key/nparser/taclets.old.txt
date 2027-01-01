@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Sat Dec 12 04:03:23 CET 2026
+# Date: Sun Dec 13 20:54:19 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -18322,7 +18322,7 @@ elementOfUnionEQ {
 
     \replacewith(
       \modality{#allmodal}{ ..
-          while (#e) #s
+          #reattachLoopInvariant(while (#e) #s)
         ... }\endmodality post
     )
     \heuristics(simplify_prog)
@@ -25616,7 +25616,7 @@ firstOfPair {
           #forToWhile(#innerLabel, #outerLabel, #forloop)
         ... }\endmodality post
     )
-    \heuristics(simplify_prog)
+    \heuristics(for_to_while)
   };
 }
 -----------------------------------------------------

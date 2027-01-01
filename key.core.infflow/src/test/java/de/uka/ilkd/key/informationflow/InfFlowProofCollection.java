@@ -35,10 +35,16 @@ public class InfFlowProofCollection {
          * Fork mode setting, can be declared to create subprocesses while running tests declared in
          * this file.
          * Possible modes: noFork-all files are proven within a single process
-         * perg = c.group("- one subprocess is created for each group
+         * perGroup - one subprocess is created for each group
          * perFile-one subprocess is created for each file
+         *
+         * The information flow corpus keeps large macro proofs alive far longer than the JavaDL
+         * corpus; in a single JVM the accumulated state ran out of heap while loading the last
+         * groups on CI (SimpleEvoting_fullmacro, OutOfMemoryError in InitConfig.addTaclets). One
+         * fresh JVM per group bounds the memory and gives every group the same clean starting
+         * point, which is also what the proof reload tests need.
          */
-        settings.setForkMode(ForkMode.NOFORK);
+        settings.setForkMode(ForkMode.PERGROUP);
 
         /*
          * Enable or disable proof reloading.
@@ -59,7 +65,7 @@ public class InfFlowProofCollection {
          *
          * Timeout per subprocess in seconds
          */
-        settings.setForkTimeout(1000);
+        settings.setForkTimeout(2400);
 
         /*
          * If the fork mode is not set to noFork, the launched subprocesses
@@ -67,7 +73,7 @@ public class InfFlowProofCollection {
          *
          * Heap memory for subprocesses (like 500m or 2G)
          */
-        settings.setForkMemory("2g");
+        settings.setForkMemory("6g");
 
         /*
          * By default runAllProofs does not print a lot of information.

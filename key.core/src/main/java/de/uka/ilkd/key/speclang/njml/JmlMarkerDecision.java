@@ -19,19 +19,14 @@ import org.jspecify.annotations.NonNull;
  *
  * @author Alexander Weigl
  * @version 1 (9/24/21)
- * @see #isComment()
  */
 public class JmlMarkerDecision {
-    private final JmlLexer lexer;
     private Set<String> enabledKeys = new HashSet<>();
 
     /**
      * Initialize this class with default {@code enabledKeys} of {@code "key"}.
-     *
-     * @param lexer a lexer instance which stream is used
      */
-    public JmlMarkerDecision(JmlLexer lexer) {
-        this.lexer = lexer;
+    public JmlMarkerDecision() {
         setEnabledKeys(
             ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().getJmlEnabledKeys());
     }
@@ -48,69 +43,6 @@ public class JmlMarkerDecision {
 
     public Collection<String> getEnabledKeys() {
         return Collections.unmodifiableCollection(enabledKeys);
-    }
-
-    /**
-     * Returns whether a comment is a Java comment or an inactive JML comment. The lexer has read
-     * the start of the comment, "//" or "/*".
-     * <p>
-     * This method reads from the input stream to check the annotation markers between the comment
-     * start and the "@". It returns true if the comment begins with
-     * <ul>
-     * <li>"//" + End-of-line
-     * <li>"// "
-     * <li>"// @"
-     * <li>"//+"
-     * <li>"//-"
-     * <li>"//-key+openjml@" (or similar)
-     * </ul>
-     * <p>
-     * (same for "/*")
-     * <p>
-     * If a sequence of "+", "-" or Java identifier characters stands between the comment start and
-     * the "@", the result is the negation of {@link #isActiveJmlSpec(String)} for the sequence.
-     * <p>
-     * It implements JML Ref Manual 4.4: <quote> An annotation-key is a + or - sign followed by an
-     * ident (see section 4.6 Tokens). Note that no white space can appear within, before, or after
-     * the annotation-key. Tools will provide a way to enable a selection of annotation-key
-     * identifiers. These identifiers, hereafter called "keys" provide for conditional inclusion of
-     * JML annotations as follows:
-     * <ul>
-     * <li>a JML annotation with no keys is always included,
-     * <li>a JML annotation with at least one positive-key is only included if at least one of these
-     * positive keys is enabled and there are no negative-keys in the annotation that have enabled
-     * keys, and
-     * <li>a JML annotation with an enabled negative-key is ignored (even if there are enabled
-     * positive-keys).
-     * </ul>
-     * </quote>
-     * <p>
-     * This method resets the position on the input stream (mark/rewind).
-     *
-     * @return true if the lexer is in a comment, and not in a JML specification.
-     */
-    public boolean isComment() {
-        int mark = lexer._input.mark();
-        int startPos = lexer._input.index();
-
-        try {
-            // consume until '@' is hit, or else it is not a JML comment
-            StringBuilder markerBuilder = new StringBuilder();
-            while (true) {
-                final char point = (char) lexer._input.LA(1);
-                if (point == '@') { // annotation marker finished
-                    return !isActiveJmlSpec(markerBuilder.toString());
-                } else if (Character.isJavaIdentifierPart(point) || point == '-' || point == '+') {
-                    markerBuilder.append(point);
-                    lexer._input.consume();
-                } else {
-                    return true;
-                }
-            }
-        } finally {
-            lexer._input.seek(startPos);
-            lexer._input.release(mark);
-        }
     }
 
     /**

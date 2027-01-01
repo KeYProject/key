@@ -8,15 +8,18 @@ import java.util.Collections;
 import java.util.List;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.label.TermLabelManager;
+import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.mgt.RuleJustification;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.OneStepSimplifier;
 import de.uka.ilkd.key.rule.Rule;
 import de.uka.ilkd.key.rule.UseDependencyContractRule;
 import de.uka.ilkd.key.rule.UseOperationContractRule;
 import de.uka.ilkd.key.settings.Configuration;
+import de.uka.ilkd.key.speclang.ClassAxiomComputer;
+import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.strategy.StrategyFactory;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.QuantifierTheorySupport;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.QuantifierTheorySupports;
@@ -26,6 +29,7 @@ import org.key_project.prover.engine.GoalChooserFactory;
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.util.collection.ImmutableSet;
+import org.key_project.util.collection.Pair;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -178,10 +182,29 @@ public interface Profile {
 
     boolean isSpecificationInvolvedInRuleApp(RuleApp app);
 
-    /// Create an instance of a specification repository suitable for the given profile.
-    /// For example WD requires a special instance.
-    default SpecificationRepository createSpecificationRepository(Services services) {
-        return new SpecificationRepository(services);
+    /// Create an instance of the class-axiom/invariant computer (derived-spec synthesis)
+    /// suitable for the given profile. For example WD requires a special instance.
+    default ClassAxiomComputer createClassAxiomComputer(Services services) {
+        return new ClassAxiomComputer(services);
+    }
+
+    /**
+     * Called after a contract has been attached to its Java AST declaration.
+     */
+    default void contractRegistered(Services services, Contract contract,
+            Pair<KeYJavaType, IObserverFunction> targetPair) {
+    }
+
+    /**
+     * Called after a contract has been removed from its Java AST declaration.
+     */
+    default void contractUnregistered(Services services, Contract contract) {
+    }
+
+    /**
+     * Called by the load pipeline after all specifications of a type have been registered.
+     */
+    default void processJavaType(Services services, KeYJavaType kjt) {
     }
 
     /// Returns the implementation of a [UseDependencyContractRule] for this profile.

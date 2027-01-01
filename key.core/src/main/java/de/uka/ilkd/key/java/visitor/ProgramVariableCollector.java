@@ -279,8 +279,7 @@ public class ProgramVariableCollector extends JavaASTVisitor {
 
     private void handleJmlStatement(Statement x) {
         TermProgramVariableCollector tpvc = services.getFactory().create(services);
-        var spec =
-            Objects.requireNonNull(services.getSpecificationRepository().getStatementSpec(x));
+        var spec = Objects.requireNonNull(services.getSpecificationStore().getStatementSpec(x));
         for (JTerm v : spec.vars().atPres.values()) {
             v.execPostOrder(tpvc);
         }

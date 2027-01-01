@@ -22,7 +22,10 @@ public final class SLExpression {
 
 
     public SLExpression(@NonNull JTerm term, @NonNull KeYJavaType type, boolean isTerm) {
-        if (term.sort() != JavaDLTheory.ANY && term.sort() != type.getSort()) {
+        // A term of a subtype can stand for an expression of a supertype (Java widening, e.g.
+        // "super" viewed as its superclass or an implementation viewed as its interface).
+        if (term.sort() != JavaDLTheory.ANY && term.sort() != type.getSort()
+                && !term.sort().extendsTrans(type.getSort())) {
             throw new IllegalArgumentException(
                 String.format("term has sort: %s; type has sort: %s", term.sort(), type.getSort()));
         }

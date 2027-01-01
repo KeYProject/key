@@ -9,7 +9,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
@@ -51,8 +50,6 @@ public abstract class LoopStatement extends JavaStatement
     @NonNull
     protected final Statement body;
 
-    protected final ImmutableList<TextualJMLConstruct> attachedJml;
-
     /**
      * Loop statement.
      *
@@ -65,7 +62,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = null;
         this.inits = null;
         this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
     }
 
     public LoopStatement(Expression guard, @NonNull Statement body, ExtList comments,
@@ -75,7 +71,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = null;
         this.inits = null;
         this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
     }
 
     public LoopStatement(Expression guard, @NonNull Statement body) {
@@ -83,7 +78,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = null;
         this.inits = null;
         this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
     }
 
     public LoopStatement(Expression guard, @NonNull Statement body, PositionInfo pos) {
@@ -92,7 +86,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = null;
         this.inits = null;
         this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
     }
 
 
@@ -118,7 +111,6 @@ public abstract class LoopStatement extends JavaStatement
         }
         this.inits = new LoopInit(inits);
         this.guard = new Guard(guard);
-        this.attachedJml = ImmutableList.nil();
     }
 
     /**
@@ -143,7 +135,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = updates;
         this.inits = inits;
         this.guard = guard;
-        this.attachedJml = ImmutableList.nil();
     }
 
 
@@ -155,7 +146,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = updates;
         this.inits = inits;
         this.guard = guard;
-        this.attachedJml = ImmutableList.nil();
     }
 
 
@@ -181,7 +171,6 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = updates;
         this.inits = inits;
         this.guard = guard;
-        this.attachedJml = ImmutableList.nil();
     }
 
 
@@ -203,30 +192,21 @@ public abstract class LoopStatement extends JavaStatement
         this.updates = updates;
         this.inits = inits;
         this.guard = guard;
-        this.attachedJml = ImmutableList.nil();
     }
 
     public LoopStatement(PositionInfo pi, List<Comment> comments, ILoopInit inits,
-            IForUpdates updates, @NonNull IGuard guard, @NonNull Statement body,
-            ImmutableList<TextualJMLConstruct> attachedJml) {
+            IForUpdates updates, @NonNull IGuard guard, @NonNull Statement body) {
         super(pi, comments);
         this.inits = inits;
         this.updates = updates;
         this.guard = guard;
         this.body = body;
-        this.attachedJml = attachedJml;
     }
 
     static private ExtList add(ExtList e, Object o) {
         e.add(o);
         return e;
     }
-
-    @Override
-    public ImmutableList<TextualJMLConstruct> getAttachedJml() {
-        return attachedJml;
-    }
-
 
     /**
      * Returns the number of children of this node.

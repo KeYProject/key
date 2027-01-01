@@ -23,11 +23,10 @@ import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.SetStatement;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.op.*;
-import de.uka.ilkd.key.nparser.KeyAst;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.TacletForTests;
+import de.uka.ilkd.key.speclang.JmlStatementSpec;
 import de.uka.ilkd.key.speclang.jml.translation.ProgramVariableCollection;
-import de.uka.ilkd.key.speclang.njml.JmlFacade;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
 import de.uka.ilkd.key.speclang.njml.SpecMathMode;
 
@@ -203,17 +202,17 @@ public class TestMiscTools {
         var y = new LocationVariable(new ProgramElementName("y"), intRef);
         var z = new LocationVariable(new ProgramElementName("z"), intRef);
         var stmt1 = new BinaryAssignment(x, y);
-        var lexer = JmlFacade.createLexer("set z = 1;");
-        var parser = JmlFacade.createParser(lexer);
-        var setCtx = parser.set_statement();
-        var stmt2 = new SetStatement(new KeyAst.SetStatementContext(setCtx), null);
+        var assign = new com.github.javaparser.ast.expr.AssignExpr(
+            new com.github.javaparser.ast.expr.NameExpr("z"),
+            new com.github.javaparser.ast.expr.IntegerLiteralExpr("1"),
+            com.github.javaparser.ast.expr.AssignExpr.Operator.ASSIGN);
+        var stmt2 = new SetStatement(assign, null);
         var pv = new ProgramVariableCollection();
         var objKjt = services.getJavaInfo().getJavaLangObject();
         var io = new JmlIO(services).classType(objKjt).specMathMode(SpecMathMode.BIGINT);
-        var value = io.translateTerm(stmt2.getParserContext().getValue());
-        services.getSpecificationRepository().addStatementSpec(stmt2,
-            new SpecificationRepository.JmlStatementSpec(pv,
-                ImmutableList.of(services.getTermBuilder().var(z), value)));
+        var value = io.translateTerm(new JmlAst(stmt2.getAssignment().getValue()));
+        services.getSpecificationStore().setStatementSpec(stmt2, new JmlStatementSpec(pv,
+            ImmutableList.of(services.getTermBuilder().var(z), value)));
         var block = new StatementBlock(stmt1, stmt2);
         var outs = MiscTools.getLocalOuts(block, services);
         assertEquals(2, outs.size());

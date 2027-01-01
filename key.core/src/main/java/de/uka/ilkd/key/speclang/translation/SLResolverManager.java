@@ -37,7 +37,7 @@ public abstract class SLResolverManager {
     private ImmutableList<SLExpressionResolver> resolvers =
         ImmutableList.nil();
     private final KeYJavaType specInClass;
-    private final @Nullable String sourceName;
+    private @Nullable String sourceName;
     private final LocationVariable selfVar;
     private final TermBuilder tb;
     private final EnclosingClasses enclosingClasses;
@@ -63,6 +63,15 @@ public abstract class SLResolverManager {
         this.selfVar = selfVar;
         this.tb = javaInfo.getServices().getTermBuilder();
         this.enclosingClasses = javaInfo.enclosingClasses();
+    }
+
+    /**
+     * Sets the source name of the JML text whose names are resolved next: the URI of its file.
+     *
+     * @param sourceName the source name, or {@code null}
+     */
+    public void setSourceName(@Nullable String sourceName) {
+        this.sourceName = sourceName;
     }
 
 

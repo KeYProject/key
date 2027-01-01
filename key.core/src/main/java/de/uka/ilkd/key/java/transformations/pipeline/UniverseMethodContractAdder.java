@@ -4,25 +4,24 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
 
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.AnnotationExpr;
+import com.github.javaparser.ast.jml.NodeWithContracts;
+import com.github.javaparser.ast.jml.clauses.JmlClause;
+import com.github.javaparser.ast.jml.clauses.JmlContract;
 import com.github.javaparser.ast.type.Type;
 import org.jspecify.annotations.NonNull;
-
-import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.ASSIGNABLE_FREE;
 
 /**
  * This transformation reads the ownership annotations on methods,
@@ -68,26 +67,21 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
                     ? filterAnnots(returnT.getAnnotations(), OWNERSHIP)
                     : null;
 
-            List<TextualJMLConstruct> specList = TransformationPipelineServices.getSpec(it);
-            for (TextualJMLConstruct spec : specList) {
-                if (!(spec instanceof TextualJMLSpecCase))
-                    continue;
-                var sc = (TextualJMLSpecCase) spec;
-
+            for (JmlContract contract : contractsOf(it)) {
                 if (isRepOnly) {
                     // for RepOnly methods we know that they can only access the `repfp`
                     // of the corresponding object. Therefore the complement of the `repfp`
                     // can never be assigned. It is therefore added as `assignable_free`.
                     // The semantics of assignable_free are described further here:
                     // https://github.com/KeYProject/key/pull/3188.
-                    var complementContext = new LabeledParserRuleContext(
-                        JmlFacade.parseExpr("\\set_minus(\\dl_allLocs(), \\dl_repfp(this))"));
-                    sc.addClause(ASSIGNABLE_FREE, null, complementContext);
+                    contract.getClauses().add(JmlFacade.parseClause(
+                        "assignable_free \\set_minus(\\dl_allLocs(), \\dl_repfp(this));")
+                            .clone());
                 }
 
                 if (returnAnnot != null) {
-                    sc.addClause(ClauseHd.ENSURES_FREE,
-                        getOwnershipContext("\\result", returnAnnot));
+                    contract.getClauses().add(
+                        getOwnershipClause("ensures_free", "\\result", returnAnnot));
                 }
 
                 for (Parameter param : params) {
@@ -95,14 +89,21 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
                     if (annot == null)
                         continue;
 
-                    sc.addClause(ClauseHd.REQUIRES_FREE,
-                        getOwnershipContext(param.getNameAsString(), annot));
+                    contract.getClauses().add(getOwnershipClause("requires_free",
+                        param.getNameAsString(), annot));
                 }
             }
         });
     }
 
-    private static LabeledParserRuleContext getOwnershipContext(String varName,
+    private static List<JmlContract> contractsOf(Node method) {
+        if (method instanceof NodeWithContracts<?> carrier) {
+            return new ArrayList<>(carrier.getContracts());
+        }
+        return new ArrayList<>();
+    }
+
+    private static JmlClause getOwnershipClause(String clauseKind, String varName,
             AnnotationExpr annot) {
         String fstring = switch (annot.getNameAsString()) {
             case "Rep" -> "%1$s != null ==> this == \\dl_owner(%1$s)";
@@ -113,7 +114,7 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
 
         assert fstring != null : "only the annotations Rep, Peer or Dom have an ownership context!";
         String expr = String.format(fstring, varName);
-        return new LabeledParserRuleContext(JmlFacade.parseExpr(expr));
+        return JmlFacade.parseClause(clauseKind + " (" + expr + ");");
     }
 
     private static AnnotationExpr filterAnnots(NodeList<AnnotationExpr> annots, String[] allowed) {

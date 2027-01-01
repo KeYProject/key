@@ -6,8 +6,8 @@ package de.uka.ilkd.key.speclang.jml.pretranslation;
 
 import java.util.List;
 
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
 
 import org.key_project.util.collection.ImmutableList;
 
@@ -26,7 +26,7 @@ class TextualJMLSpecCaseTest {
         TextualJMLSpecCase specCase =
             new TextualJMLSpecCase(ImmutableList.of(), Behavior.NORMAL_BEHAVIOR);
         specCase.addClause(TextualJMLSpecCase.ClauseHd.ENSURES,
-            new LabeledParserRuleContext(JmlFacade.parseExpr(name + " == 1")));
+            new JmlAst(JmlFacade.parseExpr(name + " == 1")));
         specCase.setParameterNames(ImmutableList.of(name));
         return specCase;
     }

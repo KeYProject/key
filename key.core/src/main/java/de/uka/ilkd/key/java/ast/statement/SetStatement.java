@@ -7,7 +7,8 @@ package de.uka.ilkd.key.java.ast.statement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
-import de.uka.ilkd.key.nparser.KeyAst.SetStatementContext;
+
+import com.github.javaparser.ast.expr.AssignExpr;
 
 
 
@@ -30,29 +31,37 @@ public class SetStatement extends JavaStatement {
     public static int INDEX_VALUE = 1;
 
     /**
-     * The parser context of the statement produced during parsing.
+     * The assignment performed by this statement.
      */
-    private final SetStatementContext context;
-
-    /** Constructor used in recoderext */
-    public SetStatement(SetStatementContext context, PositionInfo positionInfo) {
-        super(positionInfo);
-        this.context = context;
-    }
-
-    /** Constructor used when cloning */
-    public SetStatement(SetStatement copyFrom) {
-        this(copyFrom.context, copyFrom.getPositionInfo());
-    }
-
+    private final AssignExpr assignment;
 
     /**
-     * Removes the attached parser context from this set statement
+     * Creates a set statement for the given assignment.
      *
-     * @return the parser context that was attached
+     * @param assignment the assignment
+     * @param positionInfo the source position
      */
-    public SetStatementContext getParserContext() {
-        return context;
+    public SetStatement(AssignExpr assignment, PositionInfo positionInfo) {
+        super(positionInfo);
+        this.assignment = assignment;
+    }
+
+    /**
+     * Constructor used when cloning.
+     *
+     * @param copyFrom the statement to copy
+     */
+    public SetStatement(SetStatement copyFrom) {
+        this(copyFrom.assignment, copyFrom.getPositionInfo());
+    }
+
+    /**
+     * Returns the assignment performed by this statement.
+     *
+     * @return the assignment
+     */
+    public AssignExpr getAssignment() {
+        return assignment;
     }
 
 

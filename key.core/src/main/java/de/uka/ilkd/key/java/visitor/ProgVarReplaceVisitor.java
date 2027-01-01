@@ -24,7 +24,6 @@ import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.VariableNamer;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.proof.OpReplacer;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.speclang.*;
 import de.uka.ilkd.key.speclang.jml.translation.ProgramVariableCollection;
 import de.uka.ilkd.key.util.InfFlowSpec;
@@ -33,6 +32,7 @@ import de.uka.ilkd.key.util.MiscTools;
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.UpdateableOperator;
 import org.key_project.util.ExtList;
+import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
@@ -235,66 +235,70 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
     @Override
     public void performActionOnBlockContract(final StatementBlock oldBlock,
             final StatementBlock newBlock) {
-        ImmutableSet<BlockContract> oldContracts =
-            services.getSpecificationRepository().getBlockContracts(oldBlock);
-        for (BlockContract oldContract : oldContracts) {
-            BlockContract newContract =
-                createNewBlockContract(oldContract, newBlock, !oldBlock.equals(newBlock));
-
-            if (newContract != oldContract) {
-                if (oldBlock.equals(newBlock)) {
-                    services.getSpecificationRepository().removeBlockContract(oldContract);
-                }
-                services.getSpecificationRepository().addBlockContract(newContract);
-            }
+        // The block contracts are attached to the block node; rebuild the set for the new
+        // block, replacing the contracts whose terms changed.
+        var specs = services.getSpecificationStore();
+        ImmutableSet<BlockContract> result = DefaultImmutableSet.nil();
+        for (BlockContract oldContract : specs.getBlockContracts(oldBlock)) {
+            result = result.add(
+                createNewBlockContract(oldContract, newBlock, !oldBlock.equals(newBlock)));
         }
+        specs.setBlockContracts(newBlock, result);
     }
 
     @Override
     public void performActionOnLoopContract(final StatementBlock oldBlock,
             final StatementBlock newBlock) {
-        ImmutableSet<LoopContract> oldContracts =
-            services.getSpecificationRepository().getLoopContracts(oldBlock);
-        for (LoopContract oldContract : oldContracts) {
-            LoopContract newContract =
-                createNewLoopContract(oldContract, newBlock, !oldBlock.equals(newBlock));
-
-            if (newContract != oldContract) {
-                if (oldBlock.equals(newBlock)) {
-                    services.getSpecificationRepository().removeLoopContract(oldContract);
-                }
-                services.getSpecificationRepository().addLoopContract(newContract);
-            }
+        // The on-block loop contracts are attached to the block node; rebuild the set for the
+        // new block, replacing the contracts whose terms changed.
+        var specs = services.getSpecificationStore();
+        ImmutableSet<LoopContract> result = DefaultImmutableSet.nil();
+        for (LoopContract oldContract : specs.getLoopContracts(oldBlock)) {
+            result = result.add(
+                createNewLoopContract(oldContract, newBlock, !oldBlock.equals(newBlock)));
         }
+        specs.setLoopContracts(newBlock, result);
     }
 
     @Override
     public void performActionOnLoopContract(final LoopStatement oldLoop,
             final LoopStatement newLoop) {
-        ImmutableSet<LoopContract> oldContracts =
-            services.getSpecificationRepository().getLoopContracts(oldLoop);
+        // Loop contracts on loops are attached to the loop node. As in the old repository-based
+        // code, every contract of the old loop is (re-)registered on the new loop; a contract
+        // whose terms did not change is added again (which is a no-op on the immutable set unless
+        // it was displaced by a changed copy).
+        var specs = services.getSpecificationStore();
+        ImmutableSet<LoopContract> oldContracts = specs.getLoopContracts(oldLoop);
         for (LoopContract oldContract : oldContracts) {
-            services.getSpecificationRepository().addLoopContract(
+            specs.addLoopContract(newLoop,
                 createNewLoopContract(oldContract, newLoop, !oldLoop.equals(newLoop)));
         }
     }
 
     @Override
     public void performActionOnMergeContract(MergeContract oldContract) {
-        services.getSpecificationRepository()
-                .removeMergeContracts(oldContract.getMergePointStatement());
-        services.getSpecificationRepository().addMergeContract(
-            createNewMergeContract(oldContract, oldContract.getMergePointStatement(), false));
+        MergePointStatement mps = oldContract.getMergePointStatement();
+        // Atomic replacement: the former removeMergeContracts() + addMergeContract() sequence
+        // left a window in which concurrent readers (parallel prover) could observe an empty
+        // merge contract set.
+        services.getSpecificationStore().setMergeContracts(mps,
+            ImmutableSet.singleton(createNewMergeContract(oldContract, mps, false)));
     }
 
     @Override
     protected void performActionOnMergeContract(MergePointStatement oldMps,
             MergePointStatement newMps) {
-        ImmutableSet<MergeContract> oldContracts =
-            services.getSpecificationRepository().getMergeContracts(oldMps);
-        services.getSpecificationRepository().removeMergeContracts(oldMps);
-        oldContracts.forEach(c -> services.getSpecificationRepository()
-                .addMergeContract(createNewMergeContract(c, newMps, !oldMps.equals(newMps))));
+        var specs = services.getSpecificationStore();
+        ImmutableSet<MergeContract> oldContracts = specs.getMergeContracts(oldMps);
+        ImmutableSet<MergeContract> newContracts = DefaultImmutableSet.nil();
+        for (MergeContract c : oldContracts) {
+            newContracts = newContracts
+                    .add(createNewMergeContract(c, newMps, !oldMps.equals(newMps)));
+        }
+        if (oldMps != newMps) {
+            specs.removeMergeContracts(oldMps);
+        }
+        specs.setMergeContracts(newMps, newContracts);
     }
 
     private MergeContract createNewMergeContract(final MergeContract oldContract,
@@ -538,7 +542,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
     @Override
     public void performActionOnLoopInvariant(LoopStatement oldLoop, LoopStatement newLoop) {
         final TermBuilder tb = services.getTermBuilder();
-        LoopSpecification inv = services.getSpecificationRepository().getLoopSpec(oldLoop);
+        LoopSpecification inv = services.getSpecificationStore().getLoopInvariant(oldLoop);
         if (inv == null) {
             return;
         }
@@ -600,7 +604,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         LoopSpecification newInv = inv.create(newLoop, newInvariants, newFreeInvariants, newMods,
             newFreeMods, newInfFlowSpecs, newVariant, newSelfTerm, newLocalIns, newLocalOuts,
             atPres);
-        services.getSpecificationRepository().addLoopInvariant(newInv);
+        services.getSpecificationStore().setLoopInvariant(newLoop, newInv);
     }
 
     @Override
@@ -614,8 +618,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
     }
 
     public <T extends Statement> void handleJmlStatements(T x, Function<T, T> cloner) {
-        var spec = Objects.requireNonNull(
-            services.getSpecificationRepository().getStatementSpec(x));
+        var spec = Objects.requireNonNull(services.getSpecificationStore().getStatementSpec(x));
 
         ProgramVariableCollection vars = spec.vars();
         Map<LocationVariable, JTerm> atPres = vars.atPres;
@@ -643,10 +646,10 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
 
 
         var newTerms = spec.terms().map(this::replaceVariablesInTerm);
-        var newSpec = new SpecificationRepository.JmlStatementSpec(newVars, newTerms);
+        var newSpec = new JmlStatementSpec(newVars, newTerms);
 
         var c = cloner.apply(x);
-        services.getSpecificationRepository().addStatementSpec(c, newSpec);
+        services.getSpecificationStore().setStatementSpec(c, newSpec);
 
         /*
          * if (!newAtPres.equals(vars.atPres)) {

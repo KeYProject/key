@@ -17,8 +17,6 @@ import de.uka.ilkd.key.rule.TacletForTests;
 
 import org.key_project.util.collection.ImmutableList;
 
-import org.antlr.v4.runtime.CommonTokenStream;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -52,13 +50,9 @@ public class ExpressionTranslatorTest {
         LocationVariable self = new LocationVariable(new ProgramElementName("self"), tRef);
         LocationVariable result = new LocationVariable(new ProgramElementName("result"), tRef);
         LocationVariable exc = new LocationVariable(new ProgramElementName("exc"), tRef);
-        JmlLexer lexer = JmlFacade.createLexer(expr);
-        lexer._mode = JmlLexer.expr;
-        JmlParser parser = new JmlParser(new CommonTokenStream(lexer));
-        JmlParser.ExpressionContext ctx = parser.expressionEOF().expression();
-        Assertions.assertEquals(0, parser.getNumberOfSyntaxErrors());
-        Translator et = new Translator(services, kjt, null, self, SpecMathMode.defaultMode(),
+        var ctx = JmlFacade.parseExpr(expr);
+        JmlAstTranslator et = new JmlAstTranslator(services, kjt, self, SpecMathMode.defaultMode(),
             ImmutableList.nil(), result, exc, new HashMap<>(), new HashMap<>());
-        LOGGER.debug("{}", ctx.accept(et));
+        LOGGER.debug("{}", et.interpret(new JmlAst(ctx)));
     }
 }

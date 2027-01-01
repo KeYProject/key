@@ -22,7 +22,6 @@ import static org.key_project.util.java.StringUtil.trim;
 
 /// Evaluates expression inside of proof script to their appropriate type.
 ///
-/// - [JmlParser.ExpressionContext]: [Term]
 /// - [SeqContext]: [Sequent]
 /// - [Boolean_literalContext]: [Boolean]
 /// - [IntegerContext]: [Integer]

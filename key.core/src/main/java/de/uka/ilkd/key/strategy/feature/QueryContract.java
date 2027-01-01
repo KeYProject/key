@@ -85,8 +85,8 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
             }
         }
         boolean determinesResult = false;
-        for (Contract contract : services.getSpecificationRepository()
-                .getContracts(query.getContainerType(), query)) {
+        for (Contract contract : services.getJavaInfo().getContracts(query.getContainerType(),
+            query)) {
             if (contract instanceof InformationFlowContract infFlow
                     && infFlow.getResult() != null) {
                 for (InfFlowSpec spec : infFlow.getInfFlowSpecs()) {
@@ -153,9 +153,9 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
     private static List<FunctionalOperationContract> contracts(IProgramMethod method,
             Services services) {
         final List<FunctionalOperationContract> result = new ArrayList<>();
-        for (FunctionalOperationContract contract : services.getSpecificationRepository()
-                .getOperationContracts(method.getContainerType(), method,
-                    JModality.JavaModalityKind.DIA)) {
+        for (FunctionalOperationContract contract : services.getJavaInfo().getOperationContracts(
+            method.getContainerType(), method,
+            JModality.JavaModalityKind.DIA)) {
             if (services.getProof().mgt().isContractApplicable(contract)) {
                 result.add(contract);
             }
