@@ -616,6 +616,13 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
      * Java declaration.
      */
     private static void annotateAsJmlField(FieldDeclaration field) {
+        // JMLtk also represents class level statements such as ``set g = 42;`` as a
+        // JmlFieldDeclaration, with the statement keyword as a bogus type and no JML modifier.
+        // Such a pseudo field is not a ghost field and must keep its old conversion path.
+        if (!field.getVariables().isEmpty()
+                && "set".equals(field.getVariables().get(0).getType().asString())) {
+            return;
+        }
         if (!field.hasModifier(Modifier.DefaultKeyword.JML_GHOST)
                 && !field.hasModifier(Modifier.DefaultKeyword.JML_MODEL)) {
             field.addModifier(Modifier.DefaultKeyword.JML_GHOST);

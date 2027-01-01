@@ -1334,9 +1334,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     @Override
     public Object visit(JmlFieldDeclaration n, Void arg) {
         // Ghost/model field: annotate the contained FieldDeclaration as a JML field and convert
-        // it.
+        // it. JMLtk represents class level statements such as ``set g = 42;`` as a wrapper with
+        // the keyword as bogus type; those are not ghost fields.
         var declaration = n.getDecl();
-        if (!declaration.hasModifier(JML_GHOST) && !declaration.hasModifier(JML_MODEL)) {
+        boolean isClassLevelStatement = !declaration.getVariables().isEmpty()
+                && "set".equals(declaration.getVariables().get(0).getType().asString());
+        if (!isClassLevelStatement && !declaration.hasModifier(JML_GHOST)
+                && !declaration.hasModifier(JML_MODEL)) {
             declaration.addModifier(JML_GHOST);
         }
         return accept(declaration);

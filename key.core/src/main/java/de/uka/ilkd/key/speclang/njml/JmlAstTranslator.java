@@ -445,7 +445,7 @@ class JmlAstTranslator {
             return visitThis(e);
         }
         if (expr instanceof SuperExpr e) {
-            raiseError(e, "\"super\" is currently not supported");
+            return visitSuper(e);
         }
         if (expr instanceof BooleanLiteralExpr e) {
             return new SLExpression(e.getValue() ? tb.tt() : tb.ff());
@@ -611,6 +611,40 @@ class JmlAstTranslator {
             return new SLExpression(instance, type);
         }
         return new SLExpression(tb.var(selfVar), selfVar.getKeYJavaType());
+    }
+
+    private SLExpression visitSuper(SuperExpr e) {
+        if (selfVar == null) {
+            raiseError(e, "Cannot access \"super\" in a static context!");
+        }
+        final KeYJavaType selfType = selfVar.getKeYJavaType();
+        if (e.getTypeName().isEmpty()) {
+            KeYJavaType superType = javaInfo.getSuperclass(selfType);
+            if (superType == null) {
+                raiseError(e, "%s has no superclass.", selfType.getFullName());
+            }
+            return new SLExpression(tb.var(selfVar), superType);
+        }
+        final String typeName = e.getTypeName().get().asString();
+        final KeYJavaType enclosing =
+            javaInfo.getTypeByClassName(typeName, containerType);
+        if (enclosing == null) {
+            raiseError(e, "Unknown enclosing class in \"%s.super\".", typeName);
+        }
+        if (javaInfo.isInterface(enclosing)) {
+            return new SLExpression(tb.var(selfVar), enclosing);
+        }
+        final JTerm instance = javaInfo.enclosingClasses().instance(tb.var(selfVar), selfType,
+            enclosing);
+        if (instance == null) {
+            raiseError(e, "%s.super: %s is neither the class %s nor a class that encloses it.",
+                typeName, typeName, selfType.getFullName());
+        }
+        final KeYJavaType superType = javaInfo.getSuperclass(enclosing);
+        if (superType == null) {
+            raiseError(e, "%s has no superclass.", typeName);
+        }
+        return new SLExpression(instance, superType);
     }
 
     private SLExpression visitName(NameExpr e) {
@@ -1961,6 +1995,9 @@ class JmlAstTranslator {
         }
         if (expr instanceof ThisExpr) {
             return "this";
+        }
+        if (expr instanceof SuperExpr) {
+            return "super";
         }
         return expr.toString();
     }
