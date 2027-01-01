@@ -80,8 +80,10 @@ class PromptResolverJailTest {
     void relativeTraversalOutsideTheJailIsNotRead(@TempDir Path outside) throws Exception {
         Path secret = outside.resolve("secret.txt");
         Files.writeString(secret, "TOP-SECRET-CONTENT");
-        String relative = Path.of("").toAbsolutePath().relativize(secret.toAbsolutePath())
-                .toString().replace('\\', '/');
+        var cwd = Path.of("").toAbsolutePath();
+        Assumptions.assumeTrue(java.util.Objects.equals(cwd.getRoot(), secret.getRoot()),
+            "cannot express a relative path across file system roots");
+        String relative = cwd.relativize(secret.toAbsolutePath()).toString().replace('\\', '/');
 
         PromptResolver.Result r =
             PromptResolver.resolve("look at @" + relative, session, ctx());

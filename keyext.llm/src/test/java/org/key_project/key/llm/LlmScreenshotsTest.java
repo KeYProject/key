@@ -17,7 +17,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
-import de.uka.ilkd.key.core.Main;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.WindowUserInterfaceControl;
 import de.uka.ilkd.key.gui.docking.DockingHelper;
@@ -26,6 +25,7 @@ import de.uka.ilkd.key.gui.settings.SettingsManager;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.gui.settings.SettingsUi;
 import de.uka.ilkd.key.proof.init.JavaProfile;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.key_project.ui.util.SwingUtil;
 
@@ -71,7 +71,6 @@ class LlmScreenshotsTest {
         // created, which happens while the dialog is built below
         LlmSettings.INSTANCE.setAuthToken("your-auth-token");
 
-        // Main.main would normally derive the working directory from the command line
         setWorkingDir(tacletops.toAbsolutePath().getParent());
         // the last argument keeps the main window hidden: everything is painted off-screen
         var env = WindowUserInterfaceControl.loadInMainWindow(JavaProfile.getDefaultInstance(),
@@ -244,13 +243,9 @@ class LlmScreenshotsTest {
         LOGGER.info("wrote {} ({}x{})", file, image.getWidth(), image.getHeight());
     }
 
-    /**
-     * Sets the {@link Main} working directory, which {@code Main.main} would normally derive from
-     * the command line arguments before the main window is constructed.
-     */
-    private static void setWorkingDir(Path dir) throws Exception {
-        var field = Main.class.getDeclaredField("workingDir");
-        field.setAccessible(true);
-        field.set(null, dir);
+    /** Sets the initial directory of the KeY file choosers (the general settings' last path). */
+    private static void setWorkingDir(Path dir) {
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
+                .setLastUsedPath(dir.toFile());
     }
 }

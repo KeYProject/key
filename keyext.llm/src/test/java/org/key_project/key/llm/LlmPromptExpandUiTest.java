@@ -14,11 +14,11 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.SwingUtilities;
 
-import de.uka.ilkd.key.core.Main;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.WindowUserInterfaceControl;
 import de.uka.ilkd.key.gui.docking.DockingHelper;
 import de.uka.ilkd.key.proof.init.JavaProfile;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.key_project.ui.util.SwingUtil;
 
@@ -119,9 +119,9 @@ class LlmPromptExpandUiTest {
         return result.get();
     }
 
-    private static void setWorkingDir(Path dir) throws Exception {
-        var field = Main.class.getDeclaredField("workingDir");
-        field.setAccessible(true);
-        field.set(null, dir);
+    /** Sets the initial directory of the KeY file choosers (the general settings' last path). */
+    private static void setWorkingDir(Path dir) {
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
+                .setLastUsedPath(dir.toFile());
     }
 }
