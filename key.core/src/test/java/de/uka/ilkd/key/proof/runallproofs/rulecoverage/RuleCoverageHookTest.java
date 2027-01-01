@@ -19,6 +19,7 @@ import de.uka.ilkd.key.proof.runallproofs.proofcollection.ForkMode;
 import de.uka.ilkd.key.proof.runallproofs.proofcollection.ProofCollectionSettings;
 import de.uka.ilkd.key.proof.runallproofs.proofcollection.TestFile;
 import de.uka.ilkd.key.proof.runallproofs.proofcollection.TestProperty;
+import de.uka.ilkd.key.settings.ProofSettings;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,17 +35,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RuleCoverageHookTest {
     private String previousDir;
     private String previousTask;
+    private String previousSettings;
 
     @BeforeEach
     void saveSystemProperties() {
         previousDir = System.getProperty(RuleCoverageRecorder.DIR_PROPERTY);
         previousTask = System.getProperty(RuleCoverageRecorder.TASK_PROPERTY);
+        previousSettings = ProofSettings.DEFAULT_SETTINGS.settingsToString();
     }
 
     @AfterEach
     void restoreSystemProperties() {
         restore(RuleCoverageRecorder.DIR_PROPERTY, previousDir);
         restore(RuleCoverageRecorder.TASK_PROPERTY, previousTask);
+        ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(previousSettings);
     }
 
     private static void restore(String property, String value) {
