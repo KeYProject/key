@@ -1,4 +1,5 @@
-def rapTasks = ['testRAP', 'testRunAllFunProofs', 'testRunAllInfProofs', 'testRunAllWdProofs'] as Set
+def rapTasks = ['testRAP', 'testRunAllFunProofs', 'testRunAllInfProofs', 'testRunAllWdProofs',
+                'testProveRules'] as Set
 
 subprojects {
     tasks.withType(Test).configureEach {

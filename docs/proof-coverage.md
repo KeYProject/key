@@ -29,10 +29,11 @@ With no exec data yet it writes an empty report without failing.
 
 ## Taclet and Built-in Rule Coverage
 
-Enable rule coverage with `-DruleCoverage=true`. Every proved `.key` file records one JSON
-fragment (per proof) containing applied taclet/built-in rule counts and the rule universe of its
-proof environment. Each RAP task cleans its fragment directory
-(`<module>/build/rulecoverage/<task>/`) before running.
+Enable rule coverage with `-DruleCoverage=true`. Every proved `.key` file (and every taclet proof
+in `testProveRules`) records one JSON fragment containing applied taclet/built-in rule counts and
+the rule universe of its proof environment. Each covered task (`testRAP`,
+`testRunAllFunProofs`, `testRunAllInfProofs`, `testRunAllWdProofs`, `testProveRules`) cleans its
+fragment directory (`<module>/build/rulecoverage/<task>/`) before running.
 
 Rule coverage has a separate root task `:ruleCoverageReport` that is **not** wired as an
 automatic finalizer; invoke it manually after one or more RAP runs with the same flag:
