@@ -6,8 +6,9 @@ of CI and neither changes proof results or RAP pass/fail semantics.
 ## JaCoCo Code Coverage
 
 Enable JaCoCo with `-DjacocoEnabled=true`. When enabled, the RAP proof tasks
-(`testRAP`, `testRunAllFunProofs`, `testRunAllInfProofs`, `testRunAllWdProofs`) instrument both
-their Gradle test JVM and the forked proof JVMs started by `ForkedTestFileRunner`. Each task
+(`testRAP`, `testRunAllFunProofs`, `testRunAllInfProofs`, `testRunAllWdProofs`, `testProveRules`)
+instrument both their Gradle test JVM and the forked proof JVMs started by
+`ForkedTestFileRunner`. Each task
 cleans its own RAP exec data (the task exec file and the `build/jacoco/rap/forked/<task>/`
 directory with per-child-JVM exec files) before running, so repeated or partial runs never mix
 stale data.

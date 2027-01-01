@@ -5,7 +5,8 @@ jacoco {
     toolVersion = '0.8.15'
 }
 
-def rapTasks = ['testRAP', 'testRunAllFunProofs', 'testRunAllInfProofs', 'testRunAllWdProofs'] as Set
+def rapTasks = ['testRAP', 'testRunAllFunProofs', 'testRunAllInfProofs', 'testRunAllWdProofs',
+                'testProveRules'] as Set
 
 subprojects {
     apply plugin: 'jacoco'
