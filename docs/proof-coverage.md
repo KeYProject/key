@@ -3,6 +3,15 @@
 Two opt-in reports are available for the run-all-proofs (RAP) regression suites. Neither is part
 of CI and neither changes proof results or RAP pass/fail semantics.
 
+## CI artifacts
+
+In the GitHub `Tests` workflow, the integration-test legs for `testProveRules`,
+`testRunAllFunProofs`, `testRunAllInfProofs`, and `testRunAllWdProofs` run with
+`-DjacocoEnabled=true -DruleCoverage=true` and upload their per-task coverage data as artifacts.
+A `coverage-report` job downloads those artifacts, runs `:jacocoRapReport` and
+`:ruleCoverageReport`, and uploads the combined reports as the `combined-coverage-report`
+artifact (`build/reports/jacoco/rap/` and `build/reports/rulecoverage/`).
+
 ## JaCoCo Code Coverage
 
 Enable JaCoCo with `-DjacocoEnabled=true`. When enabled, the RAP proof tasks
