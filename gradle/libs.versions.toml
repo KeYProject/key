@@ -27,7 +27,7 @@ jmltk = "1.0.2"
 truth = "1.4.5"
 
 # UI and CLI
-flatlaf = "3.8"
+flatlaf = "3.8.1"
 miglayout = "11.5.3"
 picocli = "4.7.7"
 docking-frames = "1.1.3p1"
