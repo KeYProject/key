@@ -82,7 +82,7 @@ public class AstCopyConstructorTest {
         assertSame(secondThen, copy.getThen().getBody());
         assertNull(copy.getElse());
         assertSame(position, copy.getPositionInfo());
-        assertSame(comment, copy.getComments()[0]);
+        assertSame(comment, copy.getComments().get(0));
     }
 
     @Test
@@ -99,7 +99,7 @@ public class AstCopyConstructorTest {
 
         assertEquals(2, copy.getBody().size());
         assertSame(position, copy.getPositionInfo());
-        assertSame(comment, copy.getComments()[0]);
+        assertSame(comment, copy.getComments().get(0));
         assertEquals(1, copy.getAttachedJml().size());
         assertSame(construct, copy.getAttachedJml().head());
         assertEquals(source.getPrefixLength(), copy.getPrefixLength());

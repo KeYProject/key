@@ -84,7 +84,7 @@ public final class BinaryAssignment extends Operator
      */
     public BinaryAssignment(BinaryAssignment source, BinaryAssignmentKind kind, Expression target,
             Expression expr) {
-        this(source.getPositionInfo(), List.of(source.getComments()), kind, target, expr);
+        this(source.getPositionInfo(), source.getComments().toList(), kind, target, expr);
     }
 
     @Override

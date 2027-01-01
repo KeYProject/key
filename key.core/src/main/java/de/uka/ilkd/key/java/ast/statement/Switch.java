@@ -85,7 +85,7 @@ public class Switch extends BranchStatement
      * @param branches the new branches
      */
     public Switch(Switch source, Expression expr, ImmutableList<Branch> branches) {
-        this(source.getPositionInfo(), List.of(source.getComments()), expr, branches);
+        this(source.getPositionInfo(), source.getComments().toList(), expr, branches);
     }
 
 

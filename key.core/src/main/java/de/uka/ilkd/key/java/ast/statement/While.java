@@ -64,7 +64,7 @@ public class While extends LoopStatement {
      * @param body the new body
      */
     public While(While source, Guard guard, Statement body) {
-        super(source.getPositionInfo(), List.of(source.getComments()), null, null, guard, body,
+        super(source.getPositionInfo(), source.getComments().toList(), null, null, guard, body,
             source.getAttachedJml());
     }
 

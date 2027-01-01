@@ -64,7 +64,7 @@ public class LogicFunctionalOperator extends Operator
      */
     public LogicFunctionalOperator(LogicFunctionalOperator source, LogicFunction function,
             ImmutableList<Expression> args) {
-        this(source.getPositionInfo(), List.of(source.getComments()), function, args);
+        this(source.getPositionInfo(), source.getComments().toList(), function, args);
     }
 
     public enum LogicFunction {

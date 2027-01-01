@@ -80,7 +80,7 @@ public class Case extends BranchImp implements ExpressionContainer {
      * @param body the new case body
      */
     public Case(Case source, @Nullable Expression expression, ImmutableList<Statement> body) {
-        this(expression, body, source.getPositionInfo(), List.of(source.getComments()));
+        this(expression, body, source.getPositionInfo(), source.getComments().toList());
     }
 
     /**

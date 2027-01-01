@@ -148,8 +148,8 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
 
 
     @Override
-    public Comment[] getComments() {
-        return new Comment[0];
+    public ImmutableList<Comment> getComments() {
+        return ImmutableList.nil();
     }
 
 

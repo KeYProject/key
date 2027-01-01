@@ -70,7 +70,7 @@ public class Catch extends BranchImp implements ParameterContainer, VariableScop
      */
     public Catch(Catch source, @Nullable ParameterDeclaration param,
             @Nullable StatementBlock body) {
-        this(source.getPositionInfo(), List.of(source.getComments()), param, body);
+        this(source.getPositionInfo(), source.getComments().toList(), param, body);
     }
 
     public SourceElement getLastElement() {

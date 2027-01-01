@@ -109,7 +109,7 @@ public class SynchronizedBlock extends JavaStatement
      */
     public SynchronizedBlock(SynchronizedBlock source, PositionInfo position, Expression expr,
             StatementBlock body) {
-        super(position, List.of(source.getComments()));
+        super(position, source.getComments().toList());
         this.expression = expr;
         this.body = body;
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);

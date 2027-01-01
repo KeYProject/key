@@ -27,14 +27,13 @@ import org.key_project.util.parsing.Position;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Guards that Java AST nodes are immutable: all state fields are final, no public void setters
- * exist, and comment arrays cannot mutate the AST through their input or output.
+ * Guards that Java AST nodes are immutable: all state fields are final and non-array, no public
+ * void setters exist, and comments cannot mutate the AST through their input or output.
  */
 public class AstImmutabilityTest {
 
@@ -47,6 +46,20 @@ public class AstImmutabilityTest {
                 }
                 assertTrue(Modifier.isFinal(field.getModifiers()),
                     () -> "AST field must be final: " + type.getName() + "." + field.getName());
+            }
+        }
+    }
+
+    @Test
+    void astFieldsAreNotArrays() {
+        for (Class<?> type : astClasses()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) {
+                    continue;
+                }
+                assertTrue(!field.getType().isArray(),
+                    () -> "AST field must not be an array: " + type.getName() + "."
+                        + field.getName());
             }
         }
     }
@@ -75,28 +88,18 @@ public class AstImmutabilityTest {
         Comment[] input = { first };
         ProgramElementName name = new ProgramElementName("name", input);
         input[0] = second;
-        assertSame(first, name.getComments()[0]);
-
-        Comment[] returnedByName = name.getComments();
-        assertNotSame(returnedByName, name.getComments());
-        returnedByName[0] = second;
-        assertSame(first, name.getComments()[0]);
+        assertEquals(List.of(first), name.getComments().toList());
 
         List<Comment> comments = new ArrayList<>();
         comments.add(first);
         Then then = new Then(PositionInfo.UNDEFINED, comments, new EmptyStatement());
         comments.clear();
-        assertArrayEquals(new Comment[] { first }, then.getComments());
-
-        Comment[] returnedByNode = then.getComments();
-        assertNotSame(returnedByNode, then.getComments());
-        returnedByNode[0] = second;
-        assertArrayEquals(new Comment[] { first }, then.getComments());
+        assertEquals(List.of(first), then.getComments().toList());
 
         PositionInfo position = new PositionInfo(Position.UNDEFINED, Position.UNDEFINED);
         EmptyStatement empty = new EmptyStatement(position, List.of(first));
         assertSame(position, empty.getPositionInfo());
-        assertArrayEquals(new Comment[] { first }, empty.getComments());
+        assertEquals(List.of(first), empty.getComments().toList());
     }
 
     private static List<Class<?>> astClasses() {

@@ -95,7 +95,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     protected List<Comment> commentsOf(ProgramElement x) {
-        return List.of(x.getComments());
+        return x.getComments().toList();
     }
 
     protected List<TextualJMLConstruct> attachedJmlOf(ProgramElement x) {

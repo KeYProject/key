@@ -91,7 +91,7 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
      */
     public ArrayReference(ArrayReference source, @Nullable ReferencePrefix prefix,
             ImmutableList<Expression> inits) {
-        this(source.getPositionInfo(), List.of(source.getComments()), prefix, inits);
+        this(source.getPositionInfo(), source.getComments().toList(), prefix, inits);
     }
 
     /**

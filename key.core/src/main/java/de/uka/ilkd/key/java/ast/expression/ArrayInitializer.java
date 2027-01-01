@@ -58,7 +58,7 @@ public class ArrayInitializer extends JavaNonTerminalProgramElement
      * @param children the new expressions
      */
     public ArrayInitializer(ArrayInitializer source, ImmutableList<Expression> children) {
-        this(source.getPositionInfo(), List.of(source.getComments()), children, source.kjt);
+        this(source.getPositionInfo(), source.getComments().toList(), children, source.kjt);
     }
 
     /**
@@ -71,7 +71,7 @@ public class ArrayInitializer extends JavaNonTerminalProgramElement
      */
     public ArrayInitializer(ArrayInitializer source, ImmutableList<Expression> children,
             KeYJavaType kjt) {
-        this(source.getPositionInfo(), List.of(source.getComments()), children, kjt);
+        this(source.getPositionInfo(), source.getComments().toList(), children, kjt);
     }
 
 

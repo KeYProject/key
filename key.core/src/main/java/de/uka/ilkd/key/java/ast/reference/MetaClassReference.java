@@ -56,7 +56,7 @@ public class MetaClassReference extends JavaNonTerminalProgramElement
      * @param reference the new type reference
      */
     public MetaClassReference(MetaClassReference source, TypeReference reference) {
-        this(source.getPositionInfo(), List.of(source.getComments()), reference);
+        this(source.getPositionInfo(), source.getComments().toList(), reference);
     }
 
     /**

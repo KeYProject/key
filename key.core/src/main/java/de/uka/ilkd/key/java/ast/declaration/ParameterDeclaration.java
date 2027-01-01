@@ -109,7 +109,7 @@ public class ParameterDeclaration extends VariableDeclaration {
      */
     public ParameterDeclaration(ParameterDeclaration source, ImmutableList<Modifier> mods,
             TypeReference type, ImmutableList<VariableSpecification> specs) {
-        this(specs, source.getPositionInfo(), List.of(source.getComments()), mods, type,
+        this(specs, source.getPositionInfo(), source.getComments().toList(), mods, type,
             source.parentIsInterfaceDeclaration, source.varArgParameter);
     }
 

@@ -51,7 +51,7 @@ public final class UnaryOperator extends Operator
      * @param child the new operand
      */
     public UnaryOperator(UnaryOperator source, UnaryOperatorKind kind, Expression child) {
-        this(source.getPositionInfo(), List.of(source.getComments()), kind, child);
+        this(source.getPositionInfo(), source.getComments().toList(), kind, child);
     }
 
     public UnaryOperatorKind getKind() {

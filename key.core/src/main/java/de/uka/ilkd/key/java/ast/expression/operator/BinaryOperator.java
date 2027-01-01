@@ -52,7 +52,7 @@ public final class BinaryOperator extends Operator
      */
     public BinaryOperator(BinaryOperator source, BinaryOperatorKind binaryOperatorKind,
             Expression lhs, Expression rhs) {
-        this(source.getPositionInfo(), List.of(source.getComments()), binaryOperatorKind, lhs,
+        this(source.getPositionInfo(), source.getComments().toList(), binaryOperatorKind, lhs,
             rhs);
     }
 

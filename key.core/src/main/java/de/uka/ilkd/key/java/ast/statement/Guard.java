@@ -31,7 +31,7 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
      * @param expression the new guard expression
      */
     public Guard(Guard source, Expression expression) {
-        this(source.getPositionInfo(), List.of(source.getComments()), expression);
+        this(source.getPositionInfo(), source.getComments().toList(), expression);
     }
 
     public Expression getExpression() {

@@ -96,7 +96,7 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
      * @param body the new body statements
      */
     public StatementBlock(StatementBlock source, ImmutableList<? extends Statement> body) {
-        this(source.getPositionInfo(), List.of(source.getComments()), body,
+        this(source.getPositionInfo(), source.getComments().toList(), body,
             source.getAttachedJml());
     }
 

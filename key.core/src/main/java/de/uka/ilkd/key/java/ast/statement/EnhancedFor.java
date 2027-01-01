@@ -51,7 +51,7 @@ public class EnhancedFor extends LoopStatement implements VariableScope {
      * @param body the new body
      */
     public EnhancedFor(EnhancedFor source, ILoopInit inits, IGuard guard, Statement body) {
-        super(source.getPositionInfo(), List.of(source.getComments()), inits, null, guard, body,
+        super(source.getPositionInfo(), source.getComments().toList(), inits, null, guard, body,
             source.getAttachedJml());
     }
 

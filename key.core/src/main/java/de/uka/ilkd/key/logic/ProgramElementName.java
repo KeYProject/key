@@ -12,6 +12,7 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
 import org.key_project.logic.Name;
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import org.slf4j.Logger;
@@ -27,7 +28,7 @@ public class ProgramElementName extends Name
     private final String qualifierString;
     private final String shortName;
     private final NameCreationInfo creationInfo;
-    private final Comment[] comments;
+    private final ImmutableList<Comment> comments;
 
     /**
      * create a new name
@@ -39,7 +40,7 @@ public class ProgramElementName extends Name
         this.qualifierString = "";
         this.shortName = name.intern();
         this.creationInfo = null;
-        comments = new Comment[0];
+        comments = ImmutableList.nil();
     }
 
     /**
@@ -52,7 +53,7 @@ public class ProgramElementName extends Name
         this.qualifierString = "";
         this.shortName = name.intern();
         this.creationInfo = null;
-        comments = c == null ? new Comment[0] : c.clone();
+        comments = c == null ? ImmutableList.nil() : ImmutableList.fromArray(c);
     }
 
     public ProgramElementName(String name, NameCreationInfo creationInfo) {
@@ -60,7 +61,7 @@ public class ProgramElementName extends Name
         this.qualifierString = "";
         this.shortName = name.intern();
         this.creationInfo = creationInfo;
-        comments = new Comment[0];
+        comments = ImmutableList.nil();
     }
 
     public ProgramElementName(String name, NameCreationInfo creationInfo, Comment[] c) {
@@ -68,7 +69,7 @@ public class ProgramElementName extends Name
         this.qualifierString = "";
         this.shortName = name.intern();
         this.creationInfo = creationInfo;
-        comments = c == null ? new Comment[0] : c.clone();
+        comments = c == null ? ImmutableList.nil() : ImmutableList.fromArray(c);
     }
 
     public ProgramElementName(String n, String q) {
@@ -78,11 +79,11 @@ public class ProgramElementName extends Name
         this.qualifierString = q.intern();
         this.shortName = n.intern();
         this.creationInfo = null;
-        comments = new Comment[0];
+        comments = ImmutableList.nil();
     }
 
-    public Comment[] getComments() {
-        return comments.clone();
+    public ImmutableList<Comment> getComments() {
+        return comments;
     }
 
     /**

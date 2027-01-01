@@ -50,7 +50,7 @@ public class TypeCast extends TypeOperator {
      * @param type the new type reference
      */
     public TypeCast(TypeCast source, Expression expr, TypeReference type) {
-        this(source.getPositionInfo(), List.of(source.getComments()), expr, type);
+        this(source.getPositionInfo(), source.getComments().toList(), expr, type);
     }
 
 

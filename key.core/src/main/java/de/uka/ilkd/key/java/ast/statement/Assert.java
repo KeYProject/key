@@ -55,7 +55,7 @@ public class Assert extends JavaStatement implements ExpressionContainer {
      */
     public Assert(Assert source, Expression condition, @Nullable Expression message,
             PositionInfo pos) {
-        this(pos, List.of(source.getComments()), condition, message);
+        this(pos, source.getComments().toList(), condition, message);
     }
 
 

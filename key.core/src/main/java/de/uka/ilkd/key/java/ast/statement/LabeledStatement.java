@@ -105,7 +105,7 @@ public class LabeledStatement extends JavaStatement
      * @param statement the new body
      */
     public LabeledStatement(LabeledStatement source, Label id, Statement statement) {
-        this(source.getPositionInfo(), List.of(source.getComments()), id, statement);
+        this(source.getPositionInfo(), source.getComments().toList(), id, statement);
     }
 
     @Override

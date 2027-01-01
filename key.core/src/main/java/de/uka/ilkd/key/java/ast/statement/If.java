@@ -56,7 +56,7 @@ public class If extends BranchStatement implements ExpressionContainer {
      * @param elseBranch the new else branch, or null
      */
     public If(If source, Expression e, Then thenBranch, @Nullable Else elseBranch) {
-        this(source.getPositionInfo(), List.of(source.getComments()), e, thenBranch, elseBranch);
+        this(source.getPositionInfo(), source.getComments().toList(), e, thenBranch, elseBranch);
     }
 
     /**

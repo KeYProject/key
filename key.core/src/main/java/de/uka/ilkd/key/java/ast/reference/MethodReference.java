@@ -86,7 +86,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      */
     public MethodReference(MethodReference source, ImmutableList<Expression> args, MethodName n,
             @Nullable ReferencePrefix p) {
-        this(source.getPositionInfo(), List.of(source.getComments()), p, n, args);
+        this(source.getPositionInfo(), source.getComments().toList(), p, n, args);
         checkArguments();
     }
 

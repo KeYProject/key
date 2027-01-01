@@ -77,7 +77,7 @@ public class JmlAssert extends JavaStatement {
     }
 
     public JmlAssert(JmlAssert other) {
-        this(other.getPositionInfo(), List.of(other.getComments()), other.kind, other.optLabel,
+        this(other.getPositionInfo(), other.getComments().toList(), other.kind, other.optLabel,
             other.condition, other.assertionProof);
     }
 
@@ -88,7 +88,7 @@ public class JmlAssert extends JavaStatement {
      * @param position the new position information
      */
     public JmlAssert(JmlAssert other, PositionInfo position) {
-        this(position, List.of(other.getComments()), other.kind, other.optLabel, other.condition,
+        this(position, other.getComments().toList(), other.kind, other.optLabel, other.condition,
             other.assertionProof);
     }
 

@@ -72,7 +72,7 @@ public final class UnaryAssignment extends Operator
      * @param sub the new operand
      */
     public UnaryAssignment(UnaryAssignment source, UnaryAssignmentKind kind, Expression sub) {
-        this(source.getPositionInfo(), List.of(source.getComments()), kind, sub);
+        this(source.getPositionInfo(), source.getComments().toList(), kind, sub);
     }
 
     @Override

@@ -55,7 +55,7 @@ public class Throw extends ExpressionJumpStatement {
      * @param expression the new thrown expression
      */
     public Throw(Throw source, Expression expression) {
-        this(expression, source.getPositionInfo(), List.of(source.getComments()));
+        this(expression, source.getPositionInfo(), source.getComments().toList());
     }
 
     /**

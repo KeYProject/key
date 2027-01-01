@@ -47,7 +47,7 @@ public class Continue extends LabelJumpStatement {
      * @param name the new label
      */
     public Continue(Continue source, Label name) {
-        this(source.getPositionInfo(), List.of(source.getComments()), name);
+        this(source.getPositionInfo(), source.getComments().toList(), name);
     }
 
     /**

@@ -103,7 +103,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      */
     public SuperConstructorReference(SuperConstructorReference source,
             @Nullable ReferencePrefix qualifier, ImmutableList<Expression> arguments) {
-        this(qualifier, arguments, source.getPositionInfo(), List.of(source.getComments()));
+        this(qualifier, arguments, source.getPositionInfo(), source.getComments().toList());
     }
 
 

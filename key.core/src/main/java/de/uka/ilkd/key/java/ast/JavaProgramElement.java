@@ -11,6 +11,8 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.rule.MatchConditions;
 
+import org.key_project.util.collection.ImmutableList;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -23,13 +25,11 @@ import org.slf4j.LoggerFactory;
 public abstract class JavaProgramElement extends JavaSourceElement implements ProgramElement {
     public static final Logger LOGGER = LoggerFactory.getLogger(JavaProgramElement.class);
 
-    private static final Comment[] NO_COMMENTS = new Comment[0];
-
     @NonNull
-    private final Comment[] comments;
+    private final ImmutableList<Comment> comments;
 
     protected JavaProgramElement() {
-        comments = NO_COMMENTS;
+        comments = ImmutableList.nil();
     }
 
 
@@ -41,13 +41,13 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      */
     protected JavaProgramElement(@Nullable PositionInfo pos) {
         super(pos);
-        comments = NO_COMMENTS;
+        comments = ImmutableList.nil();
     }
 
 
     public JavaProgramElement(@NonNull PositionInfo pi, @Nullable List<Comment> comments) {
         super(pi);
-        this.comments = comments == null ? NO_COMMENTS : comments.toArray(new Comment[0]);
+        this.comments = comments == null ? ImmutableList.nil() : ImmutableList.fromList(comments);
     }
 
 
@@ -57,8 +57,8 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      * @return the comments.
      */
     @Override
-    public Comment[] getComments() {
-        return comments.clone();
+    public ImmutableList<Comment> getComments() {
+        return comments;
     }
 
     protected int computeHashCode() {

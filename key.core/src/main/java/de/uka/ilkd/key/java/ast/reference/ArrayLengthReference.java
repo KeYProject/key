@@ -56,7 +56,7 @@ public class ArrayLengthReference extends JavaNonTerminalProgramElement
      * @param prefix the new array prefix
      */
     public ArrayLengthReference(ArrayLengthReference source, ReferencePrefix prefix) {
-        this(source.getPositionInfo(), List.of(source.getComments()), prefix);
+        this(source.getPositionInfo(), source.getComments().toList(), prefix);
     }
 
     /**

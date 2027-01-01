@@ -46,7 +46,7 @@ public class ForUpdates extends JavaNonTerminalProgramElement
      * @param exprarr the new updates
      */
     public ForUpdates(ForUpdates source, ImmutableList<Expression> exprarr) {
-        this(exprarr, source.getPositionInfo(), List.of(source.getComments()));
+        this(exprarr, source.getPositionInfo(), source.getComments().toList());
     }
 
 

@@ -55,7 +55,7 @@ public class Else extends BranchImp {
      * @param body the new body
      */
     public Else(Else source, Statement body) {
-        this(source.getPositionInfo(), List.of(source.getComments()), body);
+        this(source.getPositionInfo(), source.getComments().toList(), body);
     }
 
 

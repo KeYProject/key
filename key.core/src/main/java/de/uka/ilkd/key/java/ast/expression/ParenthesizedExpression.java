@@ -38,7 +38,7 @@ public class ParenthesizedExpression extends Operator
      * @param expr the new child expression
      */
     public ParenthesizedExpression(ParenthesizedExpression source, Expression expr) {
-        this(source.getPositionInfo(), List.of(source.getComments()), expr);
+        this(source.getPositionInfo(), source.getComments().toList(), expr);
     }
 
     /**

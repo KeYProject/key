@@ -48,7 +48,7 @@ public class DLEmbeddedExpression extends Operator {
      */
     public DLEmbeddedExpression(DLEmbeddedExpression source, JFunction functionSymbol,
             ImmutableList<Expression> children) {
-        this(source.getPositionInfo(), List.of(source.getComments()), functionSymbol, children);
+        this(source.getPositionInfo(), source.getComments().toList(), functionSymbol, children);
     }
 
     public JFunction getFunctionSymbol() {

@@ -86,9 +86,9 @@ public final class JMLInfoExtractor {
         ImmutableList<Comment> coms = ImmutableList.nil();
 
         // Either method is attached to the method itself ...
-        Comment[] methodComments = method.getComments();
-        if (methodComments.length > 0) {
-            coms = coms.prepend(methodComments[methodComments.length - 1]);
+        ImmutableList<Comment> methodComments = method.getComments();
+        if (!methodComments.isEmpty()) {
+            coms = coms.prepend(methodComments.last());
         }
 
         // ... or to a modifier ...
@@ -102,9 +102,7 @@ public final class JMLInfoExtractor {
         }
 
         // ... or to 'void' (special case) ...
-        if (method.getVoidComments() != null) {
-            coms = coms.prepend(method.getVoidComments());
-        }
+        coms = coms.prepend(method.getVoidComments());
 
         // ... or to the method name
         coms = coms.prepend(method.getProgramElementName().getComments());

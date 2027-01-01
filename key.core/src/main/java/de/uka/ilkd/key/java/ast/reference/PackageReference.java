@@ -66,7 +66,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
      */
     public PackageReference(PackageReference source, ProgramElementName name,
             ReferencePrefix prefix) {
-        this(source.getPositionInfo(), List.of(source.getComments()), name, prefix);
+        this(source.getPositionInfo(), source.getComments().toList(), name, prefix);
     }
 
     public SourceElement getFirstElement() {

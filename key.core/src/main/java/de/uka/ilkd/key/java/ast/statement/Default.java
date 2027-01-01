@@ -56,7 +56,7 @@ public class Default extends BranchImp {
      * @param body the new body
      */
     public Default(Default source, ImmutableList<Statement> body) {
-        this(body, source.getPositionInfo(), List.of(source.getComments()));
+        this(body, source.getPositionInfo(), source.getComments().toList());
     }
 
     /**

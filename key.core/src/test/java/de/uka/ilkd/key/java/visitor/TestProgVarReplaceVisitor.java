@@ -130,7 +130,7 @@ public class TestProgVarReplaceVisitor {
         New result = (New) replaced(source);
 
         assertSame(position, result.getPositionInfo());
-        assertSame(comment, result.getComments()[0]);
+        assertSame(comment, result.getComments().get(0));
         assertSame(r, result.getChildAt(1));
     }
 

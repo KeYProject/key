@@ -83,7 +83,7 @@ public class TypeRef extends TypeReferenceImp {
      */
     public TypeRef(TypeRef source, ProgramElementName name, ImmutableList<Annotation> annotations,
             int dimension, ReferencePrefix prefix) {
-        this(source.getPositionInfo(), List.of(source.getComments()), name, annotations, dimension,
+        this(source.getPositionInfo(), source.getComments().toList(), name, annotations, dimension,
             prefix, source.getKeYJavaType());
     }
 

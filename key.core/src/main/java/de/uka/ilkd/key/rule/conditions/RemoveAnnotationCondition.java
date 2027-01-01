@@ -104,7 +104,7 @@ public final class RemoveAnnotationCondition implements VariableCondition {
     private static New newFromTypeRef(New n, TypeReference tRef) {
         return new New(
             n.getPositionInfo(),
-            Arrays.asList(n.getComments()),
+            n.getComments().toList(),
             n.getArguments(),
             tRef,
             n.getClassDeclaration(),

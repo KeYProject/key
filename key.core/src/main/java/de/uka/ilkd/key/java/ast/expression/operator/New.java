@@ -100,7 +100,7 @@ public class New extends TypeOperator implements ConstructorReference, Expressio
      */
     public New(New source, ImmutableList<Expression> arguments, TypeReference type,
             @Nullable ReferencePrefix rp) {
-        this(source.getPositionInfo(), List.of(source.getComments()), arguments, type,
+        this(source.getPositionInfo(), source.getComments().toList(), arguments, type,
             source.anonymousClass, rp);
     }
 

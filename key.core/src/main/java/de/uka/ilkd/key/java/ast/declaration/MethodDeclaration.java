@@ -38,7 +38,7 @@ public class MethodDeclaration extends JavaDeclaration
     /**
      * In case of void return type: comments associated with the method.
      */
-    protected final Comment[] voidComments;
+    protected final ImmutableList<Comment> voidComments;
     /**
      * The name of the method.
      */
@@ -97,7 +97,8 @@ public class MethodDeclaration extends JavaDeclaration
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments, modArray, attachedJml);
         this.returnType = returnType;
-        this.voidComments = voidComments == null ? null : voidComments.clone();
+        this.voidComments =
+            voidComments == null ? ImmutableList.nil() : ImmutableList.fromArray(voidComments);
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
         this.exceptions = exceptions;
@@ -173,7 +174,7 @@ public class MethodDeclaration extends JavaDeclaration
             boolean parentIsInterfaceDeclaration) {
         super(modifiers);
         this.returnType = returnType;
-        this.voidComments = null;
+        this.voidComments = ImmutableList.nil();
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
         this.exceptions = exceptions;
@@ -323,8 +324,8 @@ public class MethodDeclaration extends JavaDeclaration
      *
      * @return the "void comments"
      */
-    public Comment[] getVoidComments() {
-        return voidComments == null ? null : voidComments.clone();
+    public ImmutableList<Comment> getVoidComments() {
+        return voidComments;
     }
 
 

@@ -62,7 +62,7 @@ public class MergePointStatement extends JavaStatement
      * @param identifier the new identifier
      */
     public MergePointStatement(MergePointStatement source, IProgramVariable identifier) {
-        this(source.getPositionInfo(), List.of(source.getComments()), source.context, identifier);
+        this(source.getPositionInfo(), source.getComments().toList(), source.context, identifier);
     }
 
     public MergePointStatement(IProgramVariable indexPV) {

@@ -62,7 +62,7 @@ public class Finally extends BranchImp {
      * @param body the new body
      */
     public Finally(Finally source, StatementBlock body) {
-        this(source.getPositionInfo(), List.of(source.getComments()), body);
+        this(source.getPositionInfo(), source.getComments().toList(), body);
     }
 
 

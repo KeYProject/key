@@ -139,7 +139,7 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     @Override
-    public Comment[] getComments() {
+    public ImmutableList<Comment> getComments() {
         return method.getComments();
     }
 

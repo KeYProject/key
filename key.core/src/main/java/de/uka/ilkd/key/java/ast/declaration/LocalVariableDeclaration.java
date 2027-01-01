@@ -119,7 +119,7 @@ public class LocalVariableDeclaration extends VariableDeclaration implements Loo
      */
     public LocalVariableDeclaration(LocalVariableDeclaration source, ImmutableList<Modifier> mods,
             TypeReference type, ImmutableList<VariableSpecification> vars) {
-        this(source.getPositionInfo(), List.of(source.getComments()), mods, type,
+        this(source.getPositionInfo(), source.getComments().toList(), mods, type,
             source.parentIsInterfaceDeclaration, vars);
     }
 

@@ -43,7 +43,7 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
     public Ccatch(Ccatch source, @Nullable ParameterDeclaration parameter,
             @Nullable CcatchNonstandardParameterDeclaration nonStdParameter,
             StatementBlock body) {
-        this(source.getPositionInfo(), List.of(source.getComments()), parameter, nonStdParameter,
+        this(source.getPositionInfo(), source.getComments().toList(), parameter, nonStdParameter,
             body);
     }
 

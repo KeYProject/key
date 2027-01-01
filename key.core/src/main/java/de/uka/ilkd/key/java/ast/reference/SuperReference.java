@@ -57,7 +57,7 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      * @param accessPath the new access path
      */
     public SuperReference(SuperReference source, ReferencePrefix accessPath) {
-        this(accessPath, source.getPositionInfo(), List.of(source.getComments()));
+        this(accessPath, source.getPositionInfo(), source.getComments().toList());
     }
 
     public SourceElement getFirstElement() {

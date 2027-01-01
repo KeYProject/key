@@ -40,7 +40,7 @@ public class Conditional extends Operator {
      */
     public Conditional(Conditional source, Expression condition, Expression thenExpression,
             Expression elseExpression) {
-        this(source.getPositionInfo(), List.of(source.getComments()), condition, thenExpression,
+        this(source.getPositionInfo(), source.getComments().toList(), condition, thenExpression,
             elseExpression);
     }
 

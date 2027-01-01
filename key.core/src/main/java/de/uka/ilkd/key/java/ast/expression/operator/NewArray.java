@@ -98,7 +98,7 @@ public class NewArray extends TypeOperator implements Reference, ReferencePrefix
      */
     public NewArray(NewArray source, ImmutableList<Expression> arguments, TypeReference type,
             @Nullable ArrayInitializer ai) {
-        this(source.getPositionInfo(), List.of(source.getComments()), arguments, type,
+        this(source.getPositionInfo(), source.getComments().toList(), arguments, type,
             source.keyJavaType, source.dimensions, ai);
     }
 

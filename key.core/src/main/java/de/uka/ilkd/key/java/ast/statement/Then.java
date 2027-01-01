@@ -45,7 +45,7 @@ public final class Then extends BranchImp {
      * @param body the new body
      */
     public Then(Then source, Statement body) {
-        this(source.getPositionInfo(), List.of(source.getComments()), body);
+        this(source.getPositionInfo(), source.getComments().toList(), body);
     }
 
     /**

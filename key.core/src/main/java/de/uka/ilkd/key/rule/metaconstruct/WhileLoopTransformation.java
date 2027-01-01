@@ -526,7 +526,7 @@ public class WhileLoopTransformation extends CreatingASTVisitor {
             IExecutionContext execContext = child(frame, idx++, IExecutionContext.class);
             StatementBlock body = child(frame, idx, StatementBlock.class);
             addChild(new MethodFrame(resultVar, execContext, body, PositionInfo.UNDEFINED,
-                List.of(x.getComments())));
+                x.getComments().toList()));
             changed();
         } else {
             doDefaultAction(x);

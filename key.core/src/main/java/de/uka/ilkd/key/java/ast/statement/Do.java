@@ -48,7 +48,7 @@ public class Do extends LoopStatement {
      * @param body the new body
      */
     public Do(Do source, Guard guard, Statement body) {
-        super(source.getPositionInfo(), List.of(source.getComments()), null, null, guard, body,
+        super(source.getPositionInfo(), source.getComments().toList(), null, null, guard, body,
             source.getAttachedJml());
     }
 

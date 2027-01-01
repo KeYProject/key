@@ -6,7 +6,8 @@
  */
 /// # Java AST Package
 ///
-/// Java AST used by KeY's loader, transformations, and proof rules. Nodes are strictly immutable syntax values due to sharing of data struture: 
+/// Java AST used by KeY's loader, transformations, and proof rules. Nodes are strictly immutable
+/// syntax values due to sharing of data struture:
 /// transformations create replacement nodes instead of mutating existing ones.
 ///
 /// ## Layout
@@ -27,17 +28,20 @@
 ///
 /// ## Immutability Contract
 ///
-/// - All AST node state fields must be `final`; public void setters and mutation methods are forbidden.
-/// - Defensively copy-on-write mutable inputs and outputs (notably `Comment[]`) and never expose internal arrays or mutable collections.
-/// - Do not add lazy-mutation caches to nodes (for example, cached hashes or resolved methods). Compute derived values on demand instead.
-///   Exception is hashCode. 
+/// - All AST node state fields must be `final`; public void setters and mutation methods are
+/// forbidden.
+/// - Do not use array-typed fields (for example `Comment[]`); store AST state in `ImmutableList`
+/// and defensively copy mutable inputs and outputs.
+/// - Do not add lazy-mutation caches to nodes (for example, cached hashes or resolved methods).
+/// Compute derived values on demand instead.
+/// Exception is hashCode.
 /// - `AstImmutabilityTest` reflects over this package, `ProgramElementName`, and
 /// `ProgramTransformer`. Keep it passing when adding or changing node classes.
 ///
 /// ## Constructors and Metadata
 ///
 /// - Provide a typed canonical constructor taking explicit children and typed metadata
-/// (`PositionInfo`, `List<Comment>`/`Comment[]`, attached JML, flags, kinds, dimensions) instead
+/// (`PositionInfo`, `List<Comment>`, attached JML, flags, kinds, dimensions) instead
 /// of an untyped argument list.
 /// - Provide copy constructors of the form `X(X source, <replacement fields>)` for nodes rebuilt
 /// by visitors. They must carry over metadata and auxiliary state not replaced by arguments:

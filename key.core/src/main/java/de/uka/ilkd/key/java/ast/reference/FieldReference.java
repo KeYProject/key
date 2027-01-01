@@ -46,7 +46,7 @@ public class FieldReference extends VariableReference
      */
     public FieldReference(FieldReference source, @NonNull ProgramVariable variable,
             ReferencePrefix prefix) {
-        this(source.getPositionInfo(), List.of(source.getComments()), variable, prefix);
+        this(source.getPositionInfo(), source.getComments().toList(), variable, prefix);
     }
 
     public FieldReference(ProgramVariable pv, ReferencePrefix prefix, PositionInfo pi) {

@@ -131,7 +131,7 @@ public class MethodFrame extends JavaStatement
     public MethodFrame(MethodFrame source, @Nullable IProgramVariable resultVar,
             IExecutionContext execContext, StatementBlock body) {
         this(resultVar, execContext, body, source.getPositionInfo(),
-            List.of(source.getComments()));
+            source.getComments().toList());
     }
 
     @Override

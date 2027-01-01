@@ -62,7 +62,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      */
     public Try(Try source, PositionInfo position, StatementBlock body,
             ImmutableList<Branch> branches) {
-        super(position, List.of(source.getComments()));
+        super(position, source.getComments().toList());
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);

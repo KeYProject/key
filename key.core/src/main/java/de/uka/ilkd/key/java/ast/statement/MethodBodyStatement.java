@@ -162,7 +162,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      */
     public MethodBodyStatement(MethodBodyStatement source, PositionInfo position,
             IProgramVariable resultVar, TypeReference bodySource, MethodReference methodReference) {
-        this(position, List.of(source.getComments()), resultVar, bodySource,
+        this(position, source.getComments().toList(), resultVar, bodySource,
             validateMethodReference(methodReference), source.useSpecification,
             compatibleMethod(source, methodReference, bodySource));
     }

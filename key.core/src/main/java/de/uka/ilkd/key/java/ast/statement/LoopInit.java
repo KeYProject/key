@@ -52,7 +52,7 @@ public class LoopInit extends JavaNonTerminalProgramElement
      * @param exprarr the new initializers
      */
     public LoopInit(LoopInit source, ImmutableList<LoopInitializer> exprarr) {
-        this(exprarr, source.getPositionInfo(), List.of(source.getComments()));
+        this(exprarr, source.getPositionInfo(), source.getComments().toList());
     }
 
 

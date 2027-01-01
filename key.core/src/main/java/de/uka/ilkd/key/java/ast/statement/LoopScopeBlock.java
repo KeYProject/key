@@ -81,7 +81,7 @@ public final class LoopScopeBlock extends JavaStatement
      */
     public LoopScopeBlock(LoopScopeBlock source, PositionInfo position,
             @Nullable IProgramVariable indexPV, StatementBlock body) {
-        super(position, List.of(source.getComments()));
+        super(position, source.getComments().toList());
         this.indexPV = indexPV;
         this.body = body;
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);

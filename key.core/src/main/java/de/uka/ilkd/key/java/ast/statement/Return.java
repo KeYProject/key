@@ -42,7 +42,7 @@ public class Return extends ExpressionJumpStatement {
      * @param expression the new returned expression
      */
     public Return(Return source, Expression expression) {
-        this(expression, source.getPositionInfo(), List.of(source.getComments()));
+        this(expression, source.getPositionInfo(), source.getComments().toList());
     }
 
     /**

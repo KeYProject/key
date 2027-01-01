@@ -67,7 +67,7 @@ public class For extends LoopStatement implements VariableScope {
      * @param body the new body
      */
     public For(For source, ILoopInit inits, IForUpdates updates, IGuard guard, Statement body) {
-        super(source.getPositionInfo(), List.of(source.getComments()), inits, updates, guard, body,
+        super(source.getPositionInfo(), source.getComments().toList(), inits, updates, guard, body,
             source.getAttachedJml());
     }
 

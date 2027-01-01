@@ -50,7 +50,7 @@ public class PackageSpecification extends JavaNonTerminalProgramElement
      * @param packageReference the new reference
      */
     public PackageSpecification(PackageSpecification source, PackageReference packageReference) {
-        this(source.getPositionInfo(), List.of(source.getComments()), packageReference);
+        this(source.getPositionInfo(), source.getComments().toList(), packageReference);
     }
 
 

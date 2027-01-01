@@ -58,7 +58,7 @@ public class ExecutionContext
      */
     public ExecutionContext(ExecutionContext source, TypeReference classContext,
             ReferencePrefix runtimeInstance, IProgramMethod methodContext) {
-        this(source.getPositionInfo(), List.of(source.getComments()), classContext,
+        this(source.getPositionInfo(), source.getComments().toList(), classContext,
             runtimeInstance, methodContext);
     }
 

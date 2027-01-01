@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.java.visitor;
 
 import java.util.ArrayDeque;
-import java.util.List;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
@@ -151,7 +150,7 @@ public class InnerBreakAndContinueReplacer extends CreatingASTVisitor {
             IExecutionContext execContext = child(frame, idx++, IExecutionContext.class);
             StatementBlock body = child(frame, idx, StatementBlock.class);
             addChild(new MethodFrame(resultVar, execContext, body, PositionInfo.UNDEFINED,
-                List.of(x.getComments())));
+                x.getComments().toList()));
             changed();
         } else {
             doDefaultAction(x);

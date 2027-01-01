@@ -44,7 +44,7 @@ public class Instanceof extends TypeOperator {
      * @param type the new type reference
      */
     public Instanceof(Instanceof source, Expression lhs, TypeReference type) {
-        this(source.getPositionInfo(), List.of(source.getComments()), lhs, type);
+        this(source.getPositionInfo(), source.getComments().toList(), lhs, type);
     }
 
     /**

@@ -56,7 +56,7 @@ public class ThisReference extends JavaNonTerminalProgramElement
      * @param o the new prefix
      */
     public ThisReference(ThisReference source, ReferencePrefix o) {
-        this(source.getPositionInfo(), List.of(source.getComments()), o);
+        this(source.getPositionInfo(), source.getComments().toList(), o);
     }
 
 

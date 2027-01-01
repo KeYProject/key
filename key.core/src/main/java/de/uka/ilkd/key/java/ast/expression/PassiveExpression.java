@@ -33,7 +33,7 @@ public class PassiveExpression extends ParenthesizedExpression {
      * @param expr the new child expression
      */
     public PassiveExpression(PassiveExpression source, Expression expr) {
-        this(source.getPositionInfo(), List.of(source.getComments()), expr);
+        this(source.getPositionInfo(), source.getComments().toList(), expr);
     }
 
     /**

@@ -67,8 +67,8 @@ public final class ProgramSV extends JOperatorSV
      *         attached to it (not supported yet)
      */
     @Override
-    public Comment[] getComments() {
-        return new Comment[0];
+    public ImmutableList<Comment> getComments() {
+        return ImmutableList.nil();
     }
 
 

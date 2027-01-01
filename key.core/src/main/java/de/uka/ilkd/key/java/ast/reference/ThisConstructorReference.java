@@ -68,7 +68,7 @@ public class ThisConstructorReference extends SpecialConstructorReference {
      */
     public ThisConstructorReference(ThisConstructorReference source,
             ImmutableList<Expression> arguments) {
-        this(arguments, source.getPositionInfo(), List.of(source.getComments()));
+        this(arguments, source.getPositionInfo(), source.getComments().toList());
     }
 
 

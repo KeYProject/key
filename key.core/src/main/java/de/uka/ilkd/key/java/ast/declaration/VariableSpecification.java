@@ -118,7 +118,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
      */
     public VariableSpecification(VariableSpecification source, IProgramVariable programVariable,
             @Nullable Expression initializer) {
-        this(source.getPositionInfo(), List.of(source.getComments()), initializer, programVariable,
+        this(source.getPositionInfo(), source.getComments().toList(), initializer, programVariable,
             source.dimensions, source.type);
     }
 

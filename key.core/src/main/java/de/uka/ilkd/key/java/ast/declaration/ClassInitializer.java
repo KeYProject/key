@@ -50,7 +50,7 @@ public class ClassInitializer extends JavaDeclaration
      */
     public ClassInitializer(ClassInitializer source, ImmutableList<Modifier> modifier,
             StatementBlock body) {
-        super(source.getPositionInfo(), List.of(source.getComments()), modifier,
+        super(source.getPositionInfo(), source.getComments().toList(), modifier,
             source.getAttachedJml());
         this.body = body;
     }
