@@ -55,6 +55,21 @@ public abstract class ForkedTestFileRunner implements Serializable {
         return List.of("-javaagent:" + agentJar + "=destfile=" + execFile + ",append=false");
     }
 
+    /**
+     * Builds the rule-coverage JVM arguments for a forked proof JVM.
+     *
+     * @param dir rule-coverage fragment directory, may be {@code null} or blank
+     * @param task task identifier for proof ids, may be {@code null} or blank
+     * @return an empty list if either property is missing or blank, otherwise the two
+     *         {@code -D} arguments
+     */
+    public static List<String> ruleCoverageArgs(@Nullable String dir, @Nullable String task) {
+        if (dir == null || dir.isBlank() || task == null || task.isBlank()) {
+            return List.of();
+        }
+        return List.of("-Dkey.ruleCoverage.dir=" + dir, "-Dkey.ruleCoverage.task=" + task);
+    }
+
     private static Path getLocationOfSerializedTestFiles(Path tempDirectory) {
         return Paths.get(tempDirectory.toString(), "TestFiles.serialized");
     }
@@ -145,6 +160,10 @@ public abstract class ForkedTestFileRunner implements Serializable {
             Files.createDirectories(Path.of(jacocoExecDir));
             command.addAll(jacocoArgs);
         }
+
+        // Forward rule coverage recording to the child JVM when enabled in the parent.
+        command.addAll(ruleCoverageArgs(System.getProperty("key.ruleCoverage.dir"),
+            System.getProperty("key.ruleCoverage.task")));
 
         String debugPort = settings.getForkDebugPort();
         if (debugPort != null) {

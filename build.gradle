@@ -474,6 +474,12 @@ if (jacocoEnabled.toBoolean()) {
     apply from: rootProject.file("scripts/jacocokey.gradle")
 }
 
+//conditionally enable taclet/built-in rule coverage when `-DruleCoverage=true` is given on CLI.
+def ruleCoverageEnabled = System.properties.getProperty("ruleCoverage") ?: "false"
+if (ruleCoverageEnabled.toBoolean()) {
+    apply from: rootProject.file("scripts/rulecoverage.gradle")
+}
+
 
 def envOrPropertyValue(String key) {
     if(key in System.getenv()) {

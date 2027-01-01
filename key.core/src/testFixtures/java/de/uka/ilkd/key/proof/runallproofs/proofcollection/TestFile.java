@@ -20,6 +20,7 @@ import de.uka.ilkd.key.proof.io.ProofSaver;
 import de.uka.ilkd.key.proof.runallproofs.ProveTest;
 import de.uka.ilkd.key.proof.runallproofs.RunAllProofsTest;
 import de.uka.ilkd.key.proof.runallproofs.TestResult;
+import de.uka.ilkd.key.proof.runallproofs.rulecoverage.RuleCoverageRecorder;
 import de.uka.ilkd.key.scripts.ProofScriptEngine;
 import de.uka.ilkd.key.settings.ProofSettings;
 
@@ -226,6 +227,8 @@ public class TestFile implements Serializable {
                 if (statisticsFile != null) {
                     statisticsFile.appendStatistics(loadedProof, keyFile);
                 }
+
+                RuleCoverageRecorder.record(loadedProof, keyFile);
 
                 /*
                  * Testing proof reloading now. Saving and reloading proof only in case it was
