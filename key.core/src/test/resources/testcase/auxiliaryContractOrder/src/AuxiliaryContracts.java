@@ -34,7 +34,7 @@ public class AuxiliaryContracts {
         int a = 0;
         int b = 0;
         int c = 0;
-        /*@ loop_contract public normal_behavior
+        /*@ loop_contract normal_behavior
           @ requires n >= 0;
           @ ensures true;
           @ decreases n;

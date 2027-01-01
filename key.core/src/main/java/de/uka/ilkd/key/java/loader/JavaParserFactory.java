@@ -211,85 +211,7 @@ public class JavaParserFactory {
     }
 
     public ParseResult<CompilationUnit> parseCompilationUnit(Reader reader) {
-        return createJavaParser().parse(new StringReader(sanitizeJmlComments(readAll(reader))));
-    }
-
-    /**
-     * JMLtk's generated parser rejects visibility modifiers on a {@code loop_contract} as soon as
-     * the contract also contains a {@code decreases} clause (jmltk#210). KeY does not use
-     * visibility modifiers on loop contracts, so blank them out in JML comments before parsing
-     * while keeping the original line and column positions intact. Remove once jmltk#210 is fixed.
-     *
-     * @see <a href="https://github.com/jmltoolkit/jmltk/issues/210">jmltk#210</a>
-     */
-    private static String sanitizeJmlComments(String source) {
-        char[] chars = source.toCharArray();
-        int i = 0;
-        while (i < chars.length) {
-            char c = chars[i];
-            char next = i + 1 < chars.length ? chars[i + 1] : '\0';
-            if (c == '"' || c == '\'') {
-                char quote = c;
-                i++;
-                while (i < chars.length) {
-                    if (chars[i] == '\\' && i + 1 < chars.length) {
-                        i += 2;
-                    } else if (chars[i] == quote) {
-                        i++;
-                        break;
-                    } else {
-                        i++;
-                    }
-                }
-            } else if (c == '/' && next == '/') {
-                int start = i;
-                i += 2;
-                while (i < chars.length && chars[i] != '\n' && chars[i] != '\r') {
-                    i++;
-                }
-                sanitizeJmlComment(chars, start, i);
-            } else if (c == '/' && next == '*') {
-                int start = i;
-                i += 2;
-                while (i + 1 < chars.length && !(chars[i] == '*' && chars[i + 1] == '/')) {
-                    i++;
-                }
-                i = Math.min(i + 2, chars.length);
-                sanitizeJmlComment(chars, start, i);
-            } else {
-                i++;
-            }
-        }
-        return new String(chars);
-    }
-
-    private static void sanitizeJmlComment(char[] chars, int start, int end) {
-        int contentStart = start + 2;
-        boolean jml = contentStart < end && chars[contentStart] == '@';
-        if (!jml) {
-            return;
-        }
-        String comment = new String(chars, start, end - start);
-        if (!comment.contains("loop_contract")) {
-            return;
-        }
-        int i = contentStart + 1;
-        while (i < end) {
-            if (Character.isJavaIdentifierStart(chars[i])) {
-                int wordStart = i;
-                while (i < end && Character.isJavaIdentifierPart(chars[i])) {
-                    i++;
-                }
-                String word = new String(chars, wordStart, i - wordStart);
-                if (word.equals("public") || word.equals("protected") || word.equals("private")) {
-                    for (int j = wordStart; j < i; j++) {
-                        chars[j] = ' ';
-                    }
-                }
-            } else {
-                i++;
-            }
-        }
+        return createJavaParser().parse(new StringReader(readAll(reader)));
     }
 
     private static String readAll(Reader reader) {
@@ -319,7 +241,7 @@ public class JavaParserFactory {
         configuration.setProcessJml(false);
         try {
             return new JavaParser(configuration)
-                    .parse(new StringReader(sanitizeJmlComments(readAll(reader))));
+                    .parse(new StringReader(readAll(reader)));
         } finally {
             configuration.setProcessJml(true);
         }

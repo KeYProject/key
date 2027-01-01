@@ -97,7 +97,7 @@ public class ModifiedLocalVariables {
     public int loopContractWrong() {
         int i = 1;
         //@ ghost int g = 0;
-        /*@ loop_contract public normal_behavior
+        /*@ loop_contract normal_behavior
           @ requires i >= 0;
           @ ensures i == 0;
           @ assignable \nothing;

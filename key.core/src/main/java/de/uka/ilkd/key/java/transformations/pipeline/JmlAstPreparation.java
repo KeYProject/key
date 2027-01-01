@@ -52,6 +52,7 @@ import com.github.javaparser.ast.jml.stmt.JmlMergePointStmt;
 import com.github.javaparser.ast.nodeTypes.NodeWithBody;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.stmt.BlockStmt;
+import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
 import com.github.javaparser.ast.stmt.LabeledStmt;
 import com.github.javaparser.ast.stmt.Statement;
@@ -74,7 +75,7 @@ import org.slf4j.LoggerFactory;
 ///
 /// * desugar supported element quantifiers and reject unsupported JML constructs,
 /// * unwrap model/ghost declarations and restore their source order and modifiers,
-/// * turn ghost/model field initializers into executable statements,
+/// * turn ghost/model field and local variable initializers into executable statements,
 /// * validate model/ghost declarations,
 /// * re-process the bodies of (model) methods for method level JML statements.
 ///
@@ -181,6 +182,7 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                 // remember the wrapper, which remains the carrier of the specification.
                 case JmlMethodDeclaration methodDecl -> {
                     var method = methodDecl.getMethodDeclaration();
+                    annotateAsJmlMethod(method);
                     methodDecl.getContract().ifPresent(method::addContract);
                     transformCallableBody(method);
                     replaceMember(td, methodDecl, method);
@@ -214,6 +216,7 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                         fieldDecl.remove();
                     } else {
                         var decl = fieldDecl.getDecl();
+                        annotateAsJmlField(decl);
                         // a JML field of an interface is static unless it is declared instance
                         // (JML RM 9.1.7)
                         if (td instanceof ClassOrInterfaceDeclaration type && type.isInterface()
@@ -598,6 +601,28 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
     }
 
     /**
+     * Marks a model method declared in a JML annotation as a JML method on the contained Java
+     * declaration.
+     */
+    private static void annotateAsJmlMethod(MethodDeclaration method) {
+        if (!method.hasModifier(Modifier.DefaultKeyword.JML_MODEL)
+                && !method.hasModifier(Modifier.DefaultKeyword.JML_GHOST)) {
+            method.addModifier(Modifier.DefaultKeyword.JML_MODEL);
+        }
+    }
+
+    /**
+     * Marks a ghost or model field declared in a JML annotation as a JML field on the contained
+     * Java declaration.
+     */
+    private static void annotateAsJmlField(FieldDeclaration field) {
+        if (!field.hasModifier(Modifier.DefaultKeyword.JML_GHOST)
+                && !field.hasModifier(Modifier.DefaultKeyword.JML_MODEL)) {
+            field.addModifier(Modifier.DefaultKeyword.JML_GHOST);
+        }
+    }
+
+    /**
      * Replaces the given wrapper member by the contained declaration within {@code td}.
      */
     private static void replaceMember(TypeDeclaration<?> td, BodyDeclaration<?> oldMember,
@@ -637,17 +662,52 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                     transformMethodLevelCommentsAt(nodeWithBody.getBody().asBlockStmt());
                 }
             } else if (inner instanceof JmlGhostStmt ghost) {
-                // Ghost local variable: unwrap the statement and mark the declared
-                // variables as ghost.
-                Statement ghostStatement = ghost.getStatement();
-                ghostStatement.findAll(VariableDeclarationExpr.class)
-                        .forEach(var -> var.addModifier(Modifier.DefaultKeyword.JML_GHOST));
-                ghost.replace(ghostStatement);
+                // Ghost local variable: unwrap the statement, mark the declared variables as
+                // ghost and execute initializers as set statements so that JML expressions are
+                // translated by the JML parser instead of the Java converter.
+                transformGhostStatement(block, stmt, ghost);
             } else if (inner instanceof JmlExpressionStmt) {
                 // JML expression statements are converted directly by JP2KeYConverter.
             } else if (inner instanceof JmlDocStmt docStmt) {
                 transformLegacyMergePoint(block, stmt, docStmt);
             }
+        }
+    }
+
+    private static void transformGhostStatement(BlockStmt block, Statement statement,
+            JmlGhostStmt ghost) {
+        Statement ghostStatement = ghost.getStatement();
+        ghostStatement.findAll(VariableDeclarationExpr.class)
+                .forEach(var -> var.addModifier(Modifier.DefaultKeyword.JML_GHOST));
+        List<Statement> initialization = new ArrayList<>();
+        if (ghostStatement instanceof ExpressionStmt expressionStmt
+                && expressionStmt.getExpression() instanceof VariableDeclarationExpr declarations) {
+            for (VariableDeclarator variable : declarations.getVariables()) {
+                var initializer = variable.getInitializer().orElse(null);
+                if (initializer == null) {
+                    continue;
+                }
+                var target = new NameExpr(variable.getNameAsString());
+                var assign = new AssignExpr(target, initializer.clone(),
+                    AssignExpr.Operator.ASSIGN);
+                setSourceFile(assign, ghost);
+                var set = new JmlExpressionStmt(new NodeList<>(), JmlStmtKind.SET, assign);
+                variable.getRange().ifPresent(range -> {
+                    target.setRange(range);
+                    assign.setRange(range);
+                    set.setRange(range);
+                });
+                initialization.add(set);
+                variable.removeInitializer();
+            }
+        }
+        int index = block.getStatements().indexOf(ghost);
+        if (index < 0) {
+            index = block.getStatements().indexOf(statement);
+        }
+        ghost.replace(ghostStatement);
+        if (index >= 0 && !initialization.isEmpty()) {
+            block.getStatements().addAll(index + 1, initialization);
         }
     }
 

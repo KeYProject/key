@@ -1321,16 +1321,25 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     @Override
     public Object visit(JmlMethodDeclaration n, Void arg) {
         // A model method appears in the JMLtk class members as a JmlMethodDeclaration wrapping
-        // the real MethodDeclaration. Convert the inner declaration as a regular member; the
-        // reverse mapping registered in visit(MethodDeclaration) lets the JMLSpecExtractor find
-        // the wrapper again (with its contract and definition).
-        return accept(n.getMethodDeclaration());
+        // the real MethodDeclaration. Annotate the inner declaration as a JML method and convert
+        // it; the reverse mapping registered in visit(MethodDeclaration) lets the
+        // JMLSpecExtractor find the contract and definition.
+        var method = n.getMethodDeclaration();
+        if (!method.hasModifier(JML_MODEL) && !method.hasModifier(JML_GHOST)) {
+            method.addModifier(JML_MODEL);
+        }
+        return accept(method);
     }
 
     @Override
     public Object visit(JmlFieldDeclaration n, Void arg) {
-        // Ghost/model field: convert the contained FieldDeclaration as a regular member.
-        return accept(n.getDecl());
+        // Ghost/model field: annotate the contained FieldDeclaration as a JML field and convert
+        // it.
+        var declaration = n.getDecl();
+        if (!declaration.hasModifier(JML_GHOST) && !declaration.hasModifier(JML_MODEL)) {
+            declaration.addModifier(JML_GHOST);
+        }
+        return accept(declaration);
     }
 
     @Override
@@ -2346,36 +2355,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
         ImmutableList<Expression> args = map(arguments);
 
-        if (name.equals("\\seq")) {
-            // \seq() is the empty sequence, \seq(e1, ..., en) the sequence literal
-            // [e1, ..., en]. Mirror TermBuilder.seq: left-fold concatenation of singleton
-            // sequences, starting from the empty sequence.
-            Expression result = EmptySeqLiteral.INSTANCE;
-            for (Expression elem : args) {
-                result = new LogicFunctionalOperator(pi, c, SeqConcat, result,
-                    new LogicFunctionalOperator(pi, c, SeqSingleton, elem));
-            }
-            return result;
-        }
-
-        var fn = switch (name) {
-            case "\\all_objects" -> AllObjects;
-            case "\\all_fields" -> AllFields;
-            case "\\intersect" -> Intersect;
-            case "\\set_union" -> SetUnion;
-            case "\\singleton" -> Singleton;
-            case "\\set_minus" -> SetMinus;
-            case "\\seq_sub" -> SeqSub;
-            case "\\seq_reverse" -> SeqReverse;
-            case "\\seq_singleton" -> SeqSingleton;
-            case "\\seq_length" -> SeqLength;
-            case "\\indexOf" -> SeqIndexOf;
-            case "\\seq_concat" -> SeqConcat;
-            case "\\seq_get" -> SeqGet;
-            case "\\seq_upd" -> SeqPut;
-            default -> null;
-        };
-
+        var fn = LogicFunctionalOperator.LogicFunction.fromJmlName(name);
         if (fn != null) {
             return new LogicFunctionalOperator(pi, c, fn, args);
         }

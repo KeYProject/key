@@ -19,10 +19,15 @@ import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.java.ast.statement.MethodFrame;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.ldt.JavaDLTheory;
+import de.uka.ilkd.key.ldt.MapLDT;
+import de.uka.ilkd.key.logic.GenericArgument;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.JavaDLFieldNames;
 import de.uka.ilkd.key.logic.op.*;
+import de.uka.ilkd.key.logic.sort.ParametricSortDecl;
+import de.uka.ilkd.key.logic.sort.ParametricSortInstance;
 import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.speclang.ContractFactory;
 import de.uka.ilkd.key.speclang.FunctionalOperationContract;
@@ -408,7 +413,20 @@ public final class JavaInfo {
             ldtName = type.getCorrespondingLDTName();
         }
 
-        Sort sort = services.getNamespaces().lookupSortOrAlias(ldtName);
+        Sort sort;
+        if (type == PrimitiveType.JAVA_MAP) {
+            ParametricSortDecl mapSort =
+                services.getNamespaces().parametricSorts().lookup(MapLDT.NAME);
+            if (mapSort == null) {
+                throw new IllegalStateException(
+                    "Could not find parametric sort " + ldtName + " for type: " + type);
+            }
+            ImmutableList<GenericArgument> args = ImmutableList.of(
+                new GenericArgument(JavaDLTheory.ANY), new GenericArgument(JavaDLTheory.ANY));
+            sort = ParametricSortInstance.get(mapSort, args, services);
+        } else {
+            sort = services.getNamespaces().lookupSortOrAlias(ldtName);
+        }
 
         if (sort == null) {
             throw new IllegalStateException(
