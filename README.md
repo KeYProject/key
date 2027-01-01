@@ -102,6 +102,9 @@ Assuming you are in the directory of this README file, you can create a runnable
 * More guideline and documentation for the KeY development can be found under
 [key-docs](https://keyproject.github.io/key-docs/devel/).
 
+* For code coverage (JaCoCo) and taclet/built-in rule coverage reports of the run-all-proofs
+  tasks, see [docs/proof-coverage.md](docs/proof-coverage.md).
+
 
 
 # Issues and Bug Reports

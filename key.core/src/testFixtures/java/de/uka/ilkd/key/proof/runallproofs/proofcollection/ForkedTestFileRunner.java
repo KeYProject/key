@@ -11,6 +11,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 import de.uka.ilkd.key.proof.runallproofs.TestResult;
 import de.uka.ilkd.key.settings.PathConfig;
@@ -18,6 +19,7 @@ import de.uka.ilkd.key.util.IOForwarder;
 
 import org.key_project.util.java.JavaLauncher;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +36,39 @@ public abstract class ForkedTestFileRunner implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+
+    /**
+     * Builds the JaCoCo agent JVM argument for a forked proof JVM.
+     *
+     * @param agentJar path to the JaCoCo agent jar, may be {@code null} or blank
+     * @param execDir directory for child exec files, may be {@code null} or blank
+     * @param uniqueId unique identifier used to name the exec file
+     * @return an empty list if either property is missing or blank, otherwise a single
+     *         {@code -javaagent} argument
+     */
+    static List<String> jacocoAgentArgs(@Nullable String agentJar, @Nullable String execDir,
+            String uniqueId) {
+        if (agentJar == null || agentJar.isBlank() || execDir == null || execDir.isBlank()) {
+            return List.of();
+        }
+        var execFile = Path.of(execDir).resolve("fork-" + uniqueId + ".exec");
+        return List.of("-javaagent:" + agentJar + "=destfile=" + execFile + ",append=false");
+    }
+
+    /**
+     * Builds the rule-coverage JVM arguments for a forked proof JVM.
+     *
+     * @param dir rule-coverage fragment directory, may be {@code null} or blank
+     * @param task task identifier for proof ids, may be {@code null} or blank
+     * @return an empty list if either property is missing or blank, otherwise the two
+     *         {@code -D} arguments
+     */
+    public static List<String> ruleCoverageArgs(@Nullable String dir, @Nullable String task) {
+        if (dir == null || dir.isBlank() || task == null || task.isBlank()) {
+            return List.of();
+        }
+        return List.of("-Dkey.ruleCoverage.dir=" + dir, "-Dkey.ruleCoverage.task=" + task);
+    }
 
     private static Path getLocationOfSerializedTestFiles(Path tempDirectory) {
         return Paths.get(tempDirectory.toString(), "TestFiles.serialized");
@@ -81,34 +116,32 @@ public abstract class ForkedTestFileRunner implements Serializable {
     }
 
     /**
-     * Process a list of {@link TestFile}s in a separate subprocess.
+     * Builds the command line for a forked proof JVM.
      *
-     * @param testFiles files to be tested
-     * @param pathToTempDir a path to the temporary data directory
+     * @param javaExecutable Java executable to launch
+     * @param classPath class path passed to the child JVM
+     * @param settings proof collection settings controlling memory and debug options
+     * @param tempDir temporary directory used for inter-process communication
+     * @param uniqueId unique identifier used to name the JaCoCo exec file
+     * @return the complete child JVM command
+     * @throws IOException if creating the JaCoCo exec directory fails
      */
-    public static List<TestResult> processTestFiles(List<TestFile> testFiles, Path pathToTempDir)
-            throws Exception {
-        if (testFiles.isEmpty()) {
-            return new ArrayList<>();
-        }
-        ProofCollectionSettings settings = testFiles.get(0).getSettings();
-
-        writeSerializedObject(getLocationOfSerializedTestFiles(pathToTempDir),
-            testFiles.toArray(new TestFile[0]));
-
-        ProcessBuilder pb =
-            new ProcessBuilder(JavaLauncher.javaExecutable(), "-classpath",
-                System.getProperty("java.class.path"),
-                // pass through the value of key.disregardSettings
-                "-D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "="
-                    + Boolean.getBoolean(PathConfig.DISREGARD_SETTINGS_PROPERTY),
-                // Run the forked proofs on the same prover the parent test selected, defaulting
-                // to the single-threaded prover. The forked JVM does not see the parent's system
-                // properties, so without this it would fall back to the persisted prover-mode
-                // preference (whatever the developer last set) and the regression suite could run
-                // non-deterministically on the parallel prover.
-                "-Dkey.prover.parallel=" + System.getProperty("key.prover.parallel", "false"));
-        List<String> command = pb.command();
+    static List<String> childJvmCommand(String javaExecutable, String classPath,
+            ProofCollectionSettings settings, String tempDir, String uniqueId)
+            throws IOException {
+        List<String> command = new ArrayList<>();
+        command.add(javaExecutable);
+        command.add("-classpath");
+        command.add(classPath);
+        // pass through the value of key.disregardSettings
+        command.add("-D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "="
+            + Boolean.getBoolean(PathConfig.DISREGARD_SETTINGS_PROPERTY));
+        // Run the forked proofs on the same prover the parent test selected, defaulting
+        // to the single-threaded prover. The forked JVM does not see the parent's system
+        // properties, so without this it would fall back to the persisted prover-mode
+        // preference (whatever the developer last set) and the regression suite could run
+        // non-deterministically on the parallel prover.
+        command.add("-Dkey.prover.parallel=" + System.getProperty("key.prover.parallel", "false"));
         String parallelThreads = System.getProperty("key.prover.parallel.threads");
         if (parallelThreads != null) {
             command.add("-Dkey.prover.parallel.threads=" + parallelThreads);
@@ -119,6 +152,18 @@ public abstract class ForkedTestFileRunner implements Serializable {
         if (forkMemory != null) {
             command.add("-Xmx" + forkMemory);
         }
+
+        String jacocoAgentJar = System.getProperty("key.jacoco.agentJar");
+        String jacocoExecDir = System.getProperty("key.jacoco.execDir");
+        List<String> jacocoArgs = jacocoAgentArgs(jacocoAgentJar, jacocoExecDir, uniqueId);
+        if (jacocoExecDir != null && !jacocoExecDir.isBlank() && !jacocoArgs.isEmpty()) {
+            Files.createDirectories(Path.of(jacocoExecDir));
+            command.addAll(jacocoArgs);
+        }
+
+        // Forward rule coverage recording to the child JVM when enabled in the parent.
+        command.addAll(ruleCoverageArgs(System.getProperty("key.ruleCoverage.dir"),
+            System.getProperty("key.ruleCoverage.task")));
 
         String debugPort = settings.getForkDebugPort();
         if (debugPort != null) {
@@ -138,7 +183,30 @@ public abstract class ForkedTestFileRunner implements Serializable {
         }
 
         command.add(ForkedTestFileRunner.class.getName());
-        command.add(pathToTempDir.toString());
+        command.add(tempDir);
+        return command;
+    }
+
+    /**
+     * Process a list of {@link TestFile}s in a separate subprocess.
+     *
+     * @param testFiles files to be tested
+     * @param pathToTempDir a path to the temporary data directory
+     */
+    public static List<TestResult> processTestFiles(List<TestFile> testFiles, Path pathToTempDir)
+            throws Exception {
+        if (testFiles.isEmpty()) {
+            return new ArrayList<>();
+        }
+        ProofCollectionSettings settings = testFiles.get(0).getSettings();
+
+        writeSerializedObject(getLocationOfSerializedTestFiles(pathToTempDir),
+            testFiles.toArray(new TestFile[0]));
+
+        String classPath = java.util.Objects.requireNonNull(
+            System.getProperty("java.class.path"), "java.class.path");
+        ProcessBuilder pb = new ProcessBuilder(childJvmCommand(JavaLauncher.javaExecutable(),
+            classPath, settings, pathToTempDir.toString(), UUID.randomUUID().toString()));
 
         Process process = pb.start();
         IOForwarder.forward(process);

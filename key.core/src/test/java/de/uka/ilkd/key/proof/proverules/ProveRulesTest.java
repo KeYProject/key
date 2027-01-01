@@ -17,6 +17,7 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.proof.mgt.LemmaJustification;
+import de.uka.ilkd.key.proof.runallproofs.rulecoverage.RuleCoverageRecorder;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.scripts.ProofScriptEngine;
 import de.uka.ilkd.key.util.HelperClassForTests;
@@ -75,6 +76,7 @@ public class ProveRulesTest {
         }
 
         assertTrue(proof.closed(), "Taclet proof of taclet " + tacletName + " did not close.");
+        RuleCoverageRecorder.record(proof, proofFile);
         proof.dispose();
         env.dispose();
     }

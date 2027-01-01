@@ -1,8 +1,12 @@
 apply plugin: 'jacoco'
 
 jacoco {
-    toolVersion = '0.8.8'
+    // 0.8.11+ is required to analyze Java 21 class files
+    toolVersion = '0.8.15'
 }
+
+def rapTasks = ['testRAP', 'testRunAllFunProofs', 'testRunAllInfProofs', 'testRunAllWdProofs',
+                'testProveRules'] as Set
 
 subprojects {
     apply plugin: 'jacoco'
@@ -26,4 +30,49 @@ subprojects {
             destinationFile = layout.buildDirectory.dir("jacoco/test.exec").get().getAsFile()
         }
     }
+
+    tasks.withType(Test).configureEach {
+        if (name in rapTasks) {
+            jacoco {
+                destinationFile = layout.buildDirectory.file("jacoco/rap/${name}.exec").get().asFile
+            }
+            // configurations.jacocoAgent resolves to the JaCoCo wrapper jar, not the
+            // -javaagent jar; the jacoco extension expands and exposes the real agent jar.
+            def jacocoExtension = extensions.getByName('jacoco')
+            def agentJar = jacocoExtension.getAsJvmArg()
+                    .substring('-javaagent:'.length()).split('=', 2)[0]
+            systemProperty 'key.jacoco.agentJar', agentJar
+            systemProperty 'key.jacoco.execDir',
+                layout.buildDirectory.dir("jacoco/rap/forked/${name}").get().asFile.absolutePath
+            doFirst {
+                delete(layout.buildDirectory.file("jacoco/rap/${name}.exec"))
+                delete(layout.buildDirectory.dir("jacoco/rap/forked/${name}"))
+            }
+            finalizedBy ':jacocoRapReport'
+        }
+    }
+}
+
+tasks.register('jacocoRapReport', JacocoReport) {
+    group = 'verification'
+    description = 'Merged jacoco coverage report for the run-all-proofs tasks'
+    def reportModules = [':key.core', ':key.core.infflow', ':key.core.wd',
+                         ':key.ncore', ':key.ncore.calculus', ':key.ncore.matcher', ':key.util']
+    sourceDirectories.setFrom(
+        reportModules.collect { project(it).sourceSets.main.allSource.srcDirs })
+    classDirectories.setFrom(
+        reportModules.collect { project(it).sourceSets.main.output })
+    executionData.setFrom(reportModules.collect { m ->
+        fileTree(dir: project(m).layout.buildDirectory.dir('jacoco/rap').get().asFile,
+                 include: '**/*.exec')
+    })
+    reports {
+        html.required = true
+        html.outputLocation = rootProject.layout.buildDirectory.dir('reports/jacoco/rap/html')
+        xml.required = true
+        xml.outputLocation = rootProject.layout.buildDirectory.file(
+            'reports/jacoco/rap/jacocoRap.xml')
+    }
+    // Produce the (empty) report even before any RAP exec data exists.
+    setOnlyIf { true }
 }

@@ -23,6 +23,7 @@ import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.proof.io.ProofSaver;
 import de.uka.ilkd.key.proof.runallproofs.proofcollection.StatisticsFile;
 import de.uka.ilkd.key.proof.runallproofs.proofcollection.TestProperty;
+import de.uka.ilkd.key.proof.runallproofs.rulecoverage.RuleCoverageRecorder;
 import de.uka.ilkd.key.scripts.ProofScriptEngine;
 import de.uka.ilkd.key.settings.ProofSettings;
 
@@ -142,6 +143,7 @@ public class ProveTest {
                     LOGGER.info("({}) Finished proof: {}", caseId,
                         (closed ? "closed." : "open goal(s)"));
                     appendStatistics(loadedProof, keyFile.toFile());
+                    RuleCoverageRecorder.record(loadedProof, keyFile);
 
                     var path = Paths.get("proofs",
                         loadedProof.getProofFile().getFileName() + ".proof.xml");
@@ -213,7 +215,7 @@ public class ProveTest {
      */
     private void reload(Path proofFile, Proof loadedProof) throws Exception {
         if (reloadEnabled && RELOAD_ALLOWED) {
-            System.err.println("Test reloadability.");
+            LOGGER.debug("Test reloadability.");
             // Save the available proof to a temporary file.
             ProofSaver.saveToFile(proofFile, loadedProof);
             boolean reloadedClosed = reloadProof(proofFile);

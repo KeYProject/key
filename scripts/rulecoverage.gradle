@@ -1,0 +1,53 @@
+def rapTasks = ['testRAP', 'testRunAllFunProofs', 'testRunAllInfProofs', 'testRunAllWdProofs',
+                'testProveRules'] as Set
+
+subprojects {
+    tasks.withType(Test).configureEach {
+        if (name in rapTasks) {
+            systemProperty 'key.ruleCoverage.dir',
+                layout.buildDirectory.dir("rulecoverage/${name}").get().asFile.absolutePath
+            systemProperty 'key.ruleCoverage.task', "${project.path}:${name}"
+            doFirst { delete(layout.buildDirectory.dir("rulecoverage/${name}")) }
+        }
+    }
+}
+
+// Resolve the key.core test fixtures classpath through a configuration owned by this project;
+// resolving another project's configuration directly from a root task is rejected by Gradle 9.
+def ruleCoverageClasspath = configurations.create('ruleCoverageClasspath') {
+    canBeConsumed = false
+    canBeResolved = true
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,
+            objects.named(LibraryElements, LibraryElements.JAR))
+        attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+        attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+            objects.named(TargetJvmEnvironment, TargetJvmEnvironment.STANDARD_JVM))
+    }
+}
+
+dependencies {
+    add('ruleCoverageClasspath', project(':key.core')) {
+        capabilities {
+            requireCapability('org.key-project:key.core-test-fixtures')
+        }
+    }
+}
+
+tasks.register('ruleCoverageReport', JavaExec) {
+    group = 'verification'
+    description = 'Merge taclet and built-in rule usage fragments from RAP runs'
+    classpath = ruleCoverageClasspath
+    mainClass = 'de.uka.ilkd.key.proof.runallproofs.rulecoverage.RuleCoverageReportMain'
+    def outDir = rootProject.layout.buildDirectory.dir('reports/rulecoverage').get().asFile
+    def fragmentRoots = [':key.core', ':key.core.infflow', ':key.core.wd'].collect {
+        project(it).layout.buildDirectory.dir('rulecoverage').get().asFile.absolutePath
+    }
+    args([outDir.absolutePath] + fragmentRoots)
+    outputs.upToDateWhen { false }
+    doFirst {
+        delete(outDir)
+    }
+}
