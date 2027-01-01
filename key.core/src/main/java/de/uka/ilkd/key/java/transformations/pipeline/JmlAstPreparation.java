@@ -214,6 +214,13 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
                             fieldDecl.getRange().map(r -> " at line " + r.begin.line)
                                     .orElse(""));
                         fieldDecl.remove();
+                    } else if ("set".equals(tag)) {
+                        // JMLtk parses a class level set statement as a field declaration with
+                        // "set" as bogus type. A set statement is only allowed on statement
+                        // level, i.e. inside a method body, so reject it here.
+                        throw jmlError(td, fieldDecl.getDecl().getVariable(0).getType(),
+                            "A JML set statement is only allowed on statement level inside a"
+                                + " method body.");
                     } else {
                         var decl = fieldDecl.getDecl();
                         annotateAsJmlField(decl);
@@ -616,13 +623,6 @@ public final class JmlAstPreparation extends JavaTransformerAbstract {
      * Java declaration.
      */
     private static void annotateAsJmlField(FieldDeclaration field) {
-        // JMLtk also represents class level statements such as ``set g = 42;`` as a
-        // JmlFieldDeclaration, with the statement keyword as a bogus type and no JML modifier.
-        // Such a pseudo field is not a ghost field and must keep its old conversion path.
-        if (!field.getVariables().isEmpty()
-                && "set".equals(field.getVariables().get(0).getType().asString())) {
-            return;
-        }
         if (!field.hasModifier(Modifier.DefaultKeyword.JML_GHOST)
                 && !field.hasModifier(Modifier.DefaultKeyword.JML_MODEL)) {
             field.addModifier(Modifier.DefaultKeyword.JML_GHOST);
