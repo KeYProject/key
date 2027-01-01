@@ -5,7 +5,7 @@ public final class SimpleRecord extends Record {
     private final /*@ nullable */ String name;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final /*@ nullable */ String name() {
+    public final /*@ pure */ /*@ nullable */ String name() {
         return name;
     }
 

@@ -249,6 +249,8 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | STRICT ISSUBTYPE
   | DISJOINTMODULONULL
   | NOTFREEIN
+  | ISBINDINGEXPR
+  | PATTERN_INSTANCEOF
   | HASSORT
   | NEWLABEL
   | ISREFERENCE

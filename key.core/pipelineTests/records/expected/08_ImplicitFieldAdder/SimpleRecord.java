@@ -5,7 +5,7 @@ public final class SimpleRecord extends Record {
     private final [[JML modifiers]] String name;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final [[JML modifiers]] String name() {
+    public final /*@ pure */ [[JML modifiers]] String name() {
         return name;
     }
 

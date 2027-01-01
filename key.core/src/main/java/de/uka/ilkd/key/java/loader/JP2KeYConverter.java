@@ -25,11 +25,18 @@ import de.uka.ilkd.key.java.ast.expression.BinaryAssignment.BinaryAssignmentKind
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.literal.*;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
+import de.uka.ilkd.key.java.ast.pattern.AnyPattern;
+import de.uka.ilkd.key.java.ast.pattern.Pattern;
+import de.uka.ilkd.key.java.ast.pattern.RecordPattern;
+import de.uka.ilkd.key.java.ast.pattern.RecordPatternComponent;
+import de.uka.ilkd.key.java.ast.pattern.TypePattern;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
+import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformer;
+import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -137,6 +144,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      */
     private final Map<FullVariableDeclarator, ProgramVariable> fieldSpecificationMapping =
         new LinkedHashMap<>();
+    /**
+     * The program variable declared by a type pattern, attached to the declaring pattern node. The
+     * variable occurs in the pattern that declares it and in every use within the pattern's
+     * scope, where the symbol resolver maps the use back to the same pattern node. All
+     * occurrences must be converted to the same program variable; otherwise a declaration
+     * generated for the pattern variable would not be visible to its uses.
+     */
+    private static final DataKey<IProgramVariable> PATTERN_VARIABLE_KEY = new DataKey<>() {
+    };
 
     JP2KeYVisitor(@NonNull Services services,
             @NonNull Namespace<SchemaVariable> schemaVariables) {
@@ -174,6 +190,27 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         List<Comment> c = createComments(n);
         return new ProgramElementName(n.asString(), c.toArray(Comment[]::new));
+    }
+
+    /**
+     * Returns the program variable bound by the given type pattern, creating it on first use.
+     *
+     * @param pattern the declaring type pattern
+     * @param type the type of the pattern variable
+     * @return the program variable bound by the pattern
+     */
+    private IProgramVariable getPatternVariable(TypePatternExpr pattern, TypeReference type) {
+        IProgramVariable variable = pattern.findData(PATTERN_VARIABLE_KEY).orElse(null);
+        if (variable == null) {
+            SimpleName name = pattern.getName();
+            if (name.getIdentifier().startsWith("#")) {
+                variable = (ProgramSV) lookupSchemaVariable(name);
+            } else {
+                variable = new LocationVariable(new ProgramElementName(name.getIdentifier()), type);
+            }
+            pattern.setData(PATTERN_VARIABLE_KEY, variable);
+        }
+        return variable;
     }
 
     @Override
@@ -883,6 +920,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 return new FieldReference(pi, c, variable, translatePackageReference(n.getScope()));
             }
         } catch (UnsolvedSymbolException e) {
+            // jmlparser cannot resolve a field access whose scope is a pattern variable; the
+            // scope expression itself is resolved by the fallback in visit(NameExpr).
+            Object fallback = resolveFieldAccessFallback(n, pi, c);
+            if (fallback != null) {
+                return fallback;
+            }
             try {
                 ResolvedType type = n.calculateResolvedType();
                 KeYJavaType keyType = getKeYJavaType(type);
@@ -893,6 +936,286 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                     JavaSourceLocations.locationFromNode(n));
             }
         }
+    }
+
+    /**
+     * Resolves {@code scope.name} from the KeY type of the already resolved scope when jmlparser
+     * cannot resolve the field access (for example {@code a.g} on a pattern variable).
+     */
+    private @Nullable Object resolveFieldAccessFallback(FieldAccessExpr n, PositionInfo pi,
+            List<Comment> c) {
+        try {
+            Object scope = n.getScope().accept(this, null);
+            if (!(scope instanceof Expression expression)
+                    || !(expression instanceof ReferencePrefix prefix)) {
+                return null;
+            }
+            ResolvedType resolvedScope = null;
+            if (n.getScope() instanceof NameExpr nameExpr) {
+                TypePatternExpr pattern = findTypePatternInScope(nameExpr);
+                if (pattern != null) {
+                    try {
+                        resolvedScope = patternScopeType(pattern);
+                    } catch (RuntimeException ignored) {
+                        // fall back to the resolved scope below
+                    }
+                }
+            }
+            if (resolvedScope == null) {
+                resolvedScope = n.getScope().calculateResolvedType();
+            }
+            if (!resolvedScope.isReferenceType()) {
+                return null;
+            }
+            var declaration = resolvedScope.asReferenceType().getTypeDeclaration().orElse(null);
+            if (declaration == null) {
+                return null;
+            }
+            ResolvedFieldDeclaration fieldDecl = declaration.getAllFields().stream()
+                    .filter(field -> field.getName().equals(n.getNameAsString()))
+                    .findFirst().orElse(null);
+            if (fieldDecl == null || fieldDecl.toAst().isEmpty()) {
+                return null;
+            }
+            Node fieldNode = fieldDecl.toAst().get();
+            if (!(fieldNode instanceof FieldDeclaration fldDecl)) {
+                return null;
+            }
+            List<VariableDeclarator> variableCandidates = fldDecl.getVariables().stream()
+                    .filter(v -> v.getName().asString().equals(n.getNameAsString()))
+                    .toList();
+            if (variableCandidates.size() != 1) {
+                return null;
+            }
+            VariableDeclarator varDecl = variableCandidates.getFirst();
+            boolean isModel = fldDecl.hasModifier(JML_MODEL);
+            boolean isGhost = fldDecl.hasModifier(JML_GHOST);
+            FullVariableDeclarator decl = new FullVariableDeclarator(varDecl,
+                varDecl.findAncestor(ClassOrInterfaceDeclaration.class).orElse(null),
+                fldDecl.isFinal(), fldDecl.isStatic(), isModel, isGhost);
+            ProgramVariable field = getProgramVariableForFieldSpecification(decl);
+            return new FieldReference(pi, c, field, prefix);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Finds the type pattern that declares a variable with the name of {@code name} and whose
+     * scope contains the name expression. This is the KeY-side fallback for the jmlparser symbol
+     * solver, which does not yet resolve pattern variables in the branches of {@code ?:} or as
+     * the scope of a field access.
+     */
+    private static @Nullable TypePatternExpr findTypePatternInScope(NameExpr name) {
+        String identifier = name.getNameAsString();
+        Node current = name;
+        while (current.getParentNode().isPresent()) {
+            Node parent = current.getParentNode().get();
+            if (parent instanceof ConditionalExpr conditional) {
+                if (contains(conditional.getThenExpr(), current)
+                        || contains(conditional.getElseExpr(), current)) {
+                    TypePatternExpr pattern =
+                        findPattern(conditional.getCondition(), identifier);
+                    if (pattern != null) {
+                        return pattern;
+                    }
+                }
+            } else if (parent instanceof IfStmt ifStmt) {
+                if (contains(ifStmt.getThenStmt(), current)
+                        || contains(ifStmt.getElseStmt().orElse(null), current)) {
+                    TypePatternExpr pattern = findPattern(ifStmt.getCondition(), identifier);
+                    if (pattern != null) {
+                        return pattern;
+                    }
+                }
+            } else if (parent instanceof BinaryExpr binary
+                    && (binary.getOperator() == BinaryExpr.Operator.AND
+                            || binary.getOperator() == BinaryExpr.Operator.OR)) {
+                if (contains(binary.getRight(), current)) {
+                    TypePatternExpr pattern = findPattern(binary.getLeft(), identifier);
+                    if (pattern != null) {
+                        return pattern;
+                    }
+                }
+            } else if (parent instanceof UnaryExpr unary
+                    && unary.getOperator() == UnaryExpr.Operator.LOGICAL_COMPLEMENT) {
+                TypePatternExpr pattern = findPattern(unary.getExpression(), identifier);
+                if (pattern != null) {
+                    return pattern;
+                }
+            } else if (parent instanceof WhileStmt whileStmt) {
+                TypePatternExpr pattern = findPattern(whileStmt.getCondition(), identifier);
+                if (pattern != null) {
+                    return pattern;
+                }
+            } else if (parent instanceof DoStmt doStmt) {
+                TypePatternExpr pattern = findPattern(doStmt.getCondition(), identifier);
+                if (pattern != null) {
+                    return pattern;
+                }
+            } else if (parent instanceof ForStmt forStmt && forStmt.getCompare().isPresent()) {
+                TypePatternExpr pattern =
+                    findPattern(forStmt.getCompare().get(), identifier);
+                if (pattern != null) {
+                    return pattern;
+                }
+            } else if (parent instanceof BlockStmt block
+                    && current instanceof com.github.javaparser.ast.stmt.Statement stmt) {
+                // JLS 6.3.2.2/6.3.2.3: a pattern variable introduced by a preceding if or loop is
+                // in scope after it when the continuation is only reachable with that binding.
+                var statements = block.getStatements();
+                int index = -1;
+                for (int i = 0; i < statements.size(); i++) {
+                    if (statements.get(i) == stmt) {
+                        index = i;
+                        break;
+                    }
+                }
+                for (int i = index - 1; i >= 0; i--) {
+                    TypePatternExpr pattern = patternMatchedAfter(statements.get(i), identifier);
+                    if (pattern != null) {
+                        return pattern;
+                    }
+                }
+            } else if (parent instanceof MethodDeclaration
+                    || parent instanceof ClassOrInterfaceDeclaration) {
+                // do not leak a pattern from an enclosing declaration into a nested method/class;
+                // a lambda, in contrast, may capture an effectively final pattern variable
+                return null;
+            }
+            current = parent;
+        }
+        return null;
+    }
+
+    private static @Nullable TypePatternExpr findPattern(Node expression, String identifier) {
+        return expression.findAll(TypePatternExpr.class).stream()
+                .filter(pattern -> pattern.getName().asString().equals(identifier))
+                .findFirst().orElse(null);
+    }
+
+    /**
+     * Returns the type pattern that is definitely matched after {@code stmt} completed normally
+     * (JLS 6.3.2.2, 6.3.2.3).
+     */
+    private static @Nullable TypePatternExpr patternMatchedAfter(
+            com.github.javaparser.ast.stmt.Statement stmt, String identifier) {
+        if (stmt instanceof IfStmt ifStmt) {
+            if (cannotCompleteNormally(ifStmt.getThenStmt())) {
+                TypePatternExpr pattern =
+                    findPatternWhen(ifStmt.getCondition(), identifier, false);
+                if (pattern != null) {
+                    return pattern;
+                }
+            }
+            if (ifStmt.getElseStmt().isPresent()
+                    && cannotCompleteNormally(ifStmt.getElseStmt().get())) {
+                return findPatternWhen(ifStmt.getCondition(), identifier, true);
+            }
+        } else if (stmt instanceof WhileStmt whileStmt) {
+            if (hasUnlabeledBreak(whileStmt.getBody())) {
+                return null;
+            }
+            return findPatternWhen(whileStmt.getCondition(), identifier, false);
+        } else if (stmt instanceof DoStmt doStmt) {
+            if (hasUnlabeledBreak(doStmt.getBody())) {
+                return null;
+            }
+            return findPatternWhen(doStmt.getCondition(), identifier, false);
+        } else if (stmt instanceof ForStmt forStmt && forStmt.getCompare().isPresent()) {
+            if (hasUnlabeledBreak(forStmt.getBody())) {
+                return null;
+            }
+            return findPatternWhen(forStmt.getCompare().get(), identifier, false);
+        }
+        return null;
+    }
+
+    /**
+     * Searches {@code expression} for a type pattern named {@code identifier} that is definitely
+     * matched when the expression evaluates to {@code whenTrue}.
+     */
+    private static @Nullable TypePatternExpr findPatternWhen(
+            com.github.javaparser.ast.expr.Expression expression, String identifier,
+            boolean whenTrue) {
+        if (expression instanceof EnclosedExpr enclosed) {
+            return findPatternWhen(enclosed.getInner(), identifier, whenTrue);
+        }
+        if (expression instanceof UnaryExpr unary
+                && unary.getOperator() == UnaryExpr.Operator.LOGICAL_COMPLEMENT) {
+            return findPatternWhen(unary.getExpression(), identifier, !whenTrue);
+        }
+        if (expression instanceof InstanceOfExpr instanceofExpr) {
+            if (!whenTrue) {
+                return null;
+            }
+            return instanceofExpr.getPattern()
+                    .filter(TypePatternExpr.class::isInstance)
+                    .map(TypePatternExpr.class::cast)
+                    .filter(pattern -> pattern.getNameAsString().equals(identifier))
+                    .orElse(null);
+        }
+        if (expression instanceof BinaryExpr binary) {
+            if (binary.getOperator() == BinaryExpr.Operator.AND) {
+                if (whenTrue) {
+                    TypePatternExpr left = findPatternWhen(binary.getLeft(), identifier, true);
+                    return left != null ? left
+                            : findPatternWhen(binary.getRight(), identifier, true);
+                }
+                return findPatternWhen(binary.getLeft(), identifier, false);
+            }
+            if (binary.getOperator() == BinaryExpr.Operator.OR) {
+                if (!whenTrue) {
+                    TypePatternExpr left = findPatternWhen(binary.getLeft(), identifier, false);
+                    return left != null ? left
+                            : findPatternWhen(binary.getRight(), identifier, false);
+                }
+                return findPatternWhen(binary.getLeft(), identifier, true);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Conservative check whether the statement cannot complete normally (JLS 14.22), mirroring
+     * the KeY AST analysis for statements of the Java parser AST.
+     */
+    private static boolean cannotCompleteNormally(
+            com.github.javaparser.ast.stmt.Statement stmt) {
+        if (stmt instanceof ReturnStmt || stmt instanceof ThrowStmt
+                || stmt instanceof BreakStmt || stmt instanceof ContinueStmt) {
+            return true;
+        }
+        if (stmt instanceof BlockStmt block) {
+            return block.getStatements().stream()
+                    .anyMatch(JP2KeYVisitor::cannotCompleteNormally);
+        }
+        if (stmt instanceof IfStmt ifStmt) {
+            return ifStmt.getElseStmt().isPresent()
+                    && cannotCompleteNormally(ifStmt.getThenStmt())
+                    && cannotCompleteNormally(ifStmt.getElseStmt().get());
+        }
+        if (stmt instanceof SynchronizedStmt synchronizedStmt) {
+            return cannotCompleteNormally(synchronizedStmt.getBody());
+        }
+        if (stmt instanceof LabeledStmt labeledStmt) {
+            return cannotCompleteNormally(labeledStmt.getStatement());
+        }
+        return false;
+    }
+
+    private static boolean hasUnlabeledBreak(com.github.javaparser.ast.stmt.Statement body) {
+        return body.findAll(BreakStmt.class).stream()
+                .anyMatch(breakStmt -> breakStmt.getLabel().isEmpty());
+    }
+
+    private static boolean contains(Node ancestor, Node node) {
+        for (Node current = node; current != null; current = current.getParentNode().orElse(null)) {
+            if (current == ancestor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -1420,7 +1743,262 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         List<Comment> c = createComments(n);
         Expression lhs = accept(n.getExpression());
         TypeReference type = requireTypeReference(n.getType());
+
+        if (n.getPattern().isPresent()) {
+            Pattern pattern = createPattern(n.getPattern().get());
+            return new InstanceofPattern(pi, c, lhs, type, pattern);
+        }
+
         return new Instanceof(pi, c, lhs, type);
+    }
+
+    /**
+     * Converts a pattern of an {@code instanceof} expression.
+     *
+     * @param expr the parsed pattern
+     * @return the corresponding KeY pattern
+     */
+    private Pattern createPattern(PatternExpr expr) {
+        if (expr instanceof TypePatternExpr typePattern) {
+            return createTypePattern(typePattern, null);
+        } else if (expr instanceof RecordPatternExpr recordPattern) {
+            return createRecordPattern(recordPattern);
+        }
+        return reportUnsupportedElement(expr);
+    }
+
+    /**
+     * Converts a type pattern.
+     *
+     * @param typePattern the parsed type pattern
+     * @param component the record component the pattern is matched against, or {@code null} if the
+     *        pattern is the top-level pattern of an {@code instanceof} expression
+     * @return a {@link TypePattern} if the pattern has to perform a type test, or an
+     *         {@link AnyPattern} if the pattern is unconditional for the component type (JLS
+     *         14.30.1) or uses {@code var}
+     */
+    private Pattern createTypePattern(TypePatternExpr typePattern,
+            @Nullable ResolvedFieldDeclaration component) {
+        PositionInfo pi = createPositionInfo(typePattern);
+        List<Comment> c = createComments(typePattern);
+        Type declaredType = typePattern.getType();
+
+        if (declaredType.isVarType()) {
+            if (component == null) {
+                return reportError(typePattern,
+                    "'var' is not allowed as the top-level pattern of an instanceof expression");
+            }
+            // JLS 14.30.1: 'var' infers the declared type of the component it is matched against
+            // and is unconditional for that type, so the pattern also matches a null component.
+            TypeReference inferred = new TypeRef(getKeYJavaType(component.getType()));
+            VariableSpecification inferredSpecification =
+                specification(pi, c, getPatternVariable(typePattern, inferred), inferred);
+            return new AnyPattern(pi, c, inferred, inferredSpecification);
+        }
+
+        TypeReference type = requireTypeReference(declaredType);
+        VariableSpecification specification =
+            specification(pi, c, getPatternVariable(typePattern, type), type);
+
+        if (component != null && isUnconditional(declaredType, component.getType())) {
+            // JLS 14.30.1: an unconditional type pattern is resolved to a match-all pattern, i.e.
+            // it also matches a null component and no type test is needed.
+            return new AnyPattern(pi, c, type, specification);
+        }
+        return new TypePattern(pi, c, type, specification);
+    }
+
+    /**
+     * Returns the type of the variable declared by a type pattern. A {@code var} pattern infers
+     * the declared type of the record component it lines up with (JLS 14.30.1).
+     *
+     * @param pattern the type pattern
+     * @return the type reference of the pattern's variable
+     */
+    private TypeReference patternVariableType(TypePatternExpr pattern) {
+        if (!pattern.getType().isVarType()) {
+            return requireTypeReference(pattern.getType());
+        }
+        ResolvedType componentType = recordComponentType(pattern);
+        if (componentType == null) {
+            throw new IllegalStateException(
+                "Cannot infer the type of the 'var' pattern " + pattern.getNameAsString());
+        }
+        return new TypeRef(getKeYJavaType(componentType));
+    }
+
+    /**
+     * Returns the declared type of the record component a type pattern lines up with.
+     *
+     * @param pattern the type pattern
+     * @return the component type, or {@code null} if the pattern is not a component of a record
+     *         pattern
+     */
+    private @Nullable ResolvedType recordComponentType(TypePatternExpr pattern) {
+        Node current = pattern;
+        while (current.getParentNode().isPresent()) {
+            Node parent = current.getParentNode().get();
+            if (parent instanceof RecordPatternExpr recordPattern) {
+                NodeList<ComponentPatternExpr> patterns = recordPattern.getPatternList();
+                for (int i = 0; i < patterns.size(); i++) {
+                    if (patterns.get(i) == pattern) {
+                        List<ResolvedFieldDeclaration> components =
+                            recordComponents(recordPattern.getType());
+                        return i < components.size() ? components.get(i).getType() : null;
+                    }
+                }
+                return null;
+            }
+            current = parent;
+        }
+        return null;
+    }
+
+    /**
+     * Returns the type of the value a type pattern variable refers to. For an ordinary type
+     * pattern this is the declared pattern type; for {@code var} it is the type of the record
+     * component the pattern lines up with.
+     *
+     * @param pattern the type pattern
+     * @return the resolved type of the pattern variable's value
+     */
+    private @Nullable ResolvedType patternScopeType(TypePatternExpr pattern) {
+        if (!pattern.getType().isVarType()) {
+            return pattern.getType().resolve();
+        }
+        return recordComponentType(pattern);
+    }
+
+    private Pattern createRecordPattern(RecordPatternExpr recordPattern) {
+        PositionInfo pi = createPositionInfo(recordPattern);
+        List<Comment> c = createComments(recordPattern);
+        TypeReference type = requireTypeReference(recordPattern.getType());
+        NodeList<ComponentPatternExpr> patterns = recordPattern.getPatternList();
+        List<ResolvedFieldDeclaration> components = recordComponents(recordPattern.getType());
+
+        if (components.size() != patterns.size()) {
+            return reportError(recordPattern,
+                "Record pattern has " + patterns.size() + " component pattern(s), but "
+                    + type.getKeYJavaType().getName() + " has " + components.size()
+                    + " component(s)");
+        }
+
+        List<RecordPatternComponent> converted = new ArrayList<>(patterns.size());
+        for (int i = 0; i < patterns.size(); i++) {
+            ResolvedFieldDeclaration component = components.get(i);
+            ComponentPatternExpr componentPattern = patterns.get(i);
+            PositionInfo componentPi = createPositionInfo(componentPattern);
+            List<Comment> componentComments = createComments(componentPattern);
+
+            Pattern pattern;
+            if (componentPattern instanceof MatchAllPatternExpr) {
+                pattern = new AnyPattern(componentPi, componentComments, null, null);
+            } else if (componentPattern instanceof TypePatternExpr typePattern) {
+                pattern = createTypePattern(typePattern, component);
+            } else if (componentPattern instanceof RecordPatternExpr nested) {
+                pattern = createRecordPattern(nested);
+            } else {
+                return reportUnsupportedElement(componentPattern);
+            }
+            boolean generatedAccessor = hasGeneratedAccessor(component);
+            if (!generatedAccessor) {
+                return reportError(recordPattern,
+                    "Record patterns over records with an explicit accessor are not supported "
+                        + "yet: JLS 14.30.2 requires wrapping accessor failures in MatchException "
+                        + "(component '" + component.getName() + "')");
+            }
+            converted.add(new RecordPatternComponent(componentPi, componentComments,
+                new ProgramElementName(component.getName()),
+                new TypeRef(getKeYJavaType(component.getType())), pattern, generatedAccessor));
+        }
+        return new RecordPattern(pi, c, type, ImmutableList.fromList(converted));
+    }
+
+    /**
+     * Returns whether the accessor for the given record component was generated by the
+     * transformation pipeline and therefore cannot throw. A record may declare its own accessor;
+     * such an accessor can complete abruptly, and JLS 14.30.2 then requires a MatchException.
+     * Until that is modelled, record patterns over such records are rejected at load time.
+     *
+     * <p>
+     * Only the in-memory marker set by the pipeline counts; an annotation named {@code Generated}
+     * is not trusted because user code can declare and write one as well.
+     */
+    private boolean hasGeneratedAccessor(ResolvedFieldDeclaration component) {
+        var ast = component.toAst().orElse(null);
+        var enclosing = ast == null ? null
+                : ast.findAncestor(ClassOrInterfaceDeclaration.class).orElse(null);
+        return enclosing != null && enclosing.getMethodsByName(component.getName()).stream()
+                .anyMatch(method -> method.containsData(JavaTransformer.GENERATED_ACCESSOR));
+    }
+
+    /**
+     * Returns the components of a record type in declaration order.
+     *
+     * <p>
+     * Records are normalized to classes by the transformation pipeline. The generated component
+     * fields are the first instance fields of the resulting class and keep the declaration order of
+     * the record components, so the ordered instance fields are exactly the components. This
+     * mirrors the field order that {@link RecordClassBuilder} produces.
+     */
+    private List<ResolvedFieldDeclaration> recordComponents(ReferenceType type) {
+        ResolvedType resolved = type.resolve();
+        if (!resolved.isReferenceType()) {
+            return reportError(type, "A record pattern requires a record type, but " + type
+                + " is not a reference type");
+        }
+        ResolvedReferenceTypeDeclaration declaration =
+            resolved.asReferenceType().getTypeDeclaration().orElse(null);
+        if (declaration == null) {
+            return reportError(type, "Cannot resolve the record type " + type);
+        }
+        if (!isRecord(declaration)) {
+            return reportError(type,
+                "A record pattern requires a record type, but " + type + " is not a record");
+        }
+        return declaration.getDeclaredFields().stream()
+                .filter(field -> !field.isStatic())
+                .filter(field -> !isImplicitField(field.getName()))
+                .toList();
+    }
+
+    /**
+     * Checks whether a field of the normalized record class is an implicit field added by the
+     * transformation pipeline rather than a record component.
+     */
+    private static boolean isImplicitField(String name) {
+        return name.startsWith("<") || name.equals(PipelineConstants.IMPLICIT_ENCLOSING_THIS);
+    }
+
+    private static boolean isRecord(ResolvedReferenceTypeDeclaration declaration) {
+        return declaration.toAst().map(ast -> ast instanceof RecordDeclaration
+                || (ast instanceof ClassOrInterfaceDeclaration clazz && clazz.getExtendedTypes()
+                        .stream()
+                        .anyMatch(type -> "java.lang.Record".equals(type.getNameWithScope())
+                                || "Record".equals(type.getNameAsString()))))
+                .orElse(false);
+    }
+
+    /**
+     * Checks whether a nested type pattern is unconditional for the type of the record component it
+     * is matched against (JLS 14.30.3), i.e. whether every value of the component type matches the
+     * pattern and the type test can be elided.
+     */
+    private static boolean isUnconditional(Type declaredType, ResolvedType componentType) {
+        ResolvedType declared = declaredType.resolve();
+        if (declared.isPrimitive() || componentType.isPrimitive()) {
+            return declared.isPrimitive() && componentType.isPrimitive()
+                    && declared.describe().equals(componentType.describe());
+        }
+        if (declared.isReferenceType() && componentType.isReferenceType()) {
+            return declared.asReferenceType().isAssignableBy(componentType);
+        }
+        return false;
+    }
+
+    private static VariableSpecification specification(PositionInfo pi, List<Comment> c,
+            IProgramVariable variable, TypeReference type) {
+        return new VariableSpecification(pi, c, null, variable, 0, type.getKeYJavaType());
     }
 
     @Override
@@ -1561,6 +2139,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         try {
             target = n.resolve();
         } catch (UnsolvedSymbolException e) {
+            // jmlparser's symbol solver does not put a pattern variable declared by an
+            // instanceof precondition into the scope of the then/else branch or the branches of
+            // ?: (JLS 6.3.1.1-6.3.1.4). Check this before falling back to a type reference: the
+            // symbol solver can resolve the type of such a name even when it cannot resolve the
+            // value declaration.
+            TypePatternExpr pattern = findTypePatternInScope(n);
+            if (pattern != null) {
+                return (Expression) getPatternVariable(pattern, patternVariableType(pattern));
+            }
             try {
                 ResolvedType type = n.calculateResolvedType();
                 KeYJavaType keyType = getKeYJavaType(type);
@@ -1577,6 +2164,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
 
         Node ast = target.toAst().get();
+        if (ast instanceof TypePatternExpr pattern) {
+            // A use of a pattern variable resolves to the declaring TypePatternExpr; return the
+            // variable that the pattern declaration created.
+            return (Expression) getPatternVariable(pattern, patternVariableType(pattern));
+        }
         // A field or local variable declaration can declare several variables.
         final VariableDeclarator decl = ast instanceof NodeWithVariables<?> declaration
                 ? declaration.getVariables().stream()
@@ -2732,7 +3324,14 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(TypePatternExpr n, Void arg) {
-        return reportUnsupportedElement(n);
+        // A name expression in the scope of a pattern resolves to this node, so the declaration
+        // is built here; the variable is shared with the declaring InstanceOfExpr.
+        TypeRef type = accept(n.getType());
+
+        IProgramVariable pvar = getPatternVariable(n, type);
+
+        ImmutableList<de.uka.ilkd.key.java.ast.declaration.Modifier> mods = map(n.getModifiers());
+        return new LocalVariableDeclaration(mods, type, new VariableSpecification(pvar));
     }
 
     @Override

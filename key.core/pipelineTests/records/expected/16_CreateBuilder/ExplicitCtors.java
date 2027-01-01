@@ -5,7 +5,7 @@ final class ExplicitCtors extends Record {
     private final int value;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int value() {
+    public final /*@ pure */ int value() {
         return value;
     }
 
