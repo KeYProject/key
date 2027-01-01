@@ -33,7 +33,7 @@ public final class PromptResolver {
     private static final Pattern TOKEN =
         Pattern.compile("\\$([a-zA-Z][a-zA-Z0-9]*)");
     private static final Pattern FILE_REF =
-        Pattern.compile("@([\\w.\\-/\\\\:]+\\.[a-zA-Z0-9]+)");
+        Pattern.compile("@([\\w.\\-/\\\\:~]+\\.[a-zA-Z0-9]+)");
     private static final Pattern SKILL_DIRECTIVE = Pattern.compile("/skill:([a-zA-Z0-9_-]+)");
     private static final Pattern PROMPT_DIRECTIVE = Pattern.compile("/prompt:([a-zA-Z0-9_-]+)");
 

@@ -70,6 +70,14 @@ class PromptResolverTest {
     }
 
     @Test
+    void fileReferenceMatchesTildeInPath() {
+        // Windows short names contain '~' (e.g. C:\Users\RUNNER~1\...)
+        Result r = PromptResolver.resolve("look at @/tmp/RUNNER~1/secret.txt", session, noProof());
+        assertTrue(r.text().contains("(no proof loaded)"),
+            "@file must match paths containing a tilde: " + r.text());
+    }
+
+    @Test
     void fileReferenceWithoutProof() {
         Result r = PromptResolver.resolve("see @src/Main.java", session, noProof());
         assertTrue(r.text().contains("(no proof loaded)"), r.text());
