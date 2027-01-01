@@ -58,4 +58,36 @@ class SpecialJavaPrinterTest {
         assertThat(printed).doesNotContain("//@ /*@");
         assertThat(printed).doesNotContain("//@ //@");
     }
+
+    @Test
+    void printsConsecutiveDeclarationCommentsOnSeparateLines() {
+        String printed = print("""
+                class Example {
+                    /*@ model boolean preCondition(int i); */
+                    /*@ model boolean postCondition(int i); */
+                    int apply(int i);
+                }
+                """);
+
+        assertThat(printed).contains("/*@ model boolean preCondition(int i); */");
+        assertThat(printed).contains("/*@ model boolean postCondition(int i); */");
+        assertThat(printed).doesNotContain("; *//*@");
+    }
+
+    @Test
+    void printsConsecutiveStatementCommentsOnSeparateLines() {
+        String printed = print("""
+                class Example {
+                    void m() {
+                        //@ assert true;
+                        //@ assert false;
+                        int x = 1;
+                    }
+                }
+                """);
+
+        assertThat(printed).contains("//@ assert true;");
+        assertThat(printed).contains("//@ assert false;");
+        assertThat(printed).doesNotContain(";//@");
+    }
 }

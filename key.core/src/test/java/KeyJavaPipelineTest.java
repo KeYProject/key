@@ -103,6 +103,11 @@ class KeyJavaPipelineTest {
         return generatePipelineTests(Paths.get("pipelineTests/innerclass").toAbsolutePath());
     }
 
+    @TestFactory
+    Stream<DynamicTest> lambda() throws IOException {
+        return generatePipelineTests(Paths.get("pipelineTests/lambda").toAbsolutePath());
+    }
+
 
     private Stream<DynamicTest> generatePipelineTests(Path testFolder) throws IOException {
         var pt = createPipelineTest(testFolder);

@@ -561,6 +561,7 @@ public class TransformationPipelineServices {
         }
 
         private void init() {
+            classDeclarations = new HashSet<>();
             class FindTypes extends VoidVisitorAdapter<Void> {
                 @Override
                 public void visit(EnumDeclaration n, Void arg) {
@@ -680,6 +681,7 @@ public class TransformationPipelineServices {
                     container.containsWithinRange(declaration);
         }
     }
+
 
     /**
      * Returns whether a field is static. A field of an interface is static without the modifier
