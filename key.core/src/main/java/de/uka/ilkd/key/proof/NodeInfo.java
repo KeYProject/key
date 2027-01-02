@@ -47,7 +47,7 @@ import org.slf4j.LoggerFactory;
 public class NodeInfo {
     private static final Logger LOGGER = LoggerFactory.getLogger(NodeInfo.class);
 
-    private static final Set<Name> symbolicExecNames = new HashSet<>(9);
+    private static final Set<Name> symbolicExecNames = new HashSet<>(13);
 
     /** firstStatement stripped of method frames */
     private SourceElement activeStatement = null;
@@ -98,6 +98,8 @@ public class NodeInfo {
     static {
         symbolicExecNames.add(new Name("method_expand"));
         symbolicExecNames.add(new Name("simplify_prog"));
+        symbolicExecNames.add(new Name("autoboxing"));
+        symbolicExecNames.add(new Name("autoboxing_late"));
         symbolicExecNames.add(new Name("simplify_autoname"));
         symbolicExecNames.add(new Name("executeIntegerAssignment"));
         symbolicExecNames.add(new Name("simplify_object_creation"));

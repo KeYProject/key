@@ -18,7 +18,6 @@ import de.uka.ilkd.key.java.ast.expression.literal.Literal;
 import de.uka.ilkd.key.java.ast.expression.literal.NullLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
-import de.uka.ilkd.key.java.transformations.EvaluationException;
 import de.uka.ilkd.key.ldt.*;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.ProgramInLogic;
@@ -32,8 +31,6 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
-import com.github.javaparser.ast.expr.CharLiteralExpr;
-import com.github.javaparser.ast.expr.IntegerLiteralExpr;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -773,8 +770,6 @@ public final class TypeConverter {
      * Returns true if the expression can be converted to the given type by an implicit
      * narrowing conversion (JLS 5.2). This holds for a constant expression of type byte, short,
      * char or int whose value is representable in the target type byte, short or char.
-     * <p>
-     * Names of constant variables are not resolved, so such expressions are not recognized.
      *
      * @param expr the expression to convert
      * @param to the target type
@@ -796,19 +791,22 @@ public final class TypeConverter {
             return false;
         }
 
-        final com.github.javaparser.ast.expr.Expression constant;
+        final Object constant;
         try {
-            constant = services.getConstantExpressionEvaluator().evaluate(expr.toString());
-        } catch (EvaluationException | RuntimeException e) {
-            // The expression is not a constant expression.
+            constant = services.getConstantExpressionEvaluator().valueOf(expr).orElse(null);
+        } catch (RuntimeException e) {
             return false;
         }
 
         final int value;
-        if (constant instanceof IntegerLiteralExpr literal) {
-            value = literal.asNumber().intValue();
-        } else if (constant instanceof CharLiteralExpr literal) {
-            value = literal.asChar();
+        if (constant instanceof Integer i) {
+            value = i;
+        } else if (constant instanceof Short s) {
+            value = s;
+        } else if (constant instanceof Byte b) {
+            value = b;
+        } else if (constant instanceof Character c) {
+            value = c;
         } else {
             return false;
         }

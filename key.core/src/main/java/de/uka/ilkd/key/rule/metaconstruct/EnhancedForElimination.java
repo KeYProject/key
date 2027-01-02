@@ -363,7 +363,7 @@ public class EnhancedForElimination extends ProgramTransformer {
      *
      * @return The updated {@link LoopSpecification}, or null if the supplied invariant is null.
      */
-    private LoopSpecification instantiateIndexValues(LoopSpecification rawInv,
+    static LoopSpecification instantiateIndexValues(LoopSpecification rawInv,
             ProgramVariable loopIdxVar, Optional<ProgramVariable> maybeValuesVar,
             Services services) {
         final TermBuilder tb = services.getTermBuilder();
@@ -404,8 +404,9 @@ public class EnhancedForElimination extends ProgramTransformer {
      * @param replaceWith The program variable from which to create the replacement term.
      * @param services The {@link Services} object.
      */
-    private void updateInvs(final Map<LocationVariable, JTerm> invs, final JTerm termToReplace,
-            final ProgramVariable replaceWith, final Services services) {
+    private static void updateInvs(final Map<LocationVariable, JTerm> invs,
+            final JTerm termToReplace, final ProgramVariable replaceWith,
+            final Services services) {
         final TermBuilder tb = services.getTermBuilder();
         invs.entrySet().stream().filter(entry -> entry.getValue() != null)
                 .map(entry -> new Pair<>(entry.getKey(),

@@ -16,9 +16,15 @@ import de.uka.ilkd.key.java.ast.expression.literal.CharLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.LongLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.Conditional;
+import de.uka.ilkd.key.java.ast.reference.FieldReference;
+import de.uka.ilkd.key.java.ast.reference.MethodReference;
+import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
+import de.uka.ilkd.key.logic.op.ProgramConstant;
+
+import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -111,6 +117,39 @@ class TypeConverterTest {
     }
 
     @Test
+    void constantVariableNarrowingOnlyThroughSimpleOrTypeQualifiedName() {
+        JavaInfo javaInfo = environment.getJavaInfo();
+        var objectType = javaInfo.getKeYJavaType("java.lang.Object");
+        var intType = javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT);
+        LocationVariable instanceConstant = new LocationVariable(new ProgramElementName("I"),
+            new TypeRef(intType), objectType, false, false, false, true, new IntLiteral(5));
+        assertTrue(converter.isImplicitNarrowing(new FieldReference(instanceConstant, null),
+            PrimitiveType.JAVA_BYTE));
+        assertFalse(converter.isImplicitNarrowing(
+            new FieldReference(instanceConstant, new ThisReference()), PrimitiveType.JAVA_BYTE));
+        LocationVariable receiver =
+            new LocationVariable(new ProgramElementName("other"), new TypeRef(intType));
+        assertFalse(converter.isImplicitNarrowing(new FieldReference(instanceConstant, receiver),
+            PrimitiveType.JAVA_BYTE));
+        MethodReference call = new MethodReference(ImmutableList.<Expression>nil(),
+            new ProgramElementName("getObj"), new ThisReference());
+        assertFalse(converter.isImplicitNarrowing(new FieldReference(instanceConstant, call),
+            PrimitiveType.JAVA_BYTE));
+        assertFalse(converter.isImplicitNarrowing(
+            new FieldReference(instanceConstant, new TypeRef(objectType)),
+            PrimitiveType.JAVA_BYTE));
+
+        ProgramConstant staticConstant = new ProgramConstant(new ProgramElementName("S"),
+            new TypeRef(intType), objectType, true, new IntLiteral(6));
+        assertTrue(converter.isImplicitNarrowing(new FieldReference(staticConstant, null),
+            PrimitiveType.JAVA_BYTE));
+        assertTrue(converter.isImplicitNarrowing(
+            new FieldReference(staticConstant, new TypeRef(objectType)), PrimitiveType.JAVA_BYTE));
+        assertFalse(converter.isImplicitNarrowing(
+            new FieldReference(staticConstant, new ThisReference()), PrimitiveType.JAVA_BYTE));
+    }
+
+    @Test
     void onlyByteShortAndCharAreNarrowingTargets() {
         assertFalse(converter.isImplicitNarrowing(new IntLiteral(5), PrimitiveType.JAVA_INT));
         assertFalse(converter.isImplicitNarrowing(new IntLiteral(5), PrimitiveType.JAVA_LONG));
@@ -180,5 +219,21 @@ class TypeConverterTest {
         assertEquals(PrimitiveType.JAVA_INT, conditionalType(c, i));
         assertEquals(PrimitiveType.JAVA_SHORT, conditionalType(
             variable("b", PrimitiveType.JAVA_BYTE), variable("s", PrimitiveType.JAVA_SHORT)));
+    }
+
+    @Test
+    void conditionalOfBigintAndIntPromotesToBigint() {
+        Expression bigint = variable("b", PrimitiveType.JAVA_BIGINT);
+        Expression i = variable("i", PrimitiveType.JAVA_INT);
+        assertEquals(PrimitiveType.JAVA_BIGINT, conditionalType(bigint, i));
+        assertEquals(PrimitiveType.JAVA_BIGINT, conditionalType(i, bigint));
+    }
+
+    @Test
+    void conditionalOfRealAndIntPromotesToReal() {
+        Expression real = variable("r", PrimitiveType.JAVA_REAL);
+        Expression i = variable("i", PrimitiveType.JAVA_INT);
+        assertEquals(PrimitiveType.JAVA_REAL, conditionalType(real, i));
+        assertEquals(PrimitiveType.JAVA_REAL, conditionalType(i, real));
     }
 }

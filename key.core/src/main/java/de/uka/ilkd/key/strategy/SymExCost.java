@@ -45,6 +45,18 @@ final class SymExCost {
     static final long PROGRAM_STEP = -100;
 
     /**
+     * Conversion rule of the {@code autoboxing} rule set: preferred over ordinary program rules
+     * such as {@code assignment}, which would otherwise build an ill-sorted update.
+     */
+    static final long AUTOBOXING = PROGRAM_STEP - 10;
+
+    /**
+     * Fallback conversion for remaining non-simple expressions, after the specialized autoboxing
+     * rules but still before ordinary program rules.
+     */
+    static final long AUTOBOXING_LATE = AUTOBOXING + 5;
+
+    /**
      * {@code simplify_prog} step that would raise a tracked runtime exception
      * (NullPointer/ArrayIndexOutOfBounds/…): pushed back so the non-exceptional path is explored
      * first.

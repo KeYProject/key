@@ -51,15 +51,21 @@ public final class ProgramTransformerRegistry {
     static {
         Map<String, Class<? extends ProgramTransformer>> byName = new LinkedHashMap<>();
         register(byName, SwitchToIf.class);
+        register(byName, UnboxSwitchSelector.class);
+        register(byName, UnboxForCondition.class);
+        register(byName, UnboxLoopCondition.class);
+        register(byName, UnboxArrayDimensions.class);
         register(byName, UnwindLoop.class);
         register(byName, Unpack.class);
         register(byName, ForInitUnfoldTransformer.class);
         register(byName, ForToWhile.class);
         register(byName, EnhancedForElimination.class);
+        register(byName, AutoboxingEnhancedForElimination.class);
         register(byName, DoBreak.class);
         register(byName, ExpandMethodBody.class);
         register(byName, MethodCall.class);
         register(byName, EvaluateArgs.class);
+        register(byName, PrepareCallArguments.class);
         register(byName, ConstructorCall.class);
         register(byName, SpecialConstructorCall.class);
         register(byName, PostWork.class);
@@ -76,6 +82,7 @@ public final class ProgramTransformerRegistry {
         register(expressionByName, ArrayLength.class);
         register(expressionByName, TypeOf.class);
         register(expressionByName, IsStatic.class);
+        register(expressionByName, UnboxArrayDimensions.class);
         EXPRESSION_BY_NAME = DefaultImmutableMap.fromMap(expressionByName);
     }
 

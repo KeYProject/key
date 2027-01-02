@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
@@ -95,49 +94,11 @@ public class Conditional extends Operator {
     }
 
     public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
-        final TypeConverter tc = javaServ.getTypeConverter();
-        final KeYJavaType type1 = tc.getKeYJavaType(getExpressionAt(1), ec);
-        final KeYJavaType type2 = tc.getKeYJavaType(getExpressionAt(2), ec);
-        if (tc.isIdentical(type1, type2)) {
-            return type1;
+        AutoboxingTypeUtils.ConditionalType conditionalType = AutoboxingTypeUtils.conditionalType(
+            getExpressionAt(1), getExpressionAt(2), javaServ, ec);
+        if (conditionalType != null) {
+            return conditionalType.type();
         }
-
-        // numeric types
-        if (tc.isNumericalType(type1) && tc.isNumericalType(type2)) {
-            if (type1.getJavaType() == PrimitiveType.JAVA_BYTE
-                    && type2.getJavaType() == PrimitiveType.JAVA_SHORT
-                    || type1.getJavaType() == PrimitiveType.JAVA_SHORT
-                            && type2.getJavaType() == PrimitiveType.JAVA_BYTE) {
-                return javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_SHORT);
-            }
-            // JLS 15.25: only a constant of type int takes the type byte, short or char of the
-            // other operand. Assignment contexts also allow constants of other types.
-            if (type1.getJavaType() == PrimitiveType.JAVA_INT && tc
-                    .isImplicitNarrowing(getExpressionAt(1), (PrimitiveType) type2.getJavaType())) {
-                return type2;
-            }
-            if (type2.getJavaType() == PrimitiveType.JAVA_INT && tc
-                    .isImplicitNarrowing(getExpressionAt(2), (PrimitiveType) type1.getJavaType())) {
-                return type1;
-            }
-            return tc.getPromotedType(type1, type2);
-        }
-
-
-        // reference types
-        if (tc.isNullType(type1) && tc.isReferenceType(type2)) {
-            return type2;
-        }
-        if (tc.isNullType(type2) && tc.isReferenceType(type1)) {
-            return type1;
-        }
-        if (tc.isAssignableTo(type1, type2)) {
-            return type2;
-        }
-        if (tc.isAssignableTo(type2, type1)) {
-            return type1;
-        }
-
         throw new RuntimeException("Could not determine type of conditional " + "expression\n"
             + this + ". This usually means that " + "the Java program is not compilable.");
     }

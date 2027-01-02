@@ -60,6 +60,7 @@ its surroundings.
 - "Parses" is not "soundly reasoned about": `annotation-declaration` and
   `try-with-resources` sit in `supported/` because they load, but KeY does not
   model them soundly (see the documentation's *Comments* column). Autoboxing is
-  now supported for assignment, invocation, casting, numeric and boolean
-  promotion, conditional, array and enhanced-for contexts; JML specification
-  expressions and string concatenation are not covered.
+  converted lazily by JavaDL taclets for assignment, invocation, casting,
+  numeric and boolean promotion, conditional, array and array enhanced-for
+  contexts; JML specification expressions and string concatenation are not
+  covered.

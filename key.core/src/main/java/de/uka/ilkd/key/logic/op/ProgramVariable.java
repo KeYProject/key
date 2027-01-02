@@ -10,6 +10,7 @@ import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.literal.Literal;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -25,6 +26,7 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -111,6 +113,14 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
      */
     public boolean isFinal() {
         return isFinal;
+    }
+
+    /**
+     * Returns the literal value of a compile-time constant variable (JLS 4.12.4), or
+     * {@code null} if this variable is not a constant variable.
+     */
+    public @Nullable Literal getCompileTimeConstant() {
+        return null;
     }
 
 

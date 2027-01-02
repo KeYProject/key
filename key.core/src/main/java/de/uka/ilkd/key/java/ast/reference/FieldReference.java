@@ -25,20 +25,49 @@ public class FieldReference extends VariableReference
     @NonNull
     protected final ReferencePrefix prefix;
 
+    /**
+     * Whether this reference was written as an unqualified simple name.
+     */
+    private final boolean simpleName;
+
     public FieldReference(@NonNull ProgramVariable pv, ReferencePrefix prefix) {
         super(Objects.requireNonNull(pv));
         this.prefix = constructPrefix(prefix, pv);
+        this.simpleName = prefix == null;
     }
 
     public FieldReference(PositionInfo pi, List<Comment> c, @NonNull ProgramVariable variable,
             ReferencePrefix prefix) {
+        this(pi, c, variable, prefix, prefix == null);
+    }
+
+    public FieldReference(PositionInfo pi, List<Comment> c, @NonNull ProgramVariable variable,
+            ReferencePrefix prefix, boolean simpleName) {
         super(pi, c, variable);
         this.prefix = constructPrefix(prefix, getProgramVariable());
+        this.simpleName = simpleName;
     }
 
     public FieldReference(ProgramVariable pv, ReferencePrefix prefix, PositionInfo pi) {
+        this(pv, prefix, pi, prefix == null);
+    }
+
+    public FieldReference(ProgramVariable pv, ReferencePrefix prefix, PositionInfo pi,
+            boolean simpleName) {
         super(pv, pi);
         this.prefix = constructPrefix(prefix, getProgramVariable());
+        this.simpleName = simpleName;
+    }
+
+    /**
+     * Returns whether this field reference was written as an unqualified simple name, for example
+     * {@code I}, rather than qualified by an expression or type, for example {@code this.I} or
+     * {@code A.I}.
+     *
+     * @return true if this reference is an unqualified simple name
+     */
+    public boolean isSimpleName() {
+        return simpleName;
     }
 
     private ReferencePrefix constructPrefix(ReferencePrefix prefix, ProgramVariable pv) {

@@ -134,6 +134,85 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void fieldUnboxingRead(@TempDir Path dir) throws Exception {
+        prove("FieldUnboxingRead", clazz("FieldUnboxingRead", """
+                Integer f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    f = Integer.valueOf(42);
+                    int i = f;
+                    //@ assert i == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void primitiveFieldWriteFromWrapper(@TempDir Path dir) throws Exception {
+        prove("PrimitiveFieldWriteFromWrapper", clazz("PrimitiveFieldWriteFromWrapper", """
+                int f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    Integer x = Integer.valueOf(42);
+                    f = x;
+                    //@ assert f == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void fieldUnboxingNullSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("FieldUnboxingNullSplits", clazz("FieldUnboxingNullSplits", """
+                /*@ nullable @*/ Integer f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    int i = f;
+                }
+                """), "m", dir);
+        assertFalse(proof.closed(), "null field unboxing must not silently verify");
+        boolean nullBranch = false;
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            String label = it.next().getNodeInfo().getBranchLabel();
+            if (label != null && label.contains("Null")) {
+                nullBranch = true;
+                break;
+            }
+        }
+        assertTrue(nullBranch, () -> "expected a null branch, open goals: " + proof.openGoals());
+    }
+
+    @Test
+    void staticFieldWrapperReadWrite(@TempDir Path dir) throws Exception {
+        prove("StaticFieldWrapperReadWrite", clazz("StaticFieldWrapperReadWrite", """
+                static Integer boxed;
+                static int primitive;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    boxed = 42;
+                    int i = boxed;
+                    primitive = boxed;
+                    //@ assert i == 42;
+                    //@ assert primitive == 42;
+                }
+                """), dir);
+    }
+
+    @Test
     void returnValue(@TempDir Path dir) throws Exception {
         prove("ReturnValue", clazz("ReturnValue", """
                 static Integer box() {
@@ -207,6 +286,363 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void overloadSelectionPrefersExactMatch(@TempDir Path dir) throws Exception {
+        prove("OverloadExactMatch", clazz("OverloadExactMatch", """
+                static int id(int x) {
+                    return 1;
+                }
+
+                static int id(Integer x) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int primitive = id(42);
+                    Integer boxedArg = Integer.valueOf(7);
+                    int boxed = id(boxedArg);
+                    //@ assert primitive == 1;
+                    //@ assert boxed == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersWideningOverBoxing(@TempDir Path dir) throws Exception {
+        prove("OverloadWideningOverBoxing", clazz("OverloadWideningOverBoxing", """
+                static int id(long x) {
+                    return 1;
+                }
+
+                static int id(Integer x) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int i = id(42);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorBoxesArgument(@TempDir Path dir) throws Exception {
+        prove("ConstructorBoxing", clazz("ConstructorBoxing", """
+                static class C {
+                    int value;
+
+                    C(Integer x) {
+                        value = x;
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    C c = new C(42);
+                    //@ assert c.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unboxesVarargsElements(@TempDir Path dir) throws Exception {
+        prove("VarargsUnboxing", clazz("VarargsUnboxing", """
+                static int sum(int... xs) {
+                    return xs[0] + xs[1];
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(40);
+                    Integer b = Integer.valueOf(2);
+                    int s = sum(a, b);
+                    //@ assert s == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unboxingWideningMethodArgument(@TempDir Path dir) throws Exception {
+        prove("UnboxingWideningArgument", clazz("UnboxingWideningArgument", """
+                static int id(long x) {
+                    return (int) x;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void boxingReferenceWideningMethodArgument(@TempDir Path dir) throws Exception {
+        prove("BoxingReferenceWideningArgument", clazz("BoxingReferenceWideningArgument", """
+                static Object id(Object x) {
+                    return x;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Object o = id(42);
+                    //@ assert o != null;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersReferenceWideningOverUnboxingWidening(@TempDir Path dir)
+            throws Exception {
+        prove("OverloadReferenceWideningOverUnboxing",
+            clazz("OverloadReferenceWideningOverUnboxing", """
+                    static int id(Object x) {
+                        return 1;
+                    }
+
+                    static int id(long x) {
+                        return 2;
+                    }
+
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(42);
+                        int i = id(a);
+                        //@ assert i == 1;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersFixedArityUnboxingOverVarargs(@TempDir Path dir) throws Exception {
+        prove("OverloadFixedArityOverVarargs", clazz("OverloadFixedArityOverVarargs", """
+                static int id(int x) {
+                    return 1;
+                }
+
+                static int id(int... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorUnboxesWidening(@TempDir Path dir) throws Exception {
+        prove("ConstructorUnboxingWidening", clazz("ConstructorUnboxingWidening", """
+                static class C {
+                    long stored;
+
+                    C(long x) {
+                        stored = x;
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    C c = new C(a);
+                    //@ assert c.stored == 42L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unboxesVarargsElementsWithWidening(@TempDir Path dir) throws Exception {
+        prove("VarargsUnboxingWidening", clazz("VarargsUnboxingWidening", """
+                static int sum(long... xs) {
+                    return (int) (xs[0] + xs[1]);
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(40);
+                    Integer b = Integer.valueOf(2);
+                    int s = sum(a, b);
+                    //@ assert s == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void genericSiblingDoesNotBlockConcreteBoxingOverload(@TempDir Path dir) throws Exception {
+        prove("GenericSiblingBoxing", clazz("GenericSiblingBoxing", """
+                static <T> int id(Object x) {
+                    return 1;
+                }
+
+                static int id(Integer x) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int i = id(42);
+                    //@ assert i == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersBoxingOverVarargs(@TempDir Path dir) throws Exception {
+        prove("OverloadBoxingOverVarargs", clazz("OverloadBoxingOverVarargs", """
+                static int id(Object x) {
+                    return 1;
+                }
+
+                static int id(int... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int i = id(42);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersMoreSpecificVarargs(@TempDir Path dir) throws Exception {
+        prove("OverloadVarargsSpecificity", clazz("OverloadVarargsSpecificity", """
+                static int id(long... xs) {
+                    return 1;
+                }
+
+                static int id(double... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersFixedArityUnboxingWideningOverVarargs(@TempDir Path dir)
+            throws Exception {
+        prove("OverloadFixedUnboxingOverVarargs", clazz("OverloadFixedUnboxingOverVarargs", """
+                static int id(long x) {
+                    return 1;
+                }
+
+                static int id(long... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorBoxesVarargsArgument(@TempDir Path dir) throws Exception {
+        prove("ConstructorVarargsBoxing", clazz("ConstructorVarargsBoxing", """
+                static class C {
+                    int value;
+
+                    C(Integer... xs) {
+                        value = xs[0];
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    C c = new C(42);
+                    //@ assert c.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorNormalFormBoxesExplicitConstructorArgument(@TempDir Path dir)
+            throws Exception {
+        prove("ConstructorNormalFormBoxing", clazz("ConstructorNormalFormBoxing", """
+                static class C {
+                    int value;
+
+                    C(Integer x) {
+                        value = x;
+                    }
+
+                    C() {
+                        this(42);
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    C c = new C();
+                    //@ assert c.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
     void arithmeticPromotion(@TempDir Path dir) throws Exception {
         prove("ArithmeticPromotion", clazz("ArithmeticPromotion", """
                 /*@ normal_behavior
@@ -232,6 +668,148 @@ class AutoboxingProofTest {
                     Integer a = 42;
                     long v = a + 1L;
                     //@ assert v == 43L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void shiftPromotion(@TempDir Path dir) throws Exception {
+        prove("ShiftPromotion", clazz("ShiftPromotion", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    long v = a << 2;
+                    //@ assert v == 168L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void bothWrappedArithmeticPromotion(@TempDir Path dir) throws Exception {
+        prove("BothWrappedArithmeticPromotion", clazz("BothWrappedArithmeticPromotion", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer b = 8;
+                    int i = a + b;
+                    //@ assert i == 50;
+                    Long wide = 1L;
+                    long v = a + wide;
+                    //@ assert v == 43L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unaryOperators(@TempDir Path dir) throws Exception {
+        prove("UnaryOperators", clazz("UnaryOperators", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    int neg = -a;
+                    //@ assert neg == -42;
+                    int plus = +a;
+                    //@ assert plus == 42;
+                    int inv = ~a;
+                    //@ assert inv == -43;
+                    Boolean t = Boolean.valueOf(true);
+                    boolean not = !t;
+                    //@ assert !not;
+                }
+                """), dir);
+    }
+
+    @Test
+    void booleanOperandsOfOr(@TempDir Path dir) throws Exception {
+        prove("BooleanOr", clazz("BooleanOr", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean b = Boolean.valueOf(false);
+                    boolean c = false;
+                    boolean r = b | c;
+                    //@ assert !r;
+                }
+                """), dir);
+    }
+
+    @Test
+    void boxedBooleanResult(@TempDir Path dir) throws Exception {
+        prove("BoxedBooleanResult", clazz("BoxedBooleanResult", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean b = Boolean.valueOf(true);
+                    Boolean c = Boolean.valueOf(false);
+                    Boolean r = b & c;
+                    boolean out = r;
+                    //@ assert !out;
+                }
+                """), dir);
+    }
+
+    @Test
+    void boxedArithmeticResult(@TempDir Path dir) throws Exception {
+        prove("BoxedArithmeticResult", clazz("BoxedArithmeticResult", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer r = a + 1;
+                    //@ assert r != null;
+                    //@ assert r.value == 43;
+                }
+                """), dir);
+    }
+
+    @Test
+    void comparisonAndLogicalOperators(@TempDir Path dir) throws Exception {
+        prove("ComparisonAndLogicalOperators", clazz("ComparisonAndLogicalOperators", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 2;
+                    long b = 3L;
+                    boolean lt = a < b;
+                    //@ assert lt;
+                    boolean ge = a >= b;
+                    //@ assert !ge;
+                    boolean ne = a != 2;
+                    //@ assert !ne;
+                    Boolean t = Boolean.valueOf(true);
+                    Boolean f = Boolean.valueOf(false);
+                    boolean and = t && !f;
+                    //@ assert and;
+                }
+                """), dir);
+    }
+
+    @Test
+    void returnBinaryOperator(@TempDir Path dir) throws Exception {
+        prove("ReturnBinaryOperator", clazz("ReturnBinaryOperator", """
+                /*@ normal_behavior
+                  @ ensures \\result == 43;
+                  @*/
+                public static int m() {
+                    Integer a = 42;
+                    return a + 1;
                 }
                 """), dir);
     }
@@ -467,6 +1045,21 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void primitiveAndStringConditional(@TempDir Path dir) throws Exception {
+        prove("PrimitiveStringConditional", clazz("PrimitiveStringConditional", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    boolean f = false;
+                    Object o = f ? 42 : "s";
+                    //@ assert o != null;
+                }
+                """), dir);
+    }
+
+    @Test
     void arrayInitializer(@TempDir Path dir) throws Exception {
         prove("ArrayInitializer", clazz("ArrayInitializer", """
                 /*@ normal_behavior
@@ -509,6 +1102,42 @@ class AutoboxingProofTest {
                     Integer x = 42;
                     a[0] = x;
                     //@ assert a[0] == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayReadBoxing(@TempDir Path dir) throws Exception {
+        prove("ArrayReadBoxing", clazz("ArrayReadBoxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int[] a = new int[1];
+                    a[0] = 42;
+                    Integer i = a[0];
+                    //@ assert i != null && i.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayIndexEvaluationOrder(@TempDir Path dir) throws Exception {
+        prove("ArrayIndexEvaluationOrder", clazz("ArrayIndexEvaluationOrder", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] a = new Integer[2];
+                    int storeIdx = 0;
+                    a[storeIdx++] = 42;
+                    //@ assert storeIdx == 1;
+                    int readIdx = 0;
+                    int i = a[readIdx++];
+                    //@ assert readIdx == 1;
+                    //@ assert i == 42;
                 }
                 """), dir);
     }
@@ -788,6 +1417,18 @@ class AutoboxingProofTest {
                     Short s = (byte) 2;
                     short ss = s;
                     //@ assert ss == 2;
+                    Byte min = -128;
+                    byte minByte = min;
+                    //@ assert minByte == -128;
+                    Character max = 65535;
+                    char maxChar = max;
+                    //@ assert maxChar == 65535;
+                    Short minShort = -32768;
+                    short minShortValue = minShort;
+                    //@ assert minShortValue == -32768;
+                    Character letter = 'a';
+                    char letterChar = letter;
+                    //@ assert letterChar == 'a';
                 }
                 """), dir);
     }
@@ -806,6 +1447,10 @@ class AutoboxingProofTest {
                     b += 1;
                     byte y = b;
                     //@ assert y == 4;
+                    Short s = (short) 7;
+                    s -= 2;
+                    short z = s;
+                    //@ assert z == 5;
                 }
                 """), dir);
     }
@@ -828,12 +1473,42 @@ class AutoboxingProofTest {
     @Test
     void constantVariableNarrowing(@TempDir Path dir) throws Exception {
         prove("ConstantVariable", clazz("ConstantVariable", """
+                static final int FIELD_K = 5;
+
                 /*@ normal_behavior
                   @ ensures \\result.value == 5;
                   @*/
                 public static Byte m() {
                     final int K = 5;
                     Byte r = K;
+                    final int SUM = 1 + 2;
+                    Byte s = SUM;
+                    Byte computed = K + SUM;
+                    Byte field = FIELD_K;
+                    byte computedValue = computed;
+                    byte fieldValue = field;
+                    //@ assert computedValue == 8;
+                    //@ assert fieldValue == 5;
+                    return r;
+                }
+                """), dir);
+    }
+
+    @Test
+    void finalInstanceFieldConstantVariableNarrowing(@TempDir Path dir) throws Exception {
+        prove("InstanceConstantVariable", clazz("InstanceConstantVariable", """
+                final int INSTANCE_K = 5;
+                final short INSTANCE_SHORT = 7;
+                final byte INSTANCE_BYTE = (byte) 3;
+
+                /*@ normal_behavior
+                  @ ensures \\result != null;
+                  @*/
+                public Byte m() {
+                    Byte r = INSTANCE_K;
+                    Short s = INSTANCE_SHORT;
+                    Byte b = INSTANCE_BYTE;
+                    //@ assert r != null && s != null && b != null;
                     return r;
                 }
                 """), dir);
@@ -866,6 +1541,335 @@ class AutoboxingProofTest {
                     return s;
                 }
                 """), dir, true);
+    }
+
+    @Test
+    void forInitIncrement(@TempDir Path dir) throws Exception {
+        prove("ForInitIncrement", clazz("ForInitIncrement", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures \\result == 2;
+                  @*/
+                public static int m() {
+                    int s = 0;
+                    Integer i = 0;
+                    for (i++; i < 3; i++) {
+                        s++;
+                    }
+                    return s;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void arrayElementIncrementEvaluatesIndexOnce(@TempDir Path dir) throws Exception {
+        prove("ArrayElementIncrementIndexOnce", clazz("ArrayElementIncrementIndexOnce", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] arr = new Integer[] { 1, 2 };
+                    int i = 0;
+                    arr[i++]++;
+                    int first = arr[0];
+                    int second = arr[1];
+                    //@ assert i == 1;
+                    //@ assert first == 2;
+                    //@ assert second == 2;
+                    i = 0;
+                    arr[i++] += 1;
+                    int third = arr[0];
+                    //@ assert i == 1;
+                    //@ assert third == 3;
+                    //@ assert second == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAndIncrementUsedAsValues(@TempDir Path dir) throws Exception {
+        prove("CompoundAndIncrementUsedValues", clazz("CompoundAndIncrementUsedValues", """
+                Integer f;
+                int primitiveField;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    f = 1;
+                    int raised = (f += 1);
+                    Integer old = f++;
+                    int oldValue = old;
+                    int[] arr = new int[] { 1 };
+                    Integer one = 1;
+                    int stored = (arr[0] += one);
+                    primitiveField = 1;
+                    primitiveField += one;
+                    boolean flag = true;
+                    Boolean boxedFalse = false;
+                    flag &= boxedFalse;
+                    //@ assert raised == 2;
+                    //@ assert oldValue == 2;
+                    //@ assert stored == 2;
+                    //@ assert arr[0] == 2;
+                    //@ assert primitiveField == 2;
+                    //@ assert !flag;
+                }
+                """), dir);
+    }
+
+    @Test
+    void fieldCompoundAssignmentAndIncrement(@TempDir Path dir) throws Exception {
+        prove("FieldCompoundAndIncrement", clazz("FieldCompoundAndIncrement", """
+                Integer f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    f = 1;
+                    f += 1;
+                    f++;
+                    int i = ++f;
+                    int j = f;
+                    //@ assert i == 4;
+                    //@ assert j == 4;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAssignmentWithBoxedRightOperand(@TempDir Path dir) throws Exception {
+        prove("CompoundBoxedRight", clazz("CompoundBoxedRight", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int s = 1;
+                    Integer x = 41;
+                    s += x;
+                    //@ assert s == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAssignmentUsedAsValue(@TempDir Path dir) throws Exception {
+        prove("CompoundUsedAsValue", clazz("CompoundUsedAsValue", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    int i = (a += 1);
+                    int j = a;
+                    //@ assert i == 43;
+                    //@ assert j == 43;
+                }
+                """), dir);
+    }
+
+    @Test
+    void byteCompoundAssignmentNarrows(@TempDir Path dir) throws Exception {
+        prove("ByteCompoundNarrows", clazz("ByteCompoundNarrows", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = (byte) 1;
+                    b += 1;
+                    byte y = b;
+                    //@ assert y == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void postIncrementKeepsOldReference(@TempDir Path dir) throws Exception {
+        prove("PostIncrementOldReference", clazz("PostIncrementOldReference", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer old = a++;
+                    int oldValue = old;
+                    int newValue = a;
+                    //@ assert oldValue == 42;
+                    //@ assert newValue == 43;
+                }
+                """), dir);
+    }
+
+    @Test
+    void staticFieldCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("StaticFieldCompound", clazz("StaticFieldCompound", """
+                static Integer s;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    s = 1;
+                    s += 1;
+                    int i = s;
+                    //@ assert i == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void shiftCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("ShiftCompound", clazz("ShiftCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 1;
+                    a <<= 3;
+                    int shiftedLeft = a;
+                    Integer b = 16;
+                    b >>= 2;
+                    int shiftedRight = b;
+                    Long wide = 16L;
+                    wide >>= 2;
+                    long wideShifted = wide;
+                    Integer d = 1;
+                    Integer bits = 2;
+                    d <<= bits;
+                    int shiftedByWrapper = d;
+                    int e = 1;
+                    Integer distance = 3;
+                    e <<= distance;
+                    //@ assert shiftedLeft == 8;
+                    //@ assert shiftedRight == 4;
+                    //@ assert wideShifted == 4L;
+                    //@ assert shiftedByWrapper == 4;
+                    //@ assert e == 8;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unsignedShiftCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("UnsignedShiftCompound", clazz("UnsignedShiftCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer c = 8;
+                    c >>>= 1;
+                    //@ assert c != null;
+                }
+                """), dir);
+    }
+
+    @Test
+    void divisionAndModuloCompoundNarrowing(@TempDir Path dir) throws Exception {
+        prove("DivisionModuloCompound", clazz("DivisionModuloCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = (byte) 100;
+                    b /= 7;
+                    byte quotient = b;
+                    Short s = (short) 100;
+                    s %= 7;
+                    short remainder = s;
+                    //@ assert quotient == 14;
+                    //@ assert remainder == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void bitwiseCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("BitwiseCompound", clazz("BitwiseCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 6;
+                    a &= 3;
+                    int and = a;
+                    a |= 8;
+                    int or = a;
+                    a ^= 1;
+                    int xor = a;
+                    Integer mask = 3;
+                    Integer b = 5;
+                    b |= mask;
+                    int wrapperOr = b;
+                    b ^= mask;
+                    int wrapperXor = b;
+                    b &= mask;
+                    int wrapperAnd = b;
+                    Byte c = (byte) 6;
+                    c |= 1;
+                    byte byteOr = c;
+                    Boolean flag = true;
+                    Boolean no = false;
+                    flag &= no;
+                    boolean flagAnd = flag;
+                    flag |= true;
+                    boolean flagOr = flag;
+                    flag ^= Boolean.valueOf(true);
+                    boolean flagXor = flag;
+                    //@ assert and == 2;
+                    //@ assert or == 10;
+                    //@ assert xor == 11;
+                    //@ assert wrapperOr == 7;
+                    //@ assert wrapperXor == 4;
+                    //@ assert wrapperAnd == 0;
+                    //@ assert byteOr == 7;
+                    //@ assert !flagAnd;
+                    //@ assert flagOr;
+                    //@ assert !flagXor;
+                }
+                """), dir);
+    }
+
+    @Test
+    void wrapperCompoundAssignmentCombinations(@TempDir Path dir) throws Exception {
+        prove("WrapperCompoundCombinations", clazz("WrapperCompoundCombinations", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 10;
+                    Integer b = 3;
+                    a += b;
+                    a -= b;
+                    a *= b;
+                    a /= b;
+                    a %= b;
+                    int result = a;
+                    Byte p = (byte) 10;
+                    Byte q = (byte) 3;
+                    p += q;
+                    p -= q;
+                    p *= q;
+                    p /= q;
+                    p %= q;
+                    byte byteResult = p;
+                    //@ assert result == 1;
+                    //@ assert byteResult == 1;
+                }
+                """), dir);
     }
 
     @Test
@@ -1010,4 +2014,532 @@ class AutoboxingProofTest {
         });
         assertTrue(falseGoal, () -> "expected the null/false branch, got: " + proof.openGoals());
     }
+
+    @Test
+    void mixedWrapperConditionalBoxesToLong(@TempDir Path dir) throws Exception {
+        prove("MixedWrapperConditionalLong", clazz("MixedWrapperConditionalLong", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer x = Integer.valueOf(1);
+                    Long y = Long.valueOf(2L);
+                    boolean f = true;
+                    Object o = f ? x : y;
+                    //@ assert o instanceof java.lang.Long;
+                    Long l = (Long) o;
+                    long v = l;
+                    //@ assert v == 1L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void nullPrimitiveConditionalAssignedToPrimitive(@TempDir Path dir) throws Exception {
+        prove("NullPrimitiveConditionalAssignment", clazz("NullPrimitiveConditionalAssignment", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    boolean t = true;
+                    boolean f = false;
+                    int a = f ? null : 1;
+                    int b = t ? 2 : null;
+                    //@ assert a == 1;
+                    //@ assert b == 2;
+                }
+                """), dir);
+    }
+
+
+    @Test
+    void returnCastConversions(@TempDir Path dir) throws Exception {
+        prove("ReturnCastConversions", clazz("ReturnCastConversions", """
+                static Integer boxedReturn() {
+                    return (Integer) 42;
+                }
+
+                static int unboxedReturn() {
+                    Integer a = Integer.valueOf(42);
+                    return (int) a;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer boxed = boxedReturn();
+                    int unboxed = unboxedReturn();
+                    //@ assert boxed != null;
+                    //@ assert unboxed == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void returnConditionalConversions(@TempDir Path dir) throws Exception {
+        prove("ReturnConditionalConversions", clazz("ReturnConditionalConversions", """
+                static int primitiveReturn(boolean f) {
+                    return f ? 1 : Integer.valueOf(42);
+                }
+
+                static Integer boxedReturn(boolean f) {
+                    return f ? 1 : Integer.valueOf(42);
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int a = primitiveReturn(false);
+                    Integer b = boxedReturn(true);
+                    int c = b;
+                    //@ assert a == 42;
+                    //@ assert c == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void instanceFieldWriteCastAndConditionalConversions(@TempDir Path dir) throws Exception {
+        prove("InstanceFieldWriteConversions",
+            clazz("InstanceFieldWriteConversions", """
+                    Integer wrapper;
+                    int primitive;
+
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public void m() {
+                        wrapper = (Integer) 42;
+                        primitive = (int) Integer.valueOf(7);
+                        boolean f = false;
+                        wrapper = f ? 1 : Integer.valueOf(42);
+                        primitive = f ? Integer.valueOf(9) : 0;
+                        int a = wrapper;
+                        int b = primitive;
+                        //@ assert a == 42;
+                        //@ assert b == 0;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void arrayStoreCastAndConditionalConversions(@TempDir Path dir) throws Exception {
+        prove("ArrayStoreConversions", clazz("ArrayStoreConversions", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] wrappers = new Integer[4];
+                    int[] primitives = new int[4];
+                    wrappers[0] = (Integer) 42;
+                    primitives[0] = (int) Integer.valueOf(7);
+                    boolean f = false;
+                    wrappers[1] = f ? 1 : Integer.valueOf(42);
+                    primitives[1] = f ? Integer.valueOf(9) : 0;
+                    int a = wrappers[0];
+                    int b = wrappers[1];
+                    int c = primitives[0];
+                    int d = primitives[1];
+                    //@ assert a == 42;
+                    //@ assert b == 42;
+                    //@ assert c == 7;
+                    //@ assert d == 0;
+                }
+                """), dir);
+    }
+
+    @Test
+    void nullPrimitiveConditionalUnboxSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("NullPrimitiveConditionalUnboxSplit",
+            clazz("NullPrimitiveConditionalUnboxSplit", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        boolean t = true;
+                        int i = t ? null : 1;
+                    }
+                    """), "m", dir);
+        assertFalse(proof.closed(), "the null branch must not silently verify");
+        boolean falseGoal = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
+    }
+
+    @Test
+    void nullPrimitiveConditionalElseNullUnboxSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("NullPrimitiveConditionalElseNullUnboxSplit",
+            clazz("NullPrimitiveConditionalElseNullUnboxSplit", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        boolean f = false;
+                        int i = f ? 1 : null;
+                    }
+                    """), "m", dir);
+        assertFalse(proof.closed(), "the null branch must not silently verify");
+        boolean falseGoal = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
+    }
+
+    @Test
+    void nestedArrayInitializerBoxing(@TempDir Path dir) throws Exception {
+        prove("NestedArrayInitializerBoxing",
+            clazz("NestedArrayInitializerBoxing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer[][] a = { { 1 }, { 2, 3 } };
+                        int x = a[1][1];
+                        //@ assert x == 3;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void nestedArrayInitializerUnboxing(@TempDir Path dir) throws Exception {
+        prove("NestedArrayInitializerUnboxing",
+            clazz("NestedArrayInitializerUnboxing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer x = 3;
+                        int[][] a = { { 1 }, { 2, x } };
+                        int y = a[1][1];
+                        //@ assert y == 3;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void topLevelArrayInitializerUnboxing(@TempDir Path dir) throws Exception {
+        prove("TopLevelArrayInitializerUnboxing",
+            clazz("TopLevelArrayInitializerUnboxing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer x = 3;
+                        int[] a = { 1, x };
+                        Integer[] b = { 2, x };
+                        //@ assert a[1] == 3;
+                        //@ assert b[1].value == 3;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void arrayCreationDimension(@TempDir Path dir) throws Exception {
+        prove("ArrayCreationDimension", clazz("ArrayCreationDimension", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer n = 2;
+                    int[] a = new int[n];
+                    Integer m = 3;
+                    Integer[] b = new Integer[m];
+                    //@ assert a.length == 2;
+                    //@ assert b.length == 3;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayCreationDimensionReturn(@TempDir Path dir) throws Exception {
+        prove("ArrayCreationDimensionReturn", clazz("ArrayCreationDimensionReturn", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures \\result == 5;
+                  @*/
+                public static int m() {
+                    Integer n = 2;
+                    int[] a = new int[n];
+                    Integer m = 3;
+                    Integer[] b = new Integer[m];
+                    return a.length + b.length;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayCreationDimensionContexts(@TempDir Path dir) throws Exception {
+        prove("ArrayCreationDimensionContexts", clazz("ArrayCreationDimensionContexts", """
+                int[] field;
+
+                static int[] make(Integer n) {
+                    return new int[n];
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    Integer n = 2;
+                    field = new int[n];
+                    int[] returned = make(Integer.valueOf(3));
+                    //@ assert field.length == 2;
+                    //@ assert returned.length == 3;
+                }
+                """), dir);
+    }
+
+    @Test
+    void assertConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("AssertConditionUnboxing", clazz("AssertConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean b = true;
+                    assert b;
+                    //@ assert true;
+                }
+                """), dir);
+    }
+
+    @Test
+    void whileConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("WhileConditionUnboxing", clazz("WhileConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean z = false;
+                    int i = 0;
+                    while (z) {
+                        i++;
+                    }
+                    //@ assert i == 0;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void doWhileConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("DoWhileConditionUnboxing", clazz("DoWhileConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean z = false;
+                    int i = 0;
+                    do {
+                        i++;
+                    } while (z);
+                    //@ assert i == 1;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void forConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("ForConditionUnboxing", clazz("ForConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean z = false;
+                    int i = 0;
+                    for (; z; ) {
+                        i++;
+                    }
+                    //@ assert i == 0;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void annotatedArrayDimension(@TempDir Path dir) throws Exception {
+        prove("AnnotatedArrayDimension", clazz("AnnotatedArrayDimension", """
+                @java.lang.annotation.Target(java.lang.annotation.ElementType.TYPE_USE)
+                @interface A { }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    java.lang.Integer @A [] a = { 1 };
+                    int x = a[0];
+                    //@ assert x == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayIndexWidensSmallWrappers(@TempDir Path dir) throws Exception {
+        prove("ArrayIndexWidensSmallWrappers", clazz("ArrayIndexWidensSmallWrappers", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = Byte.valueOf((byte) 0);
+                    Short s = Short.valueOf((short) 1);
+                    Character c = Character.valueOf((char) 2);
+                    int[] values = new int[] { 5, 6, 7 };
+                    int x = values[b];
+                    int y = values[s];
+                    int z = values[c];
+                    //@ assert x == 5;
+                    //@ assert y == 6;
+                    //@ assert z == 7;
+                }
+                """), dir);
+    }
+
+    @Test
+    void conditionUnboxingNullSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("ConditionUnboxingNullSplits",
+            clazz("ConditionUnboxingNullSplits", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean z = null;
+                        if (z) {
+                        }
+                    }
+                    """), "m", dir);
+        assertFalse(proof.closed(), "null condition unboxing must not silently verify");
+        boolean falseGoal = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
+    }
+
+    @Test
+    void castToWrapperUnboxesOnAssignment(@TempDir Path dir) throws Exception {
+        prove("CastToWrapperAssignment", clazz("CastToWrapperAssignment", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = (Integer) a;
+                    //@ assert i == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAssignmentArrayElementWithBoxedIndex(@TempDir Path dir) throws Exception {
+        prove("BoxedIndexCompoundAssignment", clazz("BoxedIndexCompoundAssignment", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    Integer[] boxed = new Integer[] { 1 };
+                    boxed[idx] += 1;
+                    int[] primitives = new int[] { 1 };
+                    primitives[idx] += 1;
+                    int boxedValue = boxed[0];
+                    int primitiveValue = primitives[0];
+                    //@ assert boxedValue == 2;
+                    //@ assert primitiveValue == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void incrementArrayElementWithBoxedIndex(@TempDir Path dir) throws Exception {
+        prove("BoxedIndexIncrement", clazz("BoxedIndexIncrement", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    Integer[] boxed = new Integer[] { 1 };
+                    boxed[idx]++;
+                    int[] primitives = new int[] { 1 };
+                    primitives[idx]++;
+                    int boxedValue = boxed[0];
+                    int primitiveValue = primitives[0];
+                    //@ assert boxedValue == 2;
+                    //@ assert primitiveValue == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void castToWrapperUnboxesOnStaticFieldStore(@TempDir Path dir) throws Exception {
+        prove("CastToWrapperStaticFieldStore", clazz("CastToWrapperStaticFieldStore", """
+                static int staticField;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    staticField = (Integer) a;
+                    //@ assert staticField == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void usedCompoundAndIncrementArrayWithBoxedIndex(@TempDir Path dir) throws Exception {
+        prove("UsedBoxedIndexArrayOps", clazz("UsedBoxedIndexArrayOps", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    Integer[] boxed = new Integer[] { 1 };
+                    int[] primitives = new int[] { 1 };
+                    int boxedCompound = (boxed[idx] += 1);
+                    int boxedPost = boxed[idx]++;
+                    int boxedPre = ++boxed[idx];
+                    int primitiveCompound = (primitives[idx] += 1);
+                    int primitivePost = primitives[idx]++;
+                    int primitivePre = ++primitives[idx];
+                    //@ assert boxedCompound == 2;
+                    //@ assert boxedPost == 2;
+                    //@ assert boxedPre == 4;
+                    //@ assert primitiveCompound == 2;
+                    //@ assert primitivePost == 2;
+                    //@ assert primitivePre == 4;
+                }
+                """), dir);
+    }
+
 }

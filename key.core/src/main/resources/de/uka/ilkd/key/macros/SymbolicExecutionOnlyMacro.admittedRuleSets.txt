@@ -2,6 +2,7 @@ rulesets
 alpha
 simplify_prog_subset
 simplify_prog
+autoboxing
 simplify_autoname
 executeIntegerAssignment
 simplify_expression
