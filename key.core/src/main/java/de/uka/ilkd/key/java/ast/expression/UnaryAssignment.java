@@ -16,7 +16,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
@@ -53,11 +52,6 @@ public final class UnaryAssignment extends Operator
 
     private final UnaryAssignmentKind kind;
 
-    public UnaryAssignment(UnaryAssignmentKind kind, ExtList changeList) {
-        super(changeList);
-        this.kind = Objects.requireNonNull(kind);
-    }
-
     public UnaryAssignment(UnaryAssignmentKind kind, Expression sub) {
         super(sub);
         this.kind = Objects.requireNonNull(kind);
@@ -67,6 +61,18 @@ public final class UnaryAssignment extends Operator
             Expression sub) {
         super(pi, c, ImmutableList.ofFixedSize(sub));
         this.kind = Objects.requireNonNull(kind);
+    }
+
+    /**
+     * Copies the given unary assignment, replacing its kind and operand while preserving position
+     * and comments.
+     *
+     * @param source the assignment to copy metadata from
+     * @param kind the new assignment kind
+     * @param sub the new operand
+     */
+    public UnaryAssignment(UnaryAssignment source, UnaryAssignmentKind kind, Expression sub) {
+        this(source.getPositionInfo(), source.getComments().toList(), kind, sub);
     }
 
     @Override

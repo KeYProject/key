@@ -19,7 +19,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
@@ -57,12 +56,6 @@ public final class BinaryAssignment extends Operator
 
     private final BinaryAssignmentKind kind;
 
-    public BinaryAssignment(BinaryAssignmentKind kind, ExtList changeList) {
-        super(changeList);
-        this.kind = Objects.requireNonNull(kind);
-    }
-
-
     public BinaryAssignment(BinaryAssignmentKind kind, Expression lhs, Expression rhs) {
         super(lhs, rhs);
         this.kind = Objects.requireNonNull(kind);
@@ -78,6 +71,20 @@ public final class BinaryAssignment extends Operator
             Expression expr) {
         super(pi, c, ImmutableList.of(target, expr));
         this.kind = Objects.requireNonNull(kind);
+    }
+
+    /**
+     * Copies the given binary assignment, replacing its kind and operands while preserving
+     * position and comments.
+     *
+     * @param source the assignment to copy metadata from
+     * @param kind the new assignment kind
+     * @param target the new target
+     * @param expr the new right-hand side
+     */
+    public BinaryAssignment(BinaryAssignment source, BinaryAssignmentKind kind, Expression target,
+            Expression expr) {
+        this(source.getPositionInfo(), source.getComments().toList(), kind, target, expr);
     }
 
     @Override

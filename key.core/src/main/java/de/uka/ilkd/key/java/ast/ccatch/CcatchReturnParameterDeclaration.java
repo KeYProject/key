@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * A "\Return" parameter declaration of a ccatch clause.
@@ -19,8 +18,6 @@ import org.key_project.util.ExtList;
  * @author Dominic Steinhöfel
  */
 public class CcatchReturnParameterDeclaration extends CcatchNonstandardParameterDeclaration {
-
-    public CcatchReturnParameterDeclaration(ExtList children) {}
 
     public CcatchReturnParameterDeclaration(PositionInfo pi, List<Comment> c) {
         super(pi, c);

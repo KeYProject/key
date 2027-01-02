@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -19,21 +18,6 @@ import org.key_project.util.collection.ImmutableList;
  */
 
 public class While extends LoopStatement {
-    /**
-     * While.
-     *
-     * @param guard
-     *        an expression.
-     * @param body
-     *        a statement.
-     * @param pos
-     *        a PositionInformation.
-     */
-
-    public While(Expression guard, Statement body, PositionInfo pos, ExtList comments) {
-        super(guard, body, comments, pos);
-    }
-
     /**
      * create a new While statement with no position info and no comments but guard and body set
      *
@@ -44,7 +28,7 @@ public class While extends LoopStatement {
      */
 
     public While(Expression guard, Statement body) {
-        super(guard, body, new ExtList());
+        super(guard, body);
     }
 
     /**
@@ -69,6 +53,19 @@ public class While extends LoopStatement {
     public While(PositionInfo pi, List<Comment> c, Guard guard, Statement body,
             List<TextualJMLConstruct> specs) {
         super(pi, c, null, null, guard, body, ImmutableList.fromList(specs));
+    }
+
+    /**
+     * Copies the given while-loop, replacing its guard and body while preserving position,
+     * comments, and attached JML.
+     *
+     * @param source the loop to copy metadata from
+     * @param guard the new guard
+     * @param body the new body
+     */
+    public While(While source, Guard guard, Statement body) {
+        super(source.getPositionInfo(), source.getComments().toList(), null, null, guard, body,
+            source.getAttachedJml());
     }
 
     public SourceElement getLastElement() {

@@ -8,7 +8,6 @@ import java.util.List;
 
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
@@ -23,25 +22,10 @@ public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
     public JavaNonTerminalProgramElement() {}
 
 
-    /**
-     * Java program element.
-     *
-     * @param list
-     *        as ExtList with children of the node
-     */
-    public JavaNonTerminalProgramElement(ExtList list) {
-        super(list);
-    }
-
-
     public JavaNonTerminalProgramElement(@Nullable PositionInfo pos) {
         super(pos);
     }
 
-
-    public JavaNonTerminalProgramElement(ExtList children, PositionInfo pos) {
-        super(children, pos);
-    }
 
     public JavaNonTerminalProgramElement(PositionInfo pi, List<Comment> comments) {
         super(pi, comments);

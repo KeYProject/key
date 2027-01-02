@@ -4,11 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.ast.reference.PackageReference;
 import de.uka.ilkd.key.java.ast.reference.PackageReferenceContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Package specification. taken from COMPOST and changed to achieve an immutable structure
@@ -24,20 +25,32 @@ public class PackageSpecification extends JavaNonTerminalProgramElement
 
     protected final PackageReference reference;
 
-    /**
-     * Package specification.
-     *
-     * @param children
-     *        an ExtList with children
-     */
-
-    public PackageSpecification(ExtList children) {
-        super(children);
-        reference = children.get(PackageReference.class);
-    }
-
     public PackageSpecification(PackageReference packageReference) {
         this.reference = packageReference;
+    }
+
+    /**
+     * Creates a package specification with explicit metadata.
+     *
+     * @param pi the position information
+     * @param c the comments
+     * @param packageReference the package reference
+     */
+    public PackageSpecification(PositionInfo pi, List<Comment> c,
+            PackageReference packageReference) {
+        super(pi, c);
+        this.reference = packageReference;
+    }
+
+    /**
+     * Copies the given package specification, replacing its reference while preserving position
+     * and comments.
+     *
+     * @param source the specification to copy metadata from
+     * @param packageReference the new reference
+     */
+    public PackageSpecification(PackageSpecification source, PackageReference packageReference) {
+        this(source.getPositionInfo(), source.getComments().toList(), packageReference);
     }
 
 

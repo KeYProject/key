@@ -18,8 +18,9 @@ import de.uka.ilkd.key.java.ast.reference.ReferenceSuffix;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * The object allocation operator. There are two variants for New:
@@ -42,44 +43,6 @@ public class New extends TypeOperator implements ConstructorReference, Expressio
 
     protected final ClassDeclaration anonymousClass;
     protected final ReferencePrefix accessPath;
-
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. a ClassDeclaration (in case
-     *        of an anonymous class decl) a TypeReference (the referred type) 2 of Expression (the
-     *        first Expression as left hand side, the second as right hand side), Comments; does NOT
-     *        contain: a ReferencePrefix for the constructor as it might be mixed up with the
-     *        TypeReference
-     * @param rp
-     *        a ReferencePrefix as access path for the constructor
-     */
-    public New(ExtList children, ReferencePrefix rp) {
-        super(children);
-        anonymousClass = children.get(ClassDeclaration.class);
-        accessPath = rp;
-    }
-
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. a ClassDeclaration (in case
-     *        of an anonymous class decl) a TypeReference (the referred type) 2 of Expression (the
-     *        first Expression as left hand side, the second as right hand side), Comments; does NOT
-     *        contain: a ReferencePrefix for the constructor as it might be mixed up with the
-     *        TypeReference
-     * @param rp
-     *        a ReferencePrefix as access path for the constructor
-     */
-    public New(ExtList children, ReferencePrefix rp, PositionInfo pi) {
-        super(children, pi);
-        anonymousClass = children.get(ClassDeclaration.class);
-        accessPath = rp;
-    }
 
 
     /**
@@ -119,10 +82,26 @@ public class New extends TypeOperator implements ConstructorReference, Expressio
      * @param rp the enclosing instance <code>o</code> of <code>o.new T()</code>, or null
      */
     public New(PositionInfo pi, List<Comment> c, ImmutableList<Expression> arguments,
-            TypeReference type, ClassDeclaration anonymousClass, ReferencePrefix rp) {
+            TypeReference type, @Nullable ClassDeclaration anonymousClass,
+            @Nullable ReferencePrefix rp) {
         super(pi, c, arguments, type);
         this.anonymousClass = anonymousClass;
         accessPath = rp;
+    }
+
+    /**
+     * Copies the given instance creation expression, replacing its arguments, type, and enclosing
+     * instance while preserving position, comments, and anonymous class body.
+     *
+     * @param source the expression to copy metadata from
+     * @param arguments the new constructor arguments
+     * @param type the new created type
+     * @param rp the new enclosing instance, or null
+     */
+    public New(New source, ImmutableList<Expression> arguments, TypeReference type,
+            @Nullable ReferencePrefix rp) {
+        this(source.getPositionInfo(), source.getComments().toList(), arguments, type,
+            source.anonymousClass, rp);
     }
 
 

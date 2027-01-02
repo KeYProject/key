@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * A "\Break" parameter declaration of a ccatch clause.
@@ -19,8 +18,6 @@ import org.key_project.util.ExtList;
  * @author Dominic Steinhöfel
  */
 public class CcatchBreakParameterDeclaration extends CcatchNonstandardParameterDeclaration {
-
-    public CcatchBreakParameterDeclaration(ExtList children) {}
 
     public CcatchBreakParameterDeclaration(PositionInfo pi, List<Comment> c) {
         super();

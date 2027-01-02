@@ -8,11 +8,9 @@ import java.util.List;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
-import de.uka.ilkd.key.java.visitor.CreatingASTVisitor;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -43,37 +41,21 @@ public class EnhancedFor extends LoopStatement implements VariableScope {
         super(pi, comments, inits, null, guard, body, ImmutableList.fromList(specs));
     }
 
-
-
     /**
-     * Used for the Recoder2KeY transformation.
+     * Copies the given enhanced for-loop, replacing its init, guard, and body while preserving
+     * position, comments, and attached JML.
      *
-     * @param init
-     *        the initializers - here a single VariableDeclaration. may not be null.
-     * @param guard
-     *        a guard - here an expression of type Iterable. may not be null.
-     * @param statement
-     *        the statement of the loop
-     * @param comments
-     *        collected comments
-     * @param info
-     *        position
+     * @param source the loop to copy metadata from
+     * @param inits the new initializers
+     * @param guard the new guard
+     * @param body the new body
      */
-    public EnhancedFor(@NonNull LoopInit init, @NonNull Guard guard, @NonNull Statement statement,
-            ExtList comments, PositionInfo info) {
-        this(info, null, init, null, guard, statement);
+    public EnhancedFor(EnhancedFor source, ILoopInit inits, IGuard guard, Statement body) {
+        super(source.getPositionInfo(), source.getComments().toList(), inits, null, guard, body,
+            source.getAttachedJml());
     }
 
-    /**
-     * Used by the {@link CreatingASTVisitor}.
-     *
-     * @param children
-     *        a list of parameters
-     */
-    public EnhancedFor(ExtList children) {
-        super(children.get(ILoopInit.class), children.get(IGuard.class), null,
-            children.get(Statement.class), children);
-    }
+
 
     /**
      * @see For#getLastElement()

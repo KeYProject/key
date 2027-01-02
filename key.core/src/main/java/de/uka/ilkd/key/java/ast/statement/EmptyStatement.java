@@ -9,7 +9,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 
 /**
@@ -21,23 +20,15 @@ public class EmptyStatement extends JavaProgramElement
         implements Statement, TerminalProgramElement {
 
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes.
-     */
-    public EmptyStatement(ExtList children) {
-        super(children);
-    }
-
-    /**
      * Constructor for the transformation of COMPOST ASTs to KeY. May contain: Comments
      */
     public EmptyStatement() {
         super();
     }
 
-    public EmptyStatement(PositionInfo pi, List<Comment> c) {}
+    public EmptyStatement(PositionInfo pi, List<Comment> c) {
+        super(pi, c);
+    }
 
     /**
      * calls the corresponding method of a visitor in order to perform some action/transformation on

@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.NonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 
-import org.key_project.util.ExtList;
 
 /**
  * Branch statement.
@@ -25,16 +24,6 @@ public abstract class BranchStatement extends JavaStatement implements NonTermin
 
     }
 
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments
-     */
-    public BranchStatement(ExtList children) {
-        super(children);
-    }
 
     public BranchStatement(PositionInfo pi, List<Comment> comments) {
         super(pi, comments);

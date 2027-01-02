@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -11,7 +13,6 @@ import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Array length reference. As a length reference is int-valued, and hence it is no valid prefix. Do
@@ -36,15 +37,26 @@ public class ArrayLengthReference extends JavaNonTerminalProgramElement
     }
 
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
+     * Creates an array length reference with explicit metadata.
      *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a
-     *        ReferencePrefix (for the array length), Comments
+     * @param pi the position information
+     * @param c the comments
+     * @param prefix the array prefix
      */
-    public ArrayLengthReference(ExtList children) {
-        super(children);
-        prefix = children.get(ReferencePrefix.class);
+    public ArrayLengthReference(PositionInfo pi, List<Comment> c, ReferencePrefix prefix) {
+        super(pi, c);
+        this.prefix = prefix;
+    }
+
+    /**
+     * Copies the given array length reference, replacing its prefix while preserving position and
+     * comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param prefix the new array prefix
+     */
+    public ArrayLengthReference(ArrayLengthReference source, ReferencePrefix prefix) {
+        this(source.getPositionInfo(), source.getComments().toList(), prefix);
     }
 
     /**

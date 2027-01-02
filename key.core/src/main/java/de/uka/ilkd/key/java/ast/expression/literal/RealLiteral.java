@@ -14,7 +14,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.ldt.RealLDT;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 
 /**
  * JML {@code \real} literal.
@@ -51,21 +50,6 @@ public non-sealed class RealLiteral extends Literal {
 
     public RealLiteral(double value) {
         this(BigDecimal.valueOf(value));
-    }
-
-    public RealLiteral(ExtList children, String value) {
-        super(children);
-        final BigDecimal parsed = new BigDecimal(value);
-        final BigInteger[] canonical =
-            canonicalize(parsed.unscaledValue(), BigInteger.valueOf(parsed.scale()));
-        this.unscaledValue = canonical[0];
-        this.scale = canonical[1];
-    }
-
-    public RealLiteral(ExtList children) {
-        super(children);
-        this.unscaledValue = BigInteger.ZERO;
-        this.scale = BigInteger.ZERO;
     }
 
     /**

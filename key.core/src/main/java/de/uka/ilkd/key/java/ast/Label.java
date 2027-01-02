@@ -6,11 +6,12 @@ package de.uka.ilkd.key.java.ast;
 
 import de.uka.ilkd.key.java.visitor.Visitor;
 
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 public interface Label extends TerminalProgramElement {
 
-    Comment[] getComments();
+    ImmutableList<Comment> getComments();
 
     SourceElement getFirstElement();
 

@@ -23,7 +23,6 @@ import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
@@ -224,7 +223,8 @@ public final class SeqLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op().equals(seqEmpty)) {
             return EmptySeqLiteral.INSTANCE;
         }

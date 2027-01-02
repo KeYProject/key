@@ -63,9 +63,6 @@ public final class PrimitiveType implements Type {
 
     public static final PrimitiveType PROGRAM_SV = new PrimitiveType("SV", null, null);
 
-    private ProgramElementName arrayElementName = null;
-
-
     public static PrimitiveType getPrimitiveType(String name) {
         if (!typeMap.containsKey(name) && name.startsWith("\\dl_")) {
             var pt = new PrimitiveType(name, null, null);
@@ -154,23 +151,22 @@ public final class PrimitiveType implements Type {
      * Returns the specific name of this primitive type used in array types.
      */
     public ProgramElementName getArrayElementName() {
-        if (arrayElementName == null) {
-            switch (this.getName()) {
-                case "byte" -> arrayElementName = new ProgramElementName("[B");
-                case "char" -> arrayElementName = new ProgramElementName("[C");
-                case "double" -> arrayElementName = new ProgramElementName("[D");
-                case "float" -> arrayElementName = new ProgramElementName("[F");
-                case "int" -> arrayElementName = new ProgramElementName("[I");
-                case "long" -> arrayElementName = new ProgramElementName("[J");
-                case "short" -> arrayElementName = new ProgramElementName("[S");
-                case "boolean" -> arrayElementName = new ProgramElementName("[Z");
-                case "\\locset" -> arrayElementName = new ProgramElementName("[X");
-                case "\\bigint" -> arrayElementName = new ProgramElementName("[Y");
-                case "\\real" -> arrayElementName = new ProgramElementName("[R");
-            }
-        }
-        assert arrayElementName != null;
-        return arrayElementName;
+        String descriptor = switch (name) {
+            case "byte" -> "[B";
+            case "char" -> "[C";
+            case "double" -> "[D";
+            case "float" -> "[F";
+            case "int" -> "[I";
+            case "long" -> "[J";
+            case "short" -> "[S";
+            case "boolean" -> "[Z";
+            case "\\locset" -> "[X";
+            case "\\bigint" -> "[Y";
+            case "\\real" -> "[R";
+            default -> throw new IllegalArgumentException(
+                "No array element name for primitive type " + name);
+        };
+        return new ProgramElementName(descriptor);
     }
 
     /**

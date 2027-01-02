@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.logic.ProgramPrefix;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -33,6 +32,37 @@ public class Exec extends BranchStatement implements StatementContainer, Program
         this.branches = ImmutableList.asArray(branches);
         this.innerMostMethodFrame = innerMostMethodFrame;
         this.prefixLength = prefixLength;
+    }
+
+    /**
+     * Copies the given exec statement, replacing its body and branches while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the statement to copy metadata from
+     * @param body the new body
+     * @param branches the new branches
+     */
+    public Exec(Exec source, StatementBlock body, ImmutableList<Branch> branches) {
+        this(source, source.getPositionInfo(), body, branches);
+    }
+
+    /**
+     * Copies the given exec statement with an explicit position, replacing its body and branches
+     * while preserving comments and recomputing derived prefix information.
+     *
+     * @param source the statement to copy metadata from
+     * @param position the new position information
+     * @param body the new body
+     * @param branches the new branches
+     */
+    public Exec(Exec source, PositionInfo position, StatementBlock body,
+            ImmutableList<Branch> branches) {
+        super(position, source.getComments().toList());
+        this.body = body;
+        this.branches = ImmutableList.asArray(branches);
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        this.prefixLength = info.getLength();
+        this.innerMostMethodFrame = info.getInnerMostMethodFrame();
     }
 
     /**
@@ -80,23 +110,6 @@ public class Exec extends BranchStatement implements StatementContainer, Program
         super(null, null);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
-    }
-
-    /**
-     * Exec.
-     *
-     * @param children
-     *        a list with all children
-     */
-    public Exec(ExtList children) {
-        super(children);
-        this.body = children.get(StatementBlock.class);
-        this.branches =
-            ImmutableList.asArray(children.collect(Branch.class));
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

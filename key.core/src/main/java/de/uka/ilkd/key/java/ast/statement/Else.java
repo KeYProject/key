@@ -4,12 +4,15 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Else.
@@ -26,25 +29,33 @@ public class Else extends BranchImp {
     /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
      *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a Body (as body
-     *        of Else), Comments
-     */
-    public Else(ExtList children) {
-        super(children);
-        body = children.get(Statement.class);
-    }
-
-
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
      * @param body
      *        Statement that is the body of the else part
      */
     public Else(Statement body) {
         this.body = body;
+    }
+
+    /**
+     * Creates an else branch with explicit metadata.
+     *
+     * @param pi the position information
+     * @param c the comments
+     * @param body the statement of the else branch
+     */
+    public Else(PositionInfo pi, List<Comment> c, Statement body) {
+        super(pi, c);
+        this.body = body;
+    }
+
+    /**
+     * Copies the given else branch, replacing its body while preserving position and comments.
+     *
+     * @param source the branch to copy metadata from
+     * @param body the new body
+     */
+    public Else(Else source, Statement body) {
+        this(source.getPositionInfo(), source.getComments().toList(), body);
     }
 
 

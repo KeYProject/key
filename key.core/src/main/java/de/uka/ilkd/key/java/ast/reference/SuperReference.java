@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Super reference.
@@ -51,15 +50,15 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
     }
 
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
+     * Copies the given super-reference, replacing its access path while preserving position and
+     * comments.
      *
-     * @param children
-     *        the children of this AST element as KeY classes.
+     * @param source the reference to copy metadata from
+     * @param accessPath the new access path
      */
-    public SuperReference(ExtList children) {
-        prefix = children.get(ReferencePrefix.class);
+    public SuperReference(SuperReference source, ReferencePrefix accessPath) {
+        this(accessPath, source.getPositionInfo(), source.getComments().toList());
     }
-
 
     public SourceElement getFirstElement() {
         return (prefix == null) ? this : prefix.getFirstElement();

@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -56,19 +55,6 @@ public class Throws extends JavaNonTerminalProgramElement implements TypeReferen
         this.exceptions = ImmutableList.asArray(list);
     }
 
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: several of
-     *        TypeReference (as references to thrown exceptions), Comments
-     */
-    public Throws(ExtList children) {
-        super(children);
-        this.exceptions =
-            ImmutableList.asArray(children.collect(TypeReference.class));
-    }
 
     public Throws(PositionInfo pi, List<Comment> c, ImmutableList<TypeReference> exc) {
         super(pi, c);

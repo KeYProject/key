@@ -19,7 +19,7 @@ import de.uka.ilkd.key.logic.TermServices;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -245,7 +245,8 @@ public final class CharListLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         final StringBuilder result = new StringBuilder();
         JTerm term = t;
         while (term.op().arity() != 0) {

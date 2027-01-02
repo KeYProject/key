@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
 import java.util.Objects;
 
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -15,7 +17,6 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
 import de.uka.ilkd.key.speclang.njml.JmlParser;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -62,29 +63,33 @@ public class JmlAssert extends JavaStatement {
     public JmlAssert(TextualJMLAssertStatement.Kind kind, String label, KeyAst.Expression condition,
             KeyAst.@Nullable JMLProofScript assertionProof,
             PositionInfo positionInfo) {
-        super(positionInfo);
+        this(positionInfo, List.of(), kind, label, condition, assertionProof);
+    }
+
+    private JmlAssert(PositionInfo pi, List<Comment> comments,
+            TextualJMLAssertStatement.Kind kind, String label, KeyAst.Expression condition,
+            KeyAst.@Nullable JMLProofScript assertionProof) {
+        super(pi, comments);
         this.kind = kind;
         this.optLabel = label;
         this.condition = condition;
         this.assertionProof = assertionProof;
     }
 
-    /**
-     * @param children
-     *        the children of this element
-     */
-    public JmlAssert(ExtList children) {
-        super(children);
-        this.kind = Objects.requireNonNull(children.get(TextualJMLAssertStatement.Kind.class));
-        this.optLabel = children.get(String.class);
-        this.condition = Objects.requireNonNull(children.get(KeyAst.Expression.class));
-        // script may be null
-        this.assertionProof = children.get(KeyAst.JMLProofScript.class);
+    public JmlAssert(JmlAssert other) {
+        this(other.getPositionInfo(), other.getComments().toList(), other.kind, other.optLabel,
+            other.condition, other.assertionProof);
     }
 
-    public JmlAssert(JmlAssert other) {
-        this(other.kind, other.optLabel, other.condition, other.assertionProof,
-            other.getPositionInfo());
+    /**
+     * Copies the given JML assert statement with an explicit position.
+     *
+     * @param other the statement to copy metadata from
+     * @param position the new position information
+     */
+    public JmlAssert(JmlAssert other, PositionInfo position) {
+        this(position, other.getComments().toList(), other.kind, other.optLabel, other.condition,
+            other.assertionProof);
     }
 
     public JmlAssert(TextualJMLAssertStatement.Kind kind, TextualJMLAssertStatement construct,

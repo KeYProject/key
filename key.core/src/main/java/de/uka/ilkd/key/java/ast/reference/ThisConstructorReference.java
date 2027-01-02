@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 
@@ -60,16 +59,16 @@ public class ThisConstructorReference extends SpecialConstructorReference {
         super(arguments, pi, comments);
     }
 
-
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
+     * Copies the given this-constructor reference, replacing its arguments while preserving
+     * position and comments.
      *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: several of
-     *        Expression (as initializers of the array), Comments Must contain: execution context
+     * @param source the reference to copy metadata from
+     * @param arguments the new arguments
      */
-    public ThisConstructorReference(ExtList children) {
-        super(children);
+    public ThisConstructorReference(ThisConstructorReference source,
+            ImmutableList<Expression> arguments) {
+        this(arguments, source.getPositionInfo(), source.getComments().toList());
     }
 
 

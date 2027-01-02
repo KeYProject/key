@@ -18,7 +18,6 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
-import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -27,7 +26,6 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -56,15 +54,19 @@ public class MergePointStatement extends JavaStatement
         this.context = context;
     }
 
-    public MergePointStatement(IProgramVariable indexPV) {
-        this(null, null, null, indexPV);
+    /**
+     * Copies the given merge point statement, replacing its identifier while preserving position,
+     * comments, and merge context.
+     *
+     * @param source the statement to copy metadata from
+     * @param identifier the new identifier
+     */
+    public MergePointStatement(MergePointStatement source, IProgramVariable identifier) {
+        this(source.getPositionInfo(), source.getComments().toList(), source.context, identifier);
     }
 
-    public MergePointStatement(ExtList children) {
-        super(children);
-        identifier = Objects.requireNonNull(children.get(IProgramVariable.class));
-        // comments = children.get(Comment[].class);
-        this.context = null;
+    public MergePointStatement(IProgramVariable indexPV) {
+        this(null, null, null, indexPV);
     }
 
     public TextualJMLMergePointDecl getContext() {

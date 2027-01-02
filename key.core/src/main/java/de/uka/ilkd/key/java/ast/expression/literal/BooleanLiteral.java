@@ -28,7 +28,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.ldt.BooleanLDT;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -71,35 +70,6 @@ public final class BooleanLiteral extends Literal {
 
     private BooleanLiteral(boolean value) {
         this((PositionInfo) null, null, value);
-    }
-
-    /**
-     * Boolean literal.
-     *
-     * @param children
-     *        list with all children
-     *        May contain: Comments
-     * @param value
-     *        a boolean value.
-     */
-    public BooleanLiteral(ExtList children, boolean value) {
-        super(children);
-        this.value = value;
-    }
-
-    /**
-     * Boolean literal.
-     *
-     * @param children
-     *        list with all children
-     * @param pos
-     *        The source code position.
-     * @param value
-     *        a boolean value.
-     */
-    public BooleanLiteral(ExtList children, PositionInfo pos, boolean value) {
-        super(children, pos);
-        this.value = value;
     }
 
     /**

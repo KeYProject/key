@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.Label;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Continue.
@@ -36,19 +35,19 @@ public class Continue extends LabelJumpStatement {
         super(label);
     }
 
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments, a
-     *        ProgramElementName (as label of the label jump statement)
-     */
-    public Continue(ExtList children) {
-        super(children);
-    }
-
     public Continue(PositionInfo pi, List<Comment> c, Label name) {
         super(pi, c, name);
+    }
+
+    /**
+     * Copies the given continue statement, replacing its label while preserving position and
+     * comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param name the new label
+     */
+    public Continue(Continue source, Label name) {
+        this(source.getPositionInfo(), source.getComments().toList(), name);
     }
 
     /**

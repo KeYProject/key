@@ -16,7 +16,6 @@ import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.njml.SpecMathMode;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -99,39 +98,6 @@ public abstract class TypeDeclaration extends JavaDeclaration
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
         this.isLibrary = isLibrary;
         this.jmlModifiers = JMLInfoExtractor.parseClass(this);
-    }
-
-    /**
-     * @param children an ExtList of children.
-     * @param name the ProgramElementName of the type May contain: several MemberDeclaration (as
-     *        members of the type), a parentIsInterfaceDeclaration (indicating if parent is
-     *        interface), several Modifier (as modifiers of the type decl), Comments
-     */
-    public TypeDeclaration(ExtList children, ProgramElementName name, ProgramElementName fullName,
-            boolean isLibrary) {
-        super(children);
-        this.name = name;
-        this.fullName = fullName;
-        this.members =
-            ImmutableList
-                    .asArray(children.collect(MemberDeclaration.class));
-        ParentIsInterfaceDeclaration piid = children.get(ParentIsInterfaceDeclaration.class);
-        if (piid != null) {
-            this.parentIsInterfaceDeclaration = (piid).getValue();
-        } else {
-            this.parentIsInterfaceDeclaration = false;
-        }
-        this.isLibrary = isLibrary;
-        this.jmlModifiers = JMLInfoExtractor.parseClass(this);
-    }
-
-    /**
-     * @param children an ExtList of children. May contain: a ProgramElementName (as name), several
-     *        MemberDeclaration (as members of the type), a parentIsInterfaceDeclaration (indicating
-     *        if parent is interface), several Modifier (as modifiers of the type decl), Comments
-     */
-    public TypeDeclaration(ExtList children, ProgramElementName fullName, boolean isLibrary) {
-        this(children, children.get(ProgramElementName.class), fullName, isLibrary);
     }
 
     public SourceElement getFirstElement() {

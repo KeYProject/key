@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -80,23 +79,6 @@ public abstract class VariableDeclaration extends JavaDeclaration
             boolean parentIsInterfaceDeclaration) {
         super(mods);
         typeReference = typeRef;
-        this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
-    }
-
-    /**
-     * Variable declaration.
-     *
-     * @param children
-     *        an ExtList of children. May include: a TypeReference (as reference to the
-     *        type of the declared variable) several Modifier (taken as modifiers of the
-     *        declaration), Comments
-     * @param parentIsInterfaceDeclaration
-     *        a boolean set true iff the parent is an
-     *        InterfaceDeclaration
-     */
-    protected VariableDeclaration(ExtList children, boolean parentIsInterfaceDeclaration) {
-        super(children);
-        typeReference = children.get(TypeReference.class);
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
     }
 

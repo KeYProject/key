@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.*;
-import de.uka.ilkd.key.java.ast.expression.BinaryAssignment.BinaryAssignmentKind;
 import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.NullLiteral;
@@ -32,7 +31,6 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.proof.NameRecorder;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
@@ -55,32 +53,7 @@ public abstract class KeYJavaASTFactory {
      * creates an assignment <code> lhs:=rhs </code>
      */
     public static Assignment<?> assign(Expression lhs, Expression rhs, PositionInfo posInfo) {
-        return assign(COPY, new ExtList(new Object[] { lhs, rhs, posInfo }));
-    }
-
-    /**
-     * Create an assignment.
-     *
-     * @param parameters the assignment parameters (variable, expression) as {@link ExtList}
-     * @return a new {@link BinaryAssignment} as defined by <code>parameters</code>
-     */
-    public static Assignment<?> assign(final ExtList parameters) {
-        return new BinaryAssignment(COPY, parameters);
-    }
-
-    /**
-     * Create an assignment.
-     *
-     * @param parameters the assignment parameters (variable, expression) as {@link ExtList}
-     * @return a new {@link BinaryAssignment} as defined by <code>parameters</code>
-     */
-    public static Assignment<?> assign(final AssignmentKind assignOp, final ExtList parameters) {
-        if (assignOp instanceof UnaryAssignment.UnaryAssignmentKind kind) {
-            return new UnaryAssignment(kind, parameters);
-        } else if (assignOp instanceof BinaryAssignmentKind kind) {
-            return new BinaryAssignment(kind, parameters);
-        }
-        throw new IllegalArgumentException("Unsupported assignment kind: " + assignOp);
+        return new BinaryAssignment(posInfo, List.of(), COPY, lhs, rhs);
     }
 
     /**
@@ -317,17 +290,6 @@ public abstract class KeYJavaASTFactory {
     }
 
     /**
-     * Create a catch clause.
-     *
-     * @param parameters the catch clause parameters (exception, body) as {@link ExtList}
-     * @return a new {@link Catch} as defined by <code>parameters</code>
-     */
-    public static Catch catchClause(final ExtList parameters) {
-
-        return new Catch(parameters);
-    }
-
-    /**
      * create a catch clause
      */
 
@@ -527,17 +489,6 @@ public abstract class KeYJavaASTFactory {
     }
 
     /**
-     * Create an if statement.
-     *
-     * @param parameters the if statement parameters (guard, body, else branch) as {@link ExtList}
-     * @return a new {@link If} as defined by <code>parameters</code>
-     */
-    public static If ifStatement(final ExtList parameters) {
-
-        return new If(parameters);
-    }
-
-    /**
      * Create an if statement including an else branch.
      *
      * <pre>
@@ -592,21 +543,7 @@ public abstract class KeYJavaASTFactory {
     }
 
     public static Statement breakStatement(Label label, PositionInfo positionInfo) {
-        return new Break(new ExtList(new Object[] { label, positionInfo }));
-    }
-
-    /**
-     * Create a case block.
-     *
-     * @param parameters the case block parameters (body) as {@link ExtList}
-     * @param expression the case block {@link Expression}
-     * @param position the new source element's {@link PositionInfo}
-     * @return a new {@link Case} as defined by <code>parameters</code> and <code>expression</code>
-     */
-    public static Case caseBlock(final ExtList parameters, final Expression expression,
-            final PositionInfo position) {
-
-        return new Case(parameters, expression, position);
+        return new Break(positionInfo, List.of(), label);
     }
 
     /**
@@ -661,17 +598,6 @@ public abstract class KeYJavaASTFactory {
     }
 
     /**
-     * Create an enhanced for loop.
-     *
-     * @param parameters the loop definition parameters (initializer, guard, body) as
-     *        {@link ExtList}
-     * @return a new {@link For} as defined by <code>parameters</code>
-     */
-    public static EnhancedFor enhancedForLoop(final ExtList parameters) {
-        return new EnhancedFor(parameters);
-    }
-
-    /**
      * Create an equality comparison with <code>null</code>.
      *
      * <pre>
@@ -700,21 +626,6 @@ public abstract class KeYJavaASTFactory {
      */
     public static BinaryOperator equalsOperator(final Expression left, final Expression right) {
         return new BinaryOperator(BinaryOperatorKind.EQUALS, left, right);
-    }
-
-    /**
-     * Create an equals operator.
-     *
-     * <pre>
-     * operand{1} == operand{2}
-     * </pre>
-     *
-     * @param operands the operands {@link ExtList}
-     * @return a new {@link BinaryOperator} of kind {@link BinaryOperatorKind#EQUALS} connecting
-     *         <code>operands</code>
-     */
-    public static BinaryOperator equalsOperator(final ExtList operands) {
-        return new BinaryOperator(BinaryOperatorKind.EQUALS, operands);
     }
 
     /**
@@ -883,17 +794,6 @@ public abstract class KeYJavaASTFactory {
     /**
      * Create a default block.
      *
-     * @param parameters the default block parameters (body) as {@link ExtList}
-     * @return a new {@link Default} as defined by <code>parameters</code>
-     */
-    public static Default defaultBlock(final ExtList parameters) {
-
-        return new Default(parameters);
-    }
-
-    /**
-     * Create a default block.
-     *
      * <pre>
      * default
      *     statement
@@ -944,17 +844,6 @@ public abstract class KeYJavaASTFactory {
             final PositionInfo positionInfo) {
 
         return new Do(condition, statement, positionInfo);
-    }
-
-    /**
-     * Create an else block.
-     *
-     * @param parameters the else block parameters (body) as {@link ExtList}
-     * @return a new {@link Else} as defined by <code>parameters</code>
-     */
-    public static Else elseBlock(final ExtList parameters) {
-
-        return new Else(parameters);
     }
 
     /**
@@ -1179,17 +1068,6 @@ public abstract class KeYJavaASTFactory {
     /**
      * Create a block from an arbitrary number of statements.
      *
-     * @param statements the block statements as {@link ExtList}
-     * @return a new {@link StatementBlock} consisting of <code>statements</code>
-     */
-    public static StatementBlock block(final ExtList statements) {
-
-        return new StatementBlock(statements);
-    }
-
-    /**
-     * Create a block from an arbitrary number of statements.
-     *
      * <pre>
      * {
      *   statements;
@@ -1222,18 +1100,6 @@ public abstract class KeYJavaASTFactory {
         final Statement[] s = new Statement[statements.size()];
 
         return block(statements.toArray(s));
-    }
-
-    /**
-     * Create a for loop.
-     *
-     * @param parameters the loop definition parameters (initializer, guard, updates, body) as
-     *        {@link ExtList}
-     * @return a new {@link For} as defined by <code>parameters</code>
-     */
-    public static For forLoop(final ExtList parameters) {
-
-        return new For(parameters);
     }
 
     /**
@@ -1316,18 +1182,6 @@ public abstract class KeYJavaASTFactory {
         final ArrayReference element = arrayFieldAccess(array, index);
 
         return assign(variable, element);
-    }
-
-    /**
-     * Create a local variable declaration without initialization.
-     *
-     * @param parameters the declaration parameters (modifiers, type reference, variable
-     *        specifications) as {@link ExtList}
-     * @return a new {@link LocalVariableDeclaration} as defined by <code>parameters</code>
-     */
-    public static LocalVariableDeclaration declare(final ExtList parameters) {
-
-        return new LocalVariableDeclaration(parameters);
     }
 
     /**
@@ -1691,17 +1545,6 @@ public abstract class KeYJavaASTFactory {
     /**
      * Create a finally block.
      *
-     * @param parameters the finally block parameters (body) as {@link ExtList}
-     * @return a new {@link Finally} as defined by <code>parameters</code>
-     */
-    public static Finally finallyBlock(final ExtList parameters) {
-
-        return new Finally(parameters);
-    }
-
-    /**
-     * Create a finally block.
-     *
      * <pre>
      * finally
      *     statement
@@ -1925,21 +1768,6 @@ public abstract class KeYJavaASTFactory {
     /**
      * Create a labeled statement.
      *
-     * @param parameters the parameters (statement) as {@link ExtList}
-     * @param label the {@link Label}
-     * @param position the new source element's {@link PositionInfo}
-     * @return a new {@link LabeledStatement} as defined by <code>parameters</code> and
-     *         <code>label</code>
-     */
-    public static LabeledStatement labeledStatement(final ExtList parameters, final Label label,
-            final PositionInfo position) {
-
-        return new LabeledStatement(parameters, label, position);
-    }
-
-    /**
-     * Create a labeled statement.
-     *
      * <pre>
      * label: statement
      * </pre>
@@ -2131,21 +1959,6 @@ public abstract class KeYJavaASTFactory {
     }
 
     /**
-     * Create an unequal operator.
-     *
-     * <pre>
-     * operands{1} != operands{2}
-     * </pre>
-     *
-     * @param operands the operands {@link ExtList}
-     * @return a new {@link BinaryOperator} of kind {@link BinaryOperatorKind#NOT_EQUALS} connecting
-     *         <code>operands</code>
-     */
-    public static BinaryOperator notEqualsOperator(final ExtList operands) {
-        return new BinaryOperator(BinaryOperatorKind.NOT_EQUALS, operands);
-    }
-
-    /**
      * Create a call to the super constructor.
      *
      * <pre>
@@ -2189,39 +2002,6 @@ public abstract class KeYJavaASTFactory {
     public static Switch switchBlock(final Expression expression, final Branch[] branches) {
 
         return new Switch(expression, branches);
-    }
-
-    /**
-     * Create a switch block.
-     *
-     * @param parameters the switch-case parameters (guard, body, branches) as {@link ExtList}
-     * @return a new {@link Switch} as defined by <code>parameters</code>
-     */
-    public static Switch switchBlock(final ExtList parameters) {
-
-        return new Switch(parameters);
-    }
-
-    /**
-     * Create a synchronized block.
-     *
-     * @param parameters the synchronized block parameters (monitor, body) as {@link ExtList}
-     * @return a new {@link SynchronizedBlock} as defined by <code>parameters</code>
-     */
-    public static SynchronizedBlock synchronizedBlock(final ExtList parameters) {
-
-        return new SynchronizedBlock(parameters);
-    }
-
-    /**
-     * Create a then block.
-     *
-     * @param parameters the then block parameters (body) as {@link ExtList}
-     * @return a new {@link Then} as defined by <code>parameters</code>
-     */
-    public static Then thenBlock(final ExtList parameters) {
-
-        return new Then(parameters);
     }
 
     /**
@@ -2290,17 +2070,6 @@ public abstract class KeYJavaASTFactory {
      */
     public static BooleanLiteral trueLiteral() {
         return BooleanLiteral.TRUE;
-    }
-
-    /**
-     * Create a try block.
-     *
-     * @param parameters the try-catch parameters (body, branches) as {@link ExtList}
-     * @return a new {@link Try} as defined by <code>parameters</code>
-     */
-    public static Try tryBlock(final ExtList parameters) {
-
-        return new Try(parameters);
     }
 
     /**

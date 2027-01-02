@@ -24,7 +24,7 @@ public interface ProgramElement extends SourceElement, ModelElement {
      *
      * @return the comments.
      */
-    Comment[] getComments();
+    ImmutableList<Comment> getComments();
 
     ///
     default ImmutableList<TextualJMLConstruct> getAttachedJml() {

@@ -22,8 +22,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
-
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -41,14 +39,13 @@ public final class Then extends BranchImp {
     }
 
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
+     * Copies the given then-branch, replacing its body while preserving position and comments.
      *
-     * @param children
-     *        the children of this AST element as KeY classes.
+     * @param source the branch to copy metadata from
+     * @param body the new body
      */
-    public Then(ExtList children) {
-        super(children);
-        body = children.get(Statement.class);
+    public Then(Then source, Statement body) {
+        this(source.getPositionInfo(), source.getComments().toList(), body);
     }
 
     /**

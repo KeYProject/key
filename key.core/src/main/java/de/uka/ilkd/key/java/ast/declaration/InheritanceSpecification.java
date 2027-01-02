@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -58,19 +57,6 @@ public abstract class InheritanceSpecification extends JavaNonTerminalProgramEle
 
     protected InheritanceSpecification(TypeReference[] supertypes) {
         this.supertypes = ImmutableList.asArray(supertypes);
-    }
-
-    /**
-     * Inheritance specification.
-     *
-     * @param children
-     *        the ExtList may include: a Comment several TypeReference (as references to
-     *        the supertypes) a Comment
-     */
-    protected InheritanceSpecification(ExtList children) {
-        super(children);
-        this.supertypes =
-            ImmutableList.asArray(children.collect(TypeReference.class));
     }
 
     public InheritanceSpecification(ImmutableList<TypeReference> types) {

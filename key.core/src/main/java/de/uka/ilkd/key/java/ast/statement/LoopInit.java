@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.LoopInitializer;
 import de.uka.ilkd.key.java.ast.PositionInfo;
@@ -12,7 +15,6 @@ import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -29,13 +31,28 @@ public class LoopInit extends JavaNonTerminalProgramElement
         inits = ImmutableList.asArray(exprarr);
     }
 
-    public LoopInit(ExtList ups, PositionInfo pos) {
-        super(pos);
-        final LoopInitializer[] exps = new LoopInitializer[ups.size()];
-        for (int i = 0; i < exps.length; i++) {
-            exps[i] = (LoopInitializer) ups.get(i);
-        }
-        inits = ImmutableList.asArray(exps);
+    /**
+     * Creates a loop initializer container with explicit metadata.
+     *
+     * @param exprarr the initializers
+     * @param pi the position information
+     * @param comments the comments
+     */
+    public LoopInit(ImmutableList<LoopInitializer> exprarr, PositionInfo pi,
+            List<Comment> comments) {
+        super(pi, comments);
+        inits = ImmutableList.asArray(exprarr);
+    }
+
+    /**
+     * Copies the given loop initializer container, replacing its initializers while preserving
+     * position and comments.
+     *
+     * @param source the container to copy metadata from
+     * @param exprarr the new initializers
+     */
+    public LoopInit(LoopInit source, ImmutableList<LoopInitializer> exprarr) {
+        this(exprarr, source.getPositionInfo(), source.getComments().toList());
     }
 
 

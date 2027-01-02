@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -47,11 +46,6 @@ public class For extends LoopStatement implements VariableScope {
         super(inits, guard, updates, body);
     }
 
-    public For(ExtList children) {
-        super(children.get(ILoopInit.class), children.get(IGuard.class),
-            children.get(IForUpdates.class), children.get(Statement.class), children);
-    }
-
     public For(PositionInfo pi, List<Comment> comments, ILoopInit inits, IForUpdates updates,
             IGuard guard, Statement body) {
         super(pi, comments, inits, updates, guard, body, ImmutableList.nil());
@@ -60,6 +54,21 @@ public class For extends LoopStatement implements VariableScope {
     public <T> For(PositionInfo pi, List<Comment> comments, ILoopInit inits, IForUpdates updates,
             IGuard guard, Statement body, List<TextualJMLConstruct> specs) {
         super(pi, comments, inits, updates, guard, body, ImmutableList.fromList(specs));
+    }
+
+    /**
+     * Copies the given for-loop, replacing its parts while preserving position, comments, and
+     * attached JML.
+     *
+     * @param source the loop to copy metadata from
+     * @param inits the new initializers
+     * @param updates the new updates
+     * @param guard the new guard
+     * @param body the new body
+     */
+    public For(For source, ILoopInit inits, IForUpdates updates, IGuard guard, Statement body) {
+        super(source.getPositionInfo(), source.getComments().toList(), inits, updates, guard, body,
+            source.getAttachedJml());
     }
 
     public SourceElement getLastElement() {

@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Throw.
@@ -42,21 +41,21 @@ public class Throw extends ExpressionJumpStatement {
     /**
      * Throw.
      *
-     * @param children
-     *        an ExtList with all children
-     */
-
-    public Throw(ExtList children) {
-        super(children);
-    }
-
-    /**
-     * Throw.
-     *
      */
 
     public Throw(Expression expression, PositionInfo pi, List<Comment> comments) {
         super(expression, pi, comments);
+    }
+
+    /**
+     * Copies the given throw statement, replacing its expression while preserving position and
+     * comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param expression the new thrown expression
+     */
+    public Throw(Throw source, Expression expression) {
+        this(expression, source.getPositionInfo(), source.getComments().toList());
     }
 
     /**

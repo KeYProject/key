@@ -21,18 +21,11 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 public final class BinaryOperator extends Operator
         implements ProgramElementWithKind<BinaryOperatorKind> {
     private final BinaryOperatorKind kind;
-
-    public BinaryOperator(BinaryOperatorKind binaryOperatorKind, ExtList operands) {
-        super(operands);
-        kind = Objects.requireNonNull(binaryOperatorKind);
-        assert getChildCount() == 2;
-    }
 
     public BinaryOperator(BinaryOperatorKind kind, Expression lhs, Expression rhs) {
         super(lhs, rhs);
@@ -46,6 +39,21 @@ public final class BinaryOperator extends Operator
             ImmutableList.of(Objects.requireNonNull(lhs), Objects.requireNonNull(rhs)));
         this.kind = Objects.requireNonNull(kind);
         assert getChildCount() == 2;
+    }
+
+    /**
+     * Copies the given binary operator, replacing its kind and operands while preserving position
+     * and comments.
+     *
+     * @param source the operator to copy metadata from
+     * @param binaryOperatorKind the new operator kind
+     * @param lhs the new left operand
+     * @param rhs the new right operand
+     */
+    public BinaryOperator(BinaryOperator source, BinaryOperatorKind binaryOperatorKind,
+            Expression lhs, Expression rhs) {
+        this(source.getPositionInfo(), source.getComments().toList(), binaryOperatorKind, lhs,
+            rhs);
     }
 
 

@@ -18,7 +18,7 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 
 /**
@@ -133,7 +133,8 @@ public final class BooleanLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() == bool_true) {
             return BooleanLiteral.TRUE;
         } else if (t.op() == bool_false) {

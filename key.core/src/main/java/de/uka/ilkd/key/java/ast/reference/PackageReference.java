@@ -4,13 +4,16 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 
-import org.key_project.util.ExtList;
 
 /**
  * Package reference.
@@ -31,24 +34,39 @@ public class PackageReference extends JavaNonTerminalProgramElement
     protected final ProgramElementName name;
 
 
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a
-     *        ProgramElementName (as the name of the method reference), a ReferencePrefix (as
-     *        accessPath to the package), Comments.
-     */
-    public PackageReference(ExtList children) {
-        prefix = children.get(PackageReference.class);
-        name = children.get(ProgramElementName.class);
-        assert name != null;
-    }
-
     public PackageReference(ProgramElementName name, ReferencePrefix prefix) {
         this.prefix = prefix;
         this.name = name;
         assert name != null;
+    }
+
+    /**
+     * Creates a package reference with explicit metadata.
+     *
+     * @param pi the position information
+     * @param c the comments
+     * @param name the package name
+     * @param prefix the package prefix, or null
+     */
+    public PackageReference(PositionInfo pi, List<Comment> c, ProgramElementName name,
+            ReferencePrefix prefix) {
+        super(pi, c);
+        this.prefix = prefix;
+        this.name = name;
+        assert name != null;
+    }
+
+    /**
+     * Copies the given package reference, replacing its name and prefix while preserving position
+     * and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param name the new name
+     * @param prefix the new prefix
+     */
+    public PackageReference(PackageReference source, ProgramElementName name,
+            ReferencePrefix prefix) {
+        this(source.getPositionInfo(), source.getComments().toList(), name, prefix);
     }
 
     public SourceElement getFirstElement() {

@@ -18,8 +18,9 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
 import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -56,8 +57,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      */
     private final MethodReference methodReference;
 
-    /** cache resolved method */
-    private IProgramMethod method;
+    /** resolved method, preserved when copying compatible statements */
+    private final @Nullable IProgramMethod method;
 
     /**
      * indicates whether this stands for the specification of a method rather than the concrete body
@@ -80,46 +81,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         this.resultVar = resultVar;
         this.methodReference = methodReference;
         this.useSpecification = false;
+        this.method = null;
 
         assert methodReference != null : "Missing methodreference";
         assert methodReference.getReferencePrefix() != null
                 : "Method reference of a method body statement needs an "
                     + "explicit reference prefix.";
         checkOnlyProgramVarsAsArguments(methodReference.getArguments());
-    }
-
-    public MethodBodyStatement(ExtList list) {
-        this.bodySource = list.get(TypeReference.class);
-        this.resultVar = list.get(IProgramVariable.class);
-
-        this.methodReference = list.get(MethodReference.class);
-
-        assert methodReference != null : "Missing methodreference";
-        assert methodReference.getReferencePrefix() != null
-                : "Method reference of a method body statement needs an "
-                    + "explicit reference prefix.";
-        checkOnlyProgramVarsAsArguments(methodReference.getArguments());
-        this.useSpecification = false;
-    }
-
-    /**
-     * Creates a copy of a method body statement with new children, for example with other
-     * variables as arguments. The copy calls the method of the original if the original has
-     * resolved it and the copy calls a method of the same name in the same class. Resolving the
-     * method again by the types of the arguments could choose another overloaded method, for
-     * example one that is not accessible where the call occurs (JLS 15.12.2, 15.9.3).
-     *
-     * @param list the children of the copy
-     * @param original the copied method body statement
-     */
-    public MethodBodyStatement(ExtList list, MethodBodyStatement original) {
-        this(list);
-        if (original.method != null
-                && original.methodReference.getName().equals(methodReference.getName())
-                && Objects.equals(original.bodySource.getKeYJavaType(),
-                    bodySource.getKeYJavaType())) {
-            this.method = original.method;
-        }
     }
 
     public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
@@ -152,16 +120,77 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     public MethodBodyStatement(PositionInfo pi, List<Comment> c, IProgramVariable resultVar,
             TypeReference bodySource,
             MethodReference methodReference) {
+        this(pi, c, resultVar, bodySource, methodReference, true, null);
+    }
+
+    private MethodBodyStatement(PositionInfo pi, List<Comment> c, IProgramVariable resultVar,
+            TypeReference bodySource, MethodReference methodReference, boolean useSpecification,
+            @Nullable IProgramMethod method) {
         super(pi, c);
         this.resultVar = resultVar;
         this.bodySource = bodySource;
         this.methodReference = methodReference;
-        // TODO weigl default value of this parameter on main?
-        this.useSpecification = true;
+        this.useSpecification = useSpecification;
+        this.method = method;
+    }
+
+    /**
+     * Copies the given method body statement, replacing its result variable, body source, and
+     * method reference while preserving position, comments, specification flag, and a compatible
+     * resolved method.
+     *
+     * @param source the statement to copy metadata from
+     * @param resultVar the new result variable
+     * @param bodySource the new body source type
+     * @param methodReference the new method reference
+     */
+    public MethodBodyStatement(MethodBodyStatement source, IProgramVariable resultVar,
+            TypeReference bodySource, MethodReference methodReference) {
+        this(source, source.getPositionInfo(), resultVar, bodySource, methodReference);
+    }
+
+    /**
+     * Copies the given method body statement with an explicit position, replacing its result
+     * variable, body source, and method reference while preserving comments, specification flag,
+     * and a compatible resolved method.
+     *
+     * @param source the statement to copy metadata from
+     * @param position the new position information
+     * @param resultVar the new result variable
+     * @param bodySource the new body source type
+     * @param methodReference the new method reference
+     */
+    public MethodBodyStatement(MethodBodyStatement source, PositionInfo position,
+            IProgramVariable resultVar, TypeReference bodySource, MethodReference methodReference) {
+        this(position, source.getComments().toList(), resultVar, bodySource,
+            validateMethodReference(methodReference), source.useSpecification,
+            compatibleMethod(source, methodReference, bodySource));
+    }
+
+    private static MethodReference validateMethodReference(MethodReference methodReference) {
+        assert methodReference != null : "Missing methodreference";
+        assert methodReference.getReferencePrefix() != null
+                : "Method reference of a method body statement needs an explicit reference prefix.";
+        checkOnlyProgramVarsAsArgumentsStatic(methodReference.getArguments());
+        return methodReference;
+    }
+
+    private static @Nullable IProgramMethod compatibleMethod(MethodBodyStatement source,
+            MethodReference methodReference, TypeReference bodySource) {
+        return source.method != null
+                && source.methodReference.getName().equals(methodReference.getName())
+                && Objects.equals(source.bodySource.getKeYJavaType(), bodySource.getKeYJavaType())
+                        ? source.method
+                        : null;
     }
 
 
     private void checkOnlyProgramVarsAsArguments(ImmutableList<? extends Expression> arguments) {
+        checkOnlyProgramVarsAsArgumentsStatic(arguments);
+    }
+
+    private static void checkOnlyProgramVarsAsArgumentsStatic(
+            ImmutableList<? extends Expression> arguments) {
         for (int i = 0, sz = arguments.size(); i < sz; i++) {
             final Expression argument = arguments.get(i);
             if (!((argument instanceof LocationVariable locVar
@@ -189,10 +218,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      * @return the Statement
      */
     public Statement getBody(Services services) {
-        if (method == null) {
-            resolveMethod(services);
-        }
-        return method.getBody();
+        return resolvedMethod(services).getBody();
     }
 
     /**
@@ -256,10 +282,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public boolean isStatic(Services services) {
-        if (method == null) {
-            resolveMethod(services);
-        }
-        return method.isStatic();
+        return resolvedMethod(services).isStatic();
     }
 
 
@@ -288,14 +311,15 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
 
 
     public IProgramMethod getProgramMethod(Services services) {
-        if (method == null) {
-            resolveMethod(services);
-        }
-        return method;
+        return resolvedMethod(services);
     }
 
-    private void resolveMethod(Services services) {
-        method = services.getJavaInfo().getProgramMethod(getBodySource(), methodReference.getName(),
+    private IProgramMethod resolvedMethod(Services services) {
+        return method != null ? method : resolveMethod(services);
+    }
+
+    private IProgramMethod resolveMethod(Services services) {
+        return services.getJavaInfo().getProgramMethod(getBodySource(), methodReference.getName(),
             services.getJavaInfo().createSignature(methodReference.getArguments()),
             getBodySource());
     }

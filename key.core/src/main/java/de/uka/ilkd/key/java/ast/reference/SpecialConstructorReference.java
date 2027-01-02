@@ -9,7 +9,6 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -52,32 +51,6 @@ public abstract class SpecialConstructorReference extends JavaNonTerminalProgram
         this.arguments = ImmutableList.asArray(arguments);
     }
 
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: several of
-     *        Expression (as initializers of the array), Comments
-     */
-    protected SpecialConstructorReference(ExtList children) {
-        super(children);
-        this.arguments =
-            ImmutableList.asArray(children.collect(Expression.class));
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: several of
-     *        Expression (as initializers of the array), Comments
-     */
-    protected SpecialConstructorReference(ExtList children, PositionInfo pi) {
-        super(children, pi);
-        this.arguments =
-            ImmutableList.asArray(children.collect(Expression.class));
-    }
 
     public SpecialConstructorReference(ImmutableList<Expression> arguments, PositionInfo pi,
             List<Comment> c) {

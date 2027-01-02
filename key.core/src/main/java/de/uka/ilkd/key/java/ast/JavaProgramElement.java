@@ -11,7 +11,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -25,27 +25,11 @@ import org.slf4j.LoggerFactory;
 public abstract class JavaProgramElement extends JavaSourceElement implements ProgramElement {
     public static final Logger LOGGER = LoggerFactory.getLogger(JavaProgramElement.class);
 
-    private static final Comment[] NO_COMMENTS = new Comment[0];
-
     @NonNull
-    private final Comment[] comments;
-
-    private int hashCode = -1;
+    private final ImmutableList<Comment> comments;
 
     protected JavaProgramElement() {
-        comments = NO_COMMENTS;
-    }
-
-
-    /**
-     * Java program element.
-     *
-     * @param list
-     *        ExtList with comments
-     */
-    protected JavaProgramElement(ExtList list) {
-        super(list);
-        comments = extractComments(list);
+        comments = ImmutableList.nil();
     }
 
 
@@ -57,30 +41,13 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      */
     protected JavaProgramElement(@Nullable PositionInfo pos) {
         super(pos);
-        comments = NO_COMMENTS;
+        comments = ImmutableList.nil();
     }
 
-
-    protected JavaProgramElement(ExtList children, PositionInfo pos) {
-        super(children, pos);
-        comments = extractComments(children);
-    }
 
     public JavaProgramElement(@NonNull PositionInfo pi, @Nullable List<Comment> comments) {
         super(pi);
-        this.comments = comments == null ? NO_COMMENTS : comments.toArray(new Comment[0]);
-    }
-
-
-    /**
-     * collects comments contained in the given list
-     *
-     * @param list
-     *        the ExtList with children and comments of this node
-     */
-    private Comment[] extractComments(ExtList list) {
-        final Comment[] c = list.collect(Comment.class);
-        return c == null ? NO_COMMENTS : c;
+        this.comments = comments == null ? ImmutableList.nil() : ImmutableList.fromList(comments);
     }
 
 
@@ -90,7 +57,7 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      * @return the comments.
      */
     @Override
-    public Comment[] getComments() {
+    public ImmutableList<Comment> getComments() {
         return comments;
     }
 
@@ -105,14 +72,8 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      */
     @Override
     public final int hashCode() {
-        if (hashCode == -1) {
-            int localHash = computeHashCode();
-            if (localHash == -1) {
-                localHash = 1;
-            }
-            this.hashCode = localHash;
-        }
-        return hashCode;
+        int localHash = computeHashCode();
+        return localHash == -1 ? 1 : localHash;
     }
 
     @Override

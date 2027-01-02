@@ -10,7 +10,7 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
+import org.jspecify.annotations.Nullable;
 
 /**
  * If.
@@ -37,26 +37,26 @@ public class If extends BranchStatement implements ExpressionContainer {
 
     protected final Expression expression;
 
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments, a
-     *        Then, an Else, an Expression (as condition of If)
-     */
-    public If(ExtList children) {
-        super(children);
-        thenBranch = children.get(Then.class);
-        elseBranch = children.get(Else.class);
-        expression = children.get(Expression.class);
-        checkValidity();
-    }
-
-    public If(PositionInfo pi, List<Comment> c, Expression accept, Then then, Else anElse) {
+    public If(PositionInfo pi, List<Comment> c, Expression accept, Then then,
+            @Nullable Else anElse) {
         super(pi, c);
         expression = accept;
         elseBranch = anElse;
         thenBranch = then;
+        checkValidity();
+    }
+
+    /**
+     * Copies the given if-statement, replacing its expression and branches while preserving its
+     * position and comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param e the new condition
+     * @param thenBranch the new then branch
+     * @param elseBranch the new else branch, or null
+     */
+    public If(If source, Expression e, Then thenBranch, @Nullable Else elseBranch) {
+        this(source.getPositionInfo(), source.getComments().toList(), e, thenBranch, elseBranch);
     }
 
     /**

@@ -17,8 +17,6 @@ import de.uka.ilkd.key.java.visitor.CreatingASTVisitor;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
-import org.key_project.util.ExtList;
-
 /**
  * This visitor is used to identify and replace the while loop in invariant rule.
  *
@@ -92,14 +90,9 @@ public class ReplaceWhileLoop extends CreatingASTVisitor {
 
 
     public void start() {
-        stack.push(new ExtList());
+        stack.push(new ChangeFrame(root(), root().getPositionInfo()));
         walk(root());
-        ExtList el = stack.peek();
-        int i = 0;
-        while (!(el.get(i) instanceof ProgramElement)) {
-            i++;
-        }
-        result = (ProgramElement) stack.peek().get(i);
+        result = firstResult();
     }
 
     public ProgramElement result() {

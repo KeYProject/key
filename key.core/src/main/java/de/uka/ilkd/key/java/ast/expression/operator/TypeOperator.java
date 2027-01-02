@@ -16,7 +16,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -32,32 +31,6 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      */
     protected final TypeReference typeReference;
 
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a TypeReference
-     *        (the referred type) 2 of Expression (the first Expression as left hand side, the
-     *        second as right hand side), Comments
-     */
-    protected TypeOperator(ExtList children) {
-        super(children);
-        typeReference = children.get(TypeReference.class);
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a TypeReference
-     *        (the referred type) 2 of Expression (the first Expression as left hand side, the
-     *        second as right hand side), Comments
-     */
-    protected TypeOperator(ExtList children, PositionInfo pi) {
-        super(children);
-        typeReference = children.get(TypeReference.class);
-    }
 
     protected TypeOperator(Expression unaryChild, TypeReference typeref) {
         super(unaryChild);

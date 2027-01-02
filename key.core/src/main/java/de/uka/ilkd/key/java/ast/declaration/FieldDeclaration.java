@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -46,23 +45,6 @@ public class FieldDeclaration extends VariableDeclaration implements MemberDecla
             boolean parentIsInterfaceDeclaration) {
         super(mods, typeRef, parentIsInterfaceDeclaration);
         fieldSpecs = ImmutableList.asArray(vars);
-    }
-
-    /**
-     * Field declaration.
-     *
-     * @param children
-     *        an ExtList of children. May include: several FieldSpecification (for the
-     *        field) a TypeReference (as reference to the type of the declared variable) several
-     *        Modifier (taken as modifiers of the declaration), a Comment
-     * @param parentIsInterfaceDeclaration
-     *        a boolean set true
-     */
-    public FieldDeclaration(ExtList children, boolean parentIsInterfaceDeclaration) {
-        super(children, parentIsInterfaceDeclaration);
-        fieldSpecs =
-            ImmutableList
-                    .asArray(children.collect(FieldSpecification.class));
     }
 
     public FieldDeclaration(PositionInfo pi, List<Comment> c, ImmutableList<Modifier> modArray,

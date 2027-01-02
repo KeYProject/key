@@ -11,8 +11,6 @@ import de.uka.ilkd.key.java.ast.ccatch.CcatchNonstandardParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
-
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -31,6 +29,22 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
         this.parameter = parameter;
         this.nonStdParameter = nonStdParameter;
         this.body = body;
+    }
+
+    /**
+     * Copies the given catch-all clause, replacing its parameters and body while preserving
+     * position and comments.
+     *
+     * @param source the clause to copy metadata from
+     * @param parameter the new parameter declaration, or null
+     * @param nonStdParameter the new non-standard parameter declaration, or null
+     * @param body the new body
+     */
+    public Ccatch(Ccatch source, @Nullable ParameterDeclaration parameter,
+            @Nullable CcatchNonstandardParameterDeclaration nonStdParameter,
+            StatementBlock body) {
+        this(source.getPositionInfo(), source.getComments().toList(), parameter, nonStdParameter,
+            body);
     }
 
     /**
@@ -55,22 +69,6 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      */
     public Ccatch(CcatchNonstandardParameterDeclaration e, StatementBlock body) {
         this(null, null, null, e, body);
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain:
-     *        Comments, a* ParameterDeclaration (declaring the catched exceptions) a StatementBlock
-     *        (as the* action to do when catching)
-     */
-    public Ccatch(ExtList children) {
-        super(children);
-        parameter = children.get(ParameterDeclaration.class);
-        nonStdParameter =
-            children.get(CcatchNonstandardParameterDeclaration.class);
-        body = children.get(StatementBlock.class);
     }
 
     @NonNull

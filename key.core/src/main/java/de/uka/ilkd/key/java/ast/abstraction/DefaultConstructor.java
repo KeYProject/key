@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.abstraction;
 
-import org.key_project.util.ExtList;
 
 /**
  * Default constructor of class types.
@@ -19,11 +18,6 @@ public class DefaultConstructor implements Constructor {
 
 
     // ???use ProgramElementName instead of name?????
-    public DefaultConstructor(ExtList children) {
-        name = children.get(String.class);
-        parentIsPublic = children.get(Boolean.class);
-    }
-
     /**
      * Create a new default constructor for the given class type. The name of the constructor is set
      * appropriately.

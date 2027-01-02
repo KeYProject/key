@@ -8,7 +8,6 @@ import java.net.URI;
 
 import de.uka.ilkd.key.pp.PrettyPrinter;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.parsing.Position;
 
 import org.jspecify.annotations.NonNull;
@@ -44,21 +43,6 @@ public abstract class JavaSourceElement implements SourceElement {
      */
     protected JavaSourceElement(@Nullable PositionInfo pi) {
         posInfo = getPosInfo(pi);
-    }
-
-    /**
-     * Java source element.
-     *
-     * @param children
-     *        a list of the children of this element. May contain: PositionInfo
-     */
-    protected JavaSourceElement(ExtList children) {
-        posInfo = getPosInfo(children.get(PositionInfo.class));
-
-    }
-
-    protected JavaSourceElement(ExtList children, PositionInfo pos) {
-        posInfo = getPosInfo(pos);
     }
 
     /**
@@ -148,17 +132,6 @@ public abstract class JavaSourceElement implements SourceElement {
         PrettyPrinter pp = PrettyPrinter.purePrinter();
         pp.print(this);
         return pp.result();
-    }
-
-    /**
-     * this violates immutability, but the method is only called right after the object is
-     * created...
-     *
-     * @param s
-     *        the path of the parent class as String
-     */
-    protected void setParentClass(URI s) {
-        posInfo.setParentClassURI(s);
     }
 
     /** get the class the statement originates from */

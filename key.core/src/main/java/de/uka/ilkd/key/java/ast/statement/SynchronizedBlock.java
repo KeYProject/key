@@ -16,7 +16,6 @@ import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.logic.ProgramPrefix;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -78,23 +77,6 @@ public class SynchronizedBlock extends JavaStatement
 
     }
 
-    /**
-     * Synchronized block.
-     *
-     * @param children
-     *        a list with all children
-     */
-
-    public SynchronizedBlock(ExtList children) {
-        super(children);
-        expression = children.get(Expression.class);
-        body = children.get(StatementBlock.class);
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
-    }
-
     public SynchronizedBlock(PositionInfo pi, List<Comment> c, Expression expr, StatementBlock body,
             MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, c);
@@ -102,6 +84,37 @@ public class SynchronizedBlock extends JavaStatement
         this.body = body;
         this.innerMostMethodFrame = innerMostMethodFrame;
         this.prefixLength = prefixLength;
+    }
+
+    /**
+     * Copies the given synchronized block, replacing its expression and body while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param expr the new monitor expression
+     * @param body the new body
+     */
+    public SynchronizedBlock(SynchronizedBlock source, Expression expr, StatementBlock body) {
+        this(source, source.getPositionInfo(), expr, body);
+    }
+
+    /**
+     * Copies the given synchronized block with an explicit position, replacing its expression and
+     * body while preserving comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param position the new position information
+     * @param expr the new monitor expression
+     * @param body the new body
+     */
+    public SynchronizedBlock(SynchronizedBlock source, PositionInfo position, Expression expr,
+            StatementBlock body) {
+        super(position, source.getComments().toList());
+        this.expression = expr;
+        this.body = body;
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        this.prefixLength = info.getLength();
+        this.innerMostMethodFrame = info.getInnerMostMethodFrame();
     }
 
     @Override

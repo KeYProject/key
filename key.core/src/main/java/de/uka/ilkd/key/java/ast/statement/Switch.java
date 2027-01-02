@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -70,25 +69,23 @@ public class Switch extends BranchStatement
         this.expression = e;
     }
 
-    /**
-     * Switch.
-     *
-     * @param children
-     *        a list with all children
-     */
-
-    public Switch(ExtList children) {
-        super(children);
-        this.expression = children.get(Expression.class);
-        this.branches =
-            ImmutableList.asArray(children.collect(Branch.class));
-    }
-
     public Switch(PositionInfo pi, List<Comment> c, Expression expr,
             ImmutableList<Branch> branches) {
         super(pi, c);
         this.expression = expr;
         this.branches = ImmutableList.asArray(branches);
+    }
+
+    /**
+     * Copies the given switch statement, replacing its expression and branches while preserving
+     * position and comments.
+     *
+     * @param source the statement to copy metadata from
+     * @param expr the new switch expression
+     * @param branches the new branches
+     */
+    public Switch(Switch source, Expression expr, ImmutableList<Branch> branches) {
+        this(source.getPositionInfo(), source.getComments().toList(), expr, branches);
     }
 
 

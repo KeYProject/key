@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -89,29 +88,6 @@ public class ParameterDeclaration extends VariableDeclaration {
     }
 
 
-    /**
-     * Parameter declaration.
-     *
-     * @param children
-     *        an ExtList of children. May contain: a VariableSpecification (specifying the
-     *        parameter) a TypeReference (as reference to the type of the declared variable) several
-     *        Modifier (taken as modifiers of the declaration), a Comment
-     * @param parentIsInterfaceDeclaration
-     *        a boolean set true iff the parent is an
-     *        InterfaceDeclaration
-     * @param parameterIsVarArg
-     *        true iff this the last parameter of a method with variable number of
-     *        arguments
-     */
-    public ParameterDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
-            boolean parameterIsVarArg) {
-        super(children, parentIsInterfaceDeclaration);
-        this.varSpec =
-            ImmutableList
-                    .asArray(children.get(VariableSpecification.class));
-        this.varArgParameter = parameterIsVarArg;
-    }
-
     public ParameterDeclaration(
             ImmutableList<VariableSpecification> specs,
             PositionInfo pi, List<Comment> c, ImmutableList<Modifier> modArray,
@@ -120,6 +96,21 @@ public class ParameterDeclaration extends VariableDeclaration {
         super(pi, c, modArray, type, parentIsInterfaceDeclaration);
         this.varSpec = ImmutableList.asArray(specs);
         this.varArgParameter = parameterIsVarArg;
+    }
+
+    /**
+     * Copies the given parameter declaration, replacing its modifiers, type, and variables while
+     * preserving position, comments, parent-interface flag, and vararg flag.
+     *
+     * @param source the declaration to copy metadata from
+     * @param mods the new modifiers
+     * @param type the new type reference
+     * @param specs the new variable specifications
+     */
+    public ParameterDeclaration(ParameterDeclaration source, ImmutableList<Modifier> mods,
+            TypeReference type, ImmutableList<VariableSpecification> specs) {
+        this(specs, source.getPositionInfo(), source.getComments().toList(), mods, type,
+            source.parentIsInterfaceDeclaration, source.varArgParameter);
     }
 
 

@@ -30,7 +30,6 @@ import org.key_project.logic.Named;
 import org.key_project.logic.Namespace;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -556,15 +555,16 @@ public final class HeapLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() instanceof ParametricFunctionInstance pfi
                 && pfi.getBase() == (select)) {
-            ProgramVariable heap = (ProgramVariable) children.removeFirst();
+            ProgramVariable heap = (ProgramVariable) children.get(0);
             if (heap != getHeap()) {
                 throw new IllegalArgumentException("Can only translate field access to base heap.");
             }
-            ReferencePrefix prefix = (ReferencePrefix) children.removeFirst();
-            ProgramVariable field = (ProgramVariable) children.removeFirst();
+            ReferencePrefix prefix = (ReferencePrefix) children.get(1);
+            ProgramVariable field = (ProgramVariable) children.get(2);
 
             if (prefix instanceof NullLiteral) {
                 return new FieldReference(field, null);

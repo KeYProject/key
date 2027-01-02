@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -46,21 +45,6 @@ public abstract class Operator extends JavaNonTerminalProgramElement
      */
     protected Operator(Expression lhs, Expression rhs) {
         this.children = ImmutableList.asArray(lhs, rhs);
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. In this case the order of
-     *        the children is IMPORTANT. May contain: 2 of Expression (the first Expression as left
-     *        hand side, the second as right hand side), Comments
-     *
-     */
-    protected Operator(ExtList children) {
-        super(children);
-        this.children =
-            ImmutableList.asArray(children.collect(Expression.class));
     }
 
     /**

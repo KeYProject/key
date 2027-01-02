@@ -34,7 +34,6 @@ import de.uka.ilkd.key.logic.sort.ArraySort;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.speclang.LoopSpecification;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
@@ -289,7 +288,7 @@ public class EnhancedForElimination extends ProgramTransformer {
             makeBlock(iteratorVariable, data.valuesVariable(), lvd, enhancedFor.getBody());
 
         // while
-        data.setLoop(new While(itGuard, block, null, new ExtList()));
+        data.setLoop(new While(itGuard, block));
 
         data.setHead(KeYJavaASTFactory.block(itinit, valuesInit));
 

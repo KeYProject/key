@@ -12,7 +12,7 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.rule.TacletForTests;
 
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,14 +21,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Round-trip tests for the {@code \R(unscaledValue, scale)} real-literal encoding (issue #3570):
  * {@link TermBuilder#rTerm(BigInteger, BigInteger)} must build a term that
- * {@link RealLDT#translateTerm(JTerm, ExtList, Services)} decodes back to the same value.
+ * {@link RealLDT#translateTerm(JTerm, ImmutableList, Services)} decodes back to the same value.
  */
 public class RealLDTTest {
 
     private static RealLiteral roundTrip(Services services, RealLiteral in) {
         final JTerm term = services.getTermBuilder().rTerm(in.getUnscaledValue(), in.getScale());
         return (RealLiteral) services.getTypeConverter().getRealLDT()
-                .translateTerm(term, new ExtList(), services);
+                .translateTerm(term, ImmutableList.of(), services);
     }
 
     @Test

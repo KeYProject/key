@@ -24,7 +24,6 @@ import de.uka.ilkd.key.logic.op.JFunction;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -39,9 +38,17 @@ public class DLEmbeddedExpression extends Operator {
         this.functionSymbol = functionSymbol;
     }
 
-    public DLEmbeddedExpression(JFunction f, ExtList children) {
-        super(children);
-        this.functionSymbol = f;
+    /**
+     * Copies the given embedded expression, replacing its function symbol and children while
+     * preserving position and comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param functionSymbol the new function symbol
+     * @param children the new argument expressions
+     */
+    public DLEmbeddedExpression(DLEmbeddedExpression source, JFunction functionSymbol,
+            ImmutableList<Expression> children) {
+        this(source.getPositionInfo(), source.getComments().toList(), functionSymbol, children);
     }
 
     public JFunction getFunctionSymbol() {

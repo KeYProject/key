@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -32,22 +31,6 @@ public class ArrayInitializer extends JavaNonTerminalProgramElement
     protected final KeYJavaType kjt;
 
     /**
-     * Array initializer.
-     *
-     * @param list
-     *        with all children. May contain: several of Expression (as the initializing
-     *        expression) Comments
-     */
-    public ArrayInitializer(ExtList list, KeYJavaType kjt) {
-        super(list);
-        assert kjt != null;
-        this.kjt = kjt;
-        this.children =
-            ImmutableList.asArray(list.collect(Expression.class));
-    }
-
-
-    /**
      * create a new array initializer with the given expressions as elements.
      *
      * @param expressions
@@ -65,6 +48,30 @@ public class ArrayInitializer extends JavaNonTerminalProgramElement
         super(pi, c);
         this.kjt = keyJavaType;
         this.children = ImmutableList.asArray(children);
+    }
+
+    /**
+     * Copies the given array initializer, replacing its expressions while preserving position,
+     * comments, and KeY Java type.
+     *
+     * @param source the initializer to copy metadata from
+     * @param children the new expressions
+     */
+    public ArrayInitializer(ArrayInitializer source, ImmutableList<Expression> children) {
+        this(source.getPositionInfo(), source.getComments().toList(), children, source.kjt);
+    }
+
+    /**
+     * Copies the given array initializer, replacing its expressions and KeY Java type while
+     * preserving position and comments.
+     *
+     * @param source the initializer to copy metadata from
+     * @param children the new expressions
+     * @param kjt the new KeY Java type
+     */
+    public ArrayInitializer(ArrayInitializer source, ImmutableList<Expression> children,
+            KeYJavaType kjt) {
+        this(source.getPositionInfo(), source.getComments().toList(), children, kjt);
     }
 
 

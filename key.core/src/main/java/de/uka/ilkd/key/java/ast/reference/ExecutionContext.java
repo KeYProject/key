@@ -23,7 +23,6 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 
-import org.key_project.util.ExtList;
 
 public class ExecutionContext
         extends JavaNonTerminalProgramElement
@@ -49,6 +48,21 @@ public class ExecutionContext
     }
 
     /**
+     * Copies the given execution context, replacing its class, runtime instance, and method while
+     * preserving position and comments.
+     *
+     * @param source the context to copy metadata from
+     * @param classContext the new class context
+     * @param runtimeInstance the new runtime instance
+     * @param methodContext the new method context
+     */
+    public ExecutionContext(ExecutionContext source, TypeReference classContext,
+            ReferencePrefix runtimeInstance, IProgramMethod methodContext) {
+        this(source.getPositionInfo(), source.getComments().toList(), classContext,
+            runtimeInstance, methodContext);
+    }
+
+    /**
      * creates an execution context reference
      *
      * @param classContext
@@ -64,23 +78,6 @@ public class ExecutionContext
             ReferencePrefix runtimeInstance) {
         this(null, null, classContext, runtimeInstance, methodContext);
     }
-
-    /**
-     * creates an execution context reference
-     *
-     * @param children
-     *        an ExtList with the required children of the execution
-     *        context
-     */
-    public ExecutionContext(ExtList children) {
-        super(children);
-        this.classContext = children.get(TypeReference.class);
-        children.remove(this.classContext);
-        this.methodContext = children.get(IProgramMethod.class);
-        this.runtimeInstance = children.get(ReferencePrefix.class);
-    }
-
-
 
     /**
      * Returns the number of children of this node.

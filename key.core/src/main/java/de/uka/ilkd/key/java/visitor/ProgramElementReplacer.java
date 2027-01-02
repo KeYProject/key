@@ -8,8 +8,6 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.JavaProgramElement;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 
-import org.key_project.util.ExtList;
-
 public class ProgramElementReplacer extends CreatingASTVisitor {
 
     private ProgramElement oldElement;
@@ -24,10 +22,9 @@ public class ProgramElementReplacer extends CreatingASTVisitor {
         this.oldElement = oldElement;
         this.newElement = newElement;
         done = false;
-        stack.push(new ExtList());
+        stack.push(new ChangeFrame(root(), root().getPositionInfo()));
         walk(root());
-        ExtList el = stack.peek();
-        return el.get(ProgramElement.class);
+        return firstResult();
     }
 
     protected void doAction(ProgramElement element) {

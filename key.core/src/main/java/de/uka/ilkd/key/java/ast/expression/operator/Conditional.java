@@ -16,7 +16,6 @@ import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /** The most weird ternary C operator ?: */
@@ -24,22 +23,25 @@ import org.key_project.util.collection.ImmutableList;
 public class Conditional extends Operator {
 
 
-    /**
-     * Conditional.
-     *
-     * @param children
-     *        list of children the first one is the guard expression, the second one the
-     *        then expression and the last one the else expr.
-     */
-
-    public Conditional(ExtList children) {
-        super(children);
+    public Conditional(
+            PositionInfo pi, List<Comment> c, Expression condition, Expression thenExpression,
+            Expression elseExpression) {
+        super(pi, c, ImmutableList.of(condition, thenExpression, elseExpression));
     }
 
-    public Conditional(
-            PositionInfo pi, List<Comment> c, Expression accept, Expression accept1,
-            Expression accept2) {
-        super(pi, c, ImmutableList.of(accept, accept1, accept2));
+    /**
+     * Copies the given conditional expression, replacing its three children while preserving
+     * position and comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param condition the new condition
+     * @param thenExpression the new then expression
+     * @param elseExpression the new else expression
+     */
+    public Conditional(Conditional source, Expression condition, Expression thenExpression,
+            Expression elseExpression) {
+        this(source.getPositionInfo(), source.getComments().toList(), condition, thenExpression,
+            elseExpression);
     }
 
 

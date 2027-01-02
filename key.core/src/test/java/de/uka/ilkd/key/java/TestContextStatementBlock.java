@@ -5,14 +5,16 @@
 package de.uka.ilkd.key.java;
 
 
+import java.util.ArrayList;
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.expression.UnaryAssignment;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.PosInProgram;
 import de.uka.ilkd.key.rule.TacletForTests;
-
-import org.key_project.util.ExtList;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +42,7 @@ public class TestContextStatementBlock {
 
     @Test
     public void testContextTermInstantiation() {
-        ExtList statementList = new ExtList();
+        List<Statement> statementList = new ArrayList<>();
         StatementBlock stContainer = (StatementBlock) blockOne.program();
         int size = stContainer.getChildCount();
         assertEquals(3, size, "Wrong size. Should have only 3 children");
@@ -55,7 +57,7 @@ public class TestContextStatementBlock {
                     && uo.getKind() == UnaryAssignment.UnaryAssignmentKind.POST_INCREMENT,
             "Suffix should start with an ++");
         for (int i = size - 2; i >= 1; i--) {
-            statementList.add(stContainer.getChildAt(i));
+            statementList.add((Statement) stContainer.getChildAt(i));
         }
 
     }

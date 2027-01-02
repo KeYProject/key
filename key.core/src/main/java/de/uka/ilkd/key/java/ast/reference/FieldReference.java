@@ -36,6 +36,19 @@ public class FieldReference extends VariableReference
         this.prefix = constructPrefix(prefix, getProgramVariable());
     }
 
+    /**
+     * Copies the given field reference, replacing its variable and prefix while preserving
+     * position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param variable the new program variable
+     * @param prefix the new reference prefix
+     */
+    public FieldReference(FieldReference source, @NonNull ProgramVariable variable,
+            ReferencePrefix prefix) {
+        this(source.getPositionInfo(), source.getComments().toList(), variable, prefix);
+    }
+
     public FieldReference(ProgramVariable pv, ReferencePrefix prefix, PositionInfo pi) {
         super(pv, pi);
         this.prefix = constructPrefix(prefix, getProgramVariable());

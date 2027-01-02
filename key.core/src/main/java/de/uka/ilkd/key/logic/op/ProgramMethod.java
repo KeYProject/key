@@ -22,7 +22,6 @@ import de.uka.ilkd.key.rule.MatchConditions;
 import de.uka.ilkd.key.speclang.ContractFactory;
 
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.parsing.Position;
@@ -140,7 +139,7 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     @Override
-    public Comment[] getComments() {
+    public ImmutableList<Comment> getComments() {
         return method.getComments();
     }
 
@@ -289,15 +288,15 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     @Override
-    public Expression convertToProgram(JTerm t, ExtList l) {
-        ProgramElement called;
+    public Expression convertToProgram(JTerm t, ImmutableList<Expression> children) {
         if (isStatic()) {
-            called = new TypeRef(getContainerType());
-        } else {
-            called = (ProgramElement) l.get(0);
-            l.remove(0);
+            return new MethodReference(children, getProgramElementName(),
+                new TypeRef(getContainerType()));
         }
-        return new MethodReference(l, getProgramElementName(), (ReferencePrefix) called);
+        ReferencePrefix called = (ReferencePrefix) children.get(0);
+        ImmutableList<Expression> args = ImmutableList.fromList(
+            children.stream().skip(1).toList());
+        return new MethodReference(args, getProgramElementName(), called);
     }
 
     /*

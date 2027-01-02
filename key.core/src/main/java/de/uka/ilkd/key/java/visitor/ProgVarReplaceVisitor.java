@@ -32,7 +32,6 @@ import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.UpdateableOperator;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
@@ -132,14 +131,9 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
     /** starts the walker */
     @Override
     public void start() {
-        stack.push(new ExtList());
+        stack.push(new ChangeFrame(root(), root().getPositionInfo()));
         walk(root());
-        ExtList el = stack.peek();
-        int i = 0;
-        while (!(el.get(i) instanceof ProgramElement)) {
-            i++;
-        }
-        result = (ProgramElement) stack.peek().get(i);
+        result = firstResult();
     }
 
     public ProgramElement result() {

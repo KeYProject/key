@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -110,20 +109,18 @@ public class LocalVariableDeclaration extends VariableDeclaration implements Loo
     }
 
     /**
-     * Local variable declaration.
+     * Copies the given local variable declaration, replacing its modifiers, type, and variables
+     * while preserving position, comments, and parent-interface flag.
      *
-     * @param children
-     *        an ExtList containing the children. May include: several
-     *        VariableSpecification (specifying the declared local variable), a TypeReference (as
-     *        reference to the type of the declared variable), several Modifier (taken as modifiers
-     *        of the declaration), a Comment
+     * @param source the declaration to copy metadata from
+     * @param mods the new modifiers
+     * @param type the new type reference
+     * @param vars the new variable specifications
      */
-
-    public LocalVariableDeclaration(ExtList children) {
-        super(children, false);
-
-        this.varSpecs = ImmutableList.asArray(
-            children.collect(VariableSpecification.class));
+    public LocalVariableDeclaration(LocalVariableDeclaration source, ImmutableList<Modifier> mods,
+            TypeReference type, ImmutableList<VariableSpecification> vars) {
+        this(source.getPositionInfo(), source.getComments().toList(), mods, type,
+            source.parentIsInterfaceDeclaration, vars);
     }
 
     /**

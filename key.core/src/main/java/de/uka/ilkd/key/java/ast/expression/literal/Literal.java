@@ -27,7 +27,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.rule.MatchConditions;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
 
@@ -47,29 +46,6 @@ class Literal extends JavaProgramElement
 
     public Literal(@Nullable PositionInfo pi, @Nullable List<Comment> comments) {
         super(pi, comments);
-    }
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes.
-     *        May contain: Comments
-     */
-    public Literal(ExtList children) {
-        super(children);
-    }
-
-    /**
-     * Literal with specific source code position.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments
-     * @param pos
-     *        The specific source code position.
-     */
-    public Literal(ExtList children, PositionInfo pos) {
-        super(children, pos);
     }
 
     /**

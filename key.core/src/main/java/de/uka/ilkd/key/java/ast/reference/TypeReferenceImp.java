@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.List;
+
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
@@ -12,7 +14,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -48,25 +49,6 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
     protected final ImmutableList<Annotation> annotations;
 
 
-    /**
-     * Constructor for the transformation of RECODER ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a
-     *        ReferencePrefix (as prefix of the type reference) a ProgramElementName (as name for
-     *        the type reference) Comments
-     * @param dim
-     *        the dimension of this type
-     */
-    protected TypeReferenceImp(ExtList children, int dim) {
-        super(children);
-        prefix = children.get(ReferencePrefix.class);
-        name = children.get(ProgramElementName.class);
-        annotations = ImmutableList.of(children.collect(Annotation.class));
-        dimensions = dim;
-    }
-
-
     protected TypeReferenceImp(ProgramElementName name) {
         this(name, ImmutableList.of(), 0, null);
     }
@@ -76,6 +58,18 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
             ImmutableList<Annotation> annotations,
             int dimension,
             ReferencePrefix prefix) {
+        this.name = name;
+        this.annotations = annotations;
+        this.dimensions = dimension;
+        this.prefix = prefix;
+    }
+
+    protected TypeReferenceImp(PositionInfo pi, List<Comment> comments,
+            ProgramElementName name,
+            ImmutableList<Annotation> annotations,
+            int dimension,
+            ReferencePrefix prefix) {
+        super(pi, comments);
         this.name = name;
         this.annotations = annotations;
         this.dimensions = dimension;

@@ -23,7 +23,7 @@ import org.key_project.ldt.IIntLdt;
 import org.key_project.logic.Name;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.Function;
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -863,7 +863,8 @@ public final class IntegerLDT extends LDT implements IIntLdt {
     }
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (!containsFunction((Function) t.op())) {
             return null;
         }

@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -24,10 +23,6 @@ public class CcatchReturnValParameterDeclaration extends CcatchNonstandardParame
         implements ParameterContainer {
 
     private final ParameterDeclaration delegate;
-
-    public CcatchReturnValParameterDeclaration(ExtList children) {
-        delegate = children.get(ParameterDeclaration.class);
-    }
 
     public CcatchReturnValParameterDeclaration(
             PositionInfo pi, List<Comment> c,

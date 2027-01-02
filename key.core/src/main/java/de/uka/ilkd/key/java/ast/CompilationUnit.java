@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.TypeDeclarationContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -63,22 +62,6 @@ public class CompilationUnit extends JavaNonTerminalProgramElement
         this.typeDeclarations = ImmutableList.asArray(typeDeclarations);
     }
 
-
-    /**
-     * creates a compilation unit
-     *
-     * @param children
-     *        list with the children of this unit
-     */
-    public CompilationUnit(ExtList children) {
-        super(children);
-        packageSpec = children.get(PackageSpecification.class);
-        this.imports =
-            ImmutableList.asArray(children.collect(Import.class));
-        this.typeDeclarations =
-            ImmutableList
-                    .asArray(children.collect(TypeDeclaration.class));
-    }
 
     public CompilationUnit(
             PositionInfo pi, List<Comment> c,

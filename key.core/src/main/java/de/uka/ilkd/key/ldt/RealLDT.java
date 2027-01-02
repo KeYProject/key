@@ -20,7 +20,7 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
-import org.key_project.util.ExtList;
+import org.key_project.util.collection.ImmutableList;
 
 /**
  * Complete this class if you want to add support for the JML \real type.
@@ -109,7 +109,8 @@ public final class RealLDT extends LDT {
 
 
     @Override
-    public Expression translateTerm(JTerm t, ExtList children, Services services) {
+    public Expression translateTerm(JTerm t, ImmutableList<Expression> children,
+            Services services) {
         if (t.op() instanceof JFunction func && func == realNumbers) {
             // \R(unscaledValue, scale) encodes the value unscaledValue * 10^(-scale). Both operands
             // are unbounded signed numerals, so the value is never squeezed through an int.

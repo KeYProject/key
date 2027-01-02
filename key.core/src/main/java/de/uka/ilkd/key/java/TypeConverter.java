@@ -5,7 +5,9 @@
 package de.uka.ilkd.key.java;
 
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -29,7 +31,6 @@ import de.uka.ilkd.key.util.Debug;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import com.github.javaparser.ast.expr.CharLiteralExpr;
@@ -558,20 +559,21 @@ public final class TypeConverter {
         } else if (term.op() instanceof Function function) {
             for (LDT model : LDTs.values()) {
                 if (model.hasLiteralFunction(function)) {
-                    return model.translateTerm(term, null, services);
+                    return model.translateTerm(term, ImmutableList.of(), services);
                 }
             }
             for (ParametricLDT model : PLDTs.values()) {
                 if (model.hasLiteralFunction(function)) {
-                    return model.translateTerm(term, null, services);
+                    return model.translateTerm(term, ImmutableList.of(), services);
                 }
             }
         }
 
-        final ExtList children = new ExtList();
+        List<Expression> collected = new ArrayList<>();
         for (int i = 0; i < term.arity(); i++) {
-            children.add(convertToProgramElement(term.sub(i)));
+            collected.add(convertToProgramElement(term.sub(i)));
         }
+        ImmutableList<Expression> children = ImmutableList.fromList(collected);
 
         if (term.op() instanceof ProgramInLogic) {
             return ((ProgramInLogic) term.op()).convertToProgram(term, children);
@@ -596,7 +598,7 @@ public final class TypeConverter {
     }
 
 
-    private Expression translateJavaCast(JTerm term, ExtList children) {
+    private Expression translateJavaCast(JTerm term, ImmutableList<Expression> children) {
         if (term.op() instanceof Function function) {
             if (function instanceof ParametricFunctionInstance pfi) {
                 ParametricFunctionDecl castFunction =
@@ -605,8 +607,8 @@ public final class TypeConverter {
                     Sort s = pfi.getArgs().head().sort();
                     KeYJavaType kjt = services.getJavaInfo().getKeYJavaType(s);
                     if (kjt != null) {
-                        children.add(new TypeRef(kjt));
-                        return new ParenthesizedExpression(new TypeCast(children));
+                        return new ParenthesizedExpression(
+                            new TypeCast(children.get(0), new TypeRef(kjt)));
                     }
                 }
             }

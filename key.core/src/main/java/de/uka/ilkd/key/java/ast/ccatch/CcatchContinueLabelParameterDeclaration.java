@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * A "\Continue label" parameter declaration of a ccatch clause.
@@ -22,10 +21,6 @@ import org.key_project.util.ExtList;
 public class CcatchContinueLabelParameterDeclaration extends CcatchNonstandardParameterDeclaration {
 
     private final Label label;
-
-    public CcatchContinueLabelParameterDeclaration(ExtList children) {
-        label = children.get(Label.class);
-    }
 
     public CcatchContinueLabelParameterDeclaration(PositionInfo pi, List<Comment> c, Label label) {
         super(pi, c);

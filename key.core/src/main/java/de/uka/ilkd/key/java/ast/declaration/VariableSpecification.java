@@ -16,8 +16,6 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.MatchConditions;
 
-import org.key_project.util.ExtList;
-
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -90,31 +88,38 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
     }
 
 
-    /**
-     * Constructor for the transformation of RECODER ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: an Expression
-     *        (as initializer of the variable) a Comment
-     * @param dim
-     *        the dimension of this type
-     */
-    public VariableSpecification(ExtList children, IProgramVariable programVariable, int dim,
-            Type type) {
-        super(children);
-        this.programVariable = programVariable;
-        initializer = children.get(Expression.class);
-        dimensions = dim;
-        this.type = type;
-    }
-
-    public VariableSpecification(PositionInfo pi, List<Comment> comments, Expression init,
+    public VariableSpecification(PositionInfo pi, List<Comment> comments, @Nullable Expression init,
             IProgramVariable programVariable, int dim, Type type) {
         super(pi, comments);
         this.programVariable = programVariable;
         initializer = init;
         dimensions = dim;
         this.type = type;
+    }
+
+    /**
+     * Copies the given variable specification, replacing its initializer while preserving
+     * position, comments, dimensions, type, and program variable.
+     *
+     * @param source the specification to copy metadata from
+     * @param initializer the new initializer, or null
+     */
+    public VariableSpecification(VariableSpecification source, @Nullable Expression initializer) {
+        this(source, source.programVariable, initializer);
+    }
+
+    /**
+     * Copies the given variable specification, replacing its program variable and initializer
+     * while preserving position, comments, dimensions, and type.
+     *
+     * @param source the specification to copy metadata from
+     * @param programVariable the new program variable
+     * @param initializer the new initializer, or null
+     */
+    public VariableSpecification(VariableSpecification source, IProgramVariable programVariable,
+            @Nullable Expression initializer) {
+        this(source.getPositionInfo(), source.getComments().toList(), initializer, programVariable,
+            source.dimensions, source.type);
     }
 
     /**

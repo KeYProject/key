@@ -28,7 +28,6 @@ import de.uka.ilkd.key.logic.ProgramPrefix;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -58,6 +57,38 @@ public final class LoopScopeBlock extends JavaStatement
         this.prefixLength = prefixLength;
     }
 
+    /**
+     * Copies the given loop scope block, replacing its index variable and body while preserving
+     * position/comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param indexPV the new index variable, or null
+     * @param body the new body
+     */
+    public LoopScopeBlock(LoopScopeBlock source, @Nullable IProgramVariable indexPV,
+            StatementBlock body) {
+        this(source, source.getPositionInfo(), indexPV, body);
+    }
+
+    /**
+     * Copies the given loop scope block with an explicit position, replacing its index variable and
+     * body while preserving comments and recomputing derived prefix information.
+     *
+     * @param source the block to copy metadata from
+     * @param position the new position information
+     * @param indexPV the new index variable, or null
+     * @param body the new body
+     */
+    public LoopScopeBlock(LoopScopeBlock source, PositionInfo position,
+            @Nullable IProgramVariable indexPV, StatementBlock body) {
+        super(position, source.getComments().toList());
+        this.indexPV = indexPV;
+        this.body = body;
+        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
+        this.prefixLength = info.getLength();
+        this.innerMostMethodFrame = info.getInnerMostMethodFrame();
+    }
+
     public LoopScopeBlock(StatementBlock body) {
         super((PositionInfo) null, null);
         this.body = body;
@@ -82,23 +113,6 @@ public final class LoopScopeBlock extends JavaStatement
         this.indexPV = iProgramVariable;
         this.body = body;
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
-        prefixLength = info.getLength();
-        innerMostMethodFrame = info.getInnerMostMethodFrame();
-
-    }
-
-    /**
-     * Synchronized block.
-     *
-     * @param children
-     *        a list with all children
-     */
-    public LoopScopeBlock(ExtList children) {
-        super(children);
-        indexPV = children.get(IProgramVariable.class);
-        body = children.get(StatementBlock.class);
-        ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil
-                .computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
 

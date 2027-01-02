@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic.sort;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import de.uka.ilkd.key.java.Services;
@@ -24,7 +25,6 @@ import org.key_project.logic.Named;
 import org.key_project.logic.Namespace;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.DefaultImmutableSet;
 
 import org.slf4j.Logger;
@@ -1309,7 +1309,7 @@ public abstract class ProgramSVSort extends SortImpl {
         return (pe instanceof MethodReference) || (pe instanceof ConstructorReference);
     }
 
-    public ProgramElement getSVWithSort(ExtList l, Class<?> alternative) {
+    public ProgramElement getSVWithSort(List<? extends ProgramElement> l, Class<?> alternative) {
         for (final Object o : l) {
             if (o instanceof ProgramSV psv && (psv.sort() == this)) {
                 return (ProgramElement) o;

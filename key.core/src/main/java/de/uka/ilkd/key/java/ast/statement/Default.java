@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -45,22 +44,19 @@ public class Default extends BranchImp {
         this.body = ImmutableList.asArray(body);
     }
 
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: Comments,
-     *        several of Statement (as the statements for Default)
-     */
-    public Default(ExtList children) {
-        super(children);
-        this.body =
-            ImmutableList.asArray(children.collect(Statement.class));
-    }
-
     public Default(ImmutableList<Statement> body, PositionInfo pi, List<Comment> comments) {
         super(pi, comments);
         this.body = ImmutableList.asArray(body);
+    }
+
+    /**
+     * Copies the given default branch, replacing its body while preserving position and comments.
+     *
+     * @param source the branch to copy metadata from
+     * @param body the new body
+     */
+    public Default(Default source, ImmutableList<Statement> body) {
+        this(body, source.getPositionInfo(), source.getComments().toList());
     }
 
     /**

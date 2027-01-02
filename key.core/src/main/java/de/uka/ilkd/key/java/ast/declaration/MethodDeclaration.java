@@ -17,7 +17,6 @@ import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.njml.SpecMathMode;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -39,7 +38,7 @@ public class MethodDeclaration extends JavaDeclaration
     /**
      * In case of void return type: comments associated with the method.
      */
-    protected final Comment[] voidComments;
+    protected final ImmutableList<Comment> voidComments;
     /**
      * The name of the method.
      */
@@ -98,43 +97,13 @@ public class MethodDeclaration extends JavaDeclaration
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments, modArray, attachedJml);
         this.returnType = returnType;
-        this.voidComments = voidComments;
+        this.voidComments =
+            voidComments == null ? ImmutableList.nil() : ImmutableList.fromArray(voidComments);
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
         this.exceptions = exceptions;
         this.body = body;
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
-        this.jmlModifiers = JMLInfoExtractor.parseMethod(this);
-    }
-
-
-    /**
-     * Method declaration.
-     *
-     * @param children
-     *        an ExtList of children. Must include: a TypeReference (as a reference to the
-     *        return type),
-     *        a {@link ProgramElementName} (as Name of the method),
-     *        one or more {@link ParameterDeclaration} (as parameters of the declared method),
-     *        optionally a {@link StatementBlock} (as body of the declared method),
-     *        optionally a {@link Throws} to indicate exceptional behaviour
-     * @param parentIsInterfaceDeclaration
-     *        a boolean set true iff parent is an InterfaceDeclaration
-     * @param voidComments
-     *        in case of void return type: comments associated with the method
-     */
-    public MethodDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
-            Comment[] voidComments) {
-        super(children);
-        returnType = children.get(TypeReference.class);
-        this.voidComments = voidComments;
-        name = children.get(ProgramElementName.class);
-        this.parameters =
-            ImmutableList.asArray(children.collect(ParameterDeclaration.class));
-        exceptions = children.get(Throws.class);
-        body = children.get(StatementBlock.class);
-        this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
-        assert returnType == null || voidComments == null;
         this.jmlModifiers = JMLInfoExtractor.parseMethod(this);
     }
 
@@ -205,7 +174,7 @@ public class MethodDeclaration extends JavaDeclaration
             boolean parentIsInterfaceDeclaration) {
         super(modifiers);
         this.returnType = returnType;
-        this.voidComments = null;
+        this.voidComments = ImmutableList.nil();
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
         this.exceptions = exceptions;
@@ -355,7 +324,7 @@ public class MethodDeclaration extends JavaDeclaration
      *
      * @return the "void comments"
      */
-    public Comment[] getVoidComments() {
+    public ImmutableList<Comment> getVoidComments() {
         return voidComments;
     }
 

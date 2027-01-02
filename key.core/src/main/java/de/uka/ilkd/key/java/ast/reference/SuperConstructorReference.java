@@ -13,8 +13,9 @@ import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Super constructor reference.
@@ -79,40 +80,6 @@ public class SuperConstructorReference extends SpecialConstructorReference
 
 
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes.
-     * @param accessPath
-     *        a ReferencePrefix of the array reference. May contain: several of
-     *        Expression (as initializers of the array), Comments. Must contain: execution context
-     *        MUST NOT CONTAIN: the ReferencePrefix for the accessPath because Expression and
-     *        ReferencePrefix might not be disjunct.
-     */
-    public SuperConstructorReference(ExtList children, ReferencePrefix accessPath,
-            PositionInfo pi) {
-        super(children, pi);
-        this.prefix = accessPath;
-    }
-
-
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes.
-     * @param accessPath
-     *        a ReferencePrefix of the array reference. May contain: several of
-     *        Expression (as initializers of the array), Comments. Must contain: execution context
-     *        MUST NOT CONTAIN: the ReferencePrefix for the accessPath because Expression and
-     *        ReferencePrefix might not be disjunct.
-     */
-    public SuperConstructorReference(ExtList children, ReferencePrefix accessPath) {
-        super(children);
-        this.prefix = accessPath;
-    }
-
-    /**
      * Super constructor reference.
      *
      * @param qualifier the qualifier {@code q} of {@code q.super(...)}, or null
@@ -120,10 +87,23 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * @param pi the position
      * @param c the comments
      */
-    public SuperConstructorReference(ReferencePrefix qualifier,
+    public SuperConstructorReference(@Nullable ReferencePrefix qualifier,
             ImmutableList<Expression> arguments, PositionInfo pi, List<Comment> c) {
         super(arguments, pi, c);
         this.prefix = qualifier;
+    }
+
+    /**
+     * Copies the given super constructor reference, replacing its qualifier and arguments while
+     * preserving position and comments.
+     *
+     * @param source the reference to copy metadata from
+     * @param qualifier the new qualifier, or null
+     * @param arguments the new constructor arguments
+     */
+    public SuperConstructorReference(SuperConstructorReference source,
+            @Nullable ReferencePrefix qualifier, ImmutableList<Expression> arguments) {
+        this(qualifier, arguments, source.getPositionInfo(), source.getComments().toList());
     }
 
 

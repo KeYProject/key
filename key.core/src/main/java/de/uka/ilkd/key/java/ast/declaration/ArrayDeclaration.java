@@ -4,14 +4,18 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.declaration;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.*;
 import de.uka.ilkd.key.java.ast.expression.literal.NullLiteral;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
+import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -40,30 +44,47 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
     private final KeYJavaType superType;
 
-    private String altNameRepresentation;
-
-    private ArrayDeclaration(ExtList children, TypeReference baseType, ProgramElementName name,
-            KeYJavaType superType) {
-        super(addLength(children, superType), name, name, false);
+    /**
+     * Creates an array declaration with explicit typed members. The implicit length field of the
+     * super array declaration is appended to the members automatically.
+     *
+     * @param pi the position information
+     * @param comments the comments
+     * @param mods the modifiers
+     * @param name the simple name
+     * @param fullName the fully qualified name
+     * @param members the explicit members, without the implicit length field
+     * @param parentIsInterfaceDeclaration whether the parent is an interface declaration
+     * @param isLibrary whether this represents a library type
+     * @param attachedJml the attached JML constructs
+     * @param baseType the element type reference
+     * @param superType the super array type
+     */
+    public ArrayDeclaration(PositionInfo pi, List<Comment> comments, ImmutableList<Modifier> mods,
+            ProgramElementName name, ProgramElementName fullName,
+            ImmutableList<MemberDeclaration> members, boolean parentIsInterfaceDeclaration,
+            boolean isLibrary, ImmutableList<TextualJMLConstruct> attachedJml,
+            TypeReference baseType, KeYJavaType superType) {
+        super(pi, comments, mods, name, fullName,
+            members.append(((SuperArrayDeclaration) superType.getJavaType()).length()),
+            parentIsInterfaceDeclaration, isLibrary, attachedJml);
         assert name != null;
         this.baseType = baseType;
         this.dim = dimension();
         this.superType = superType;
     }
 
-    private static ExtList addLength(ExtList children, KeYJavaType superType) {
-        children.add(((SuperArrayDeclaration) superType.getJavaType()).length());
-        return children;
-    }
-
     /**
-     * ArrayDeclaration
+     * Creates an array declaration with explicit typed members.
      *
-     * @param children
-     *        an ExtList with the basetype and member declarations of this type
+     * @param members the explicit members, without the implicit length field
+     * @param baseType the element type reference
+     * @param superType the super array type
      */
-    public ArrayDeclaration(ExtList children, TypeReference baseType, KeYJavaType superType) {
-        this(children, baseType, createName(baseType), superType);
+    public ArrayDeclaration(ImmutableList<MemberDeclaration> members, TypeReference baseType,
+            KeYJavaType superType) {
+        this(PositionInfo.UNDEFINED, List.of(), ImmutableList.of(), createName(baseType),
+            createName(baseType), members, false, false, ImmutableList.nil(), baseType, superType);
     }
 
     /**
@@ -215,23 +236,20 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
 
     public String getAlternativeNameRepresentation() {
-        if (altNameRepresentation == null) {
-            final StringBuilder alt = new StringBuilder();
-            Type baseType = this.baseType.getKeYJavaType().getJavaType();
+        final StringBuilder alt = new StringBuilder();
+        Type baseType = this.baseType.getKeYJavaType().getJavaType();
 
-            if (baseType instanceof ArrayType) {
-                alt.append(((ArrayType) baseType).getAlternativeNameRepresentation());
+        if (baseType instanceof ArrayType) {
+            alt.append(((ArrayType) baseType).getAlternativeNameRepresentation());
+        } else {
+            if (baseType instanceof ClassType) {
+                alt.append(baseType.getFullName());
             } else {
-                if (baseType instanceof ClassType) {
-                    alt.append(baseType.getFullName());
-                } else {
-                    alt.append(baseType.getName());
-                }
+                alt.append(baseType.getName());
             }
-            alt.append("[]");
-            altNameRepresentation = alt.toString();
         }
-        return altNameRepresentation;
+        alt.append("[]");
+        return alt.toString();
     }
 
 

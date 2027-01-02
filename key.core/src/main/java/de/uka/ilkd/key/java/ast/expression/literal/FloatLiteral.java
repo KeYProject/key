@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.ldt.FloatLDT;
 
 import org.key_project.logic.Name;
-import org.key_project.util.ExtList;
 
 /**
  * Float literal.
@@ -52,20 +51,6 @@ public non-sealed class FloatLiteral extends Literal {
     public FloatLiteral(float value) {
         super();
         this.value = String.valueOf(value);
-    }
-
-    /**
-     * Float literal.
-     *
-     * @param children
-     *        an ExtList with all children(here:comments)
-     * @param value
-     *        a string.
-     */
-
-    public FloatLiteral(ExtList children, String value) {
-        super(children);
-        this.value = value;
     }
 
     /**

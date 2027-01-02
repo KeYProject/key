@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -88,32 +87,6 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
         this.isInnerClass = false;
         this.isAnonymousClass = false;
         this.isLocalClass = false;
-    }
-
-    /**
-     * uses children list to create non-anonymous class
-     *
-     * @param children the ExtList with all children building up this class declaration May contain:
-     *        a Extends (as pointer to a class), a Implements (as pointer to an interface)
-     *        ProgramElementName (as name), several MemberDeclaration (as members of the type), a
-     *        parentIsInterfaceDeclaration (indicating if parent is interface), several Modifier (as
-     *        modifiers of the type decl), a Comment
-     * @param fullName the fully qualified ProgramElementName of this class
-     * @param isLibrary a boolean flag indicating if this class represents a library class (such
-     *        classes have usually no method implementations but specifications)
-     */
-    public ClassDeclaration(ExtList children, ProgramElementName fullName, boolean isLibrary,
-            boolean innerClass, boolean anonymousClass, boolean localClass) {
-        super(children, fullName, isLibrary);
-        extending = children.get(Extends.class);
-        implementing = children.get(Implements.class);
-        this.isInnerClass = innerClass;
-        this.isAnonymousClass = anonymousClass;
-        this.isLocalClass = localClass;
-    }
-
-    public ClassDeclaration(ExtList children, ProgramElementName fullName, boolean isLibrary) {
-        this(children, fullName, isLibrary, false, false, false);
     }
 
     public ClassDeclaration(PositionInfo pi, List<Comment> c, ImmutableList<Modifier> modArray,

@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -27,21 +26,6 @@ import org.key_project.util.collection.ImmutableList;
 public class Instanceof extends TypeOperator {
 
 
-    /**
-     * Instanceof.
-     *
-     * @param children
-     *        an ExtList with all children of this node the first children in list will be
-     *        the expression on the left side, the second the one on the right side a type
-     *        reference.
-     */
-
-    public Instanceof(ExtList children) {
-        super(children);
-        assert this.getChildCount() == 2 : "not 2 children but " + this.getChildCount();
-    }
-
-
     public Instanceof(Expression unaryChild, TypeReference typeref) {
         super(unaryChild, typeref);
         assert this.getChildCount() == 2 : "not 2 children but " + this.getChildCount();
@@ -49,6 +33,18 @@ public class Instanceof extends TypeOperator {
 
     public Instanceof(PositionInfo pi, List<Comment> c, Expression lhs, TypeReference type) {
         super(pi, c, ImmutableList.ofFixedSize(lhs), type);
+    }
+
+    /**
+     * Copies the given instanceof expression, replacing its operand and type while preserving
+     * position and comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param lhs the new operand
+     * @param type the new type reference
+     */
+    public Instanceof(Instanceof source, Expression lhs, TypeReference type) {
+        this(source.getPositionInfo(), source.getComments().toList(), lhs, type);
     }
 
     /**

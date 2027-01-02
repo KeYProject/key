@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 
 /**
@@ -18,24 +17,23 @@ import org.key_project.util.ExtList;
  */
 public class PassiveExpression extends ParenthesizedExpression {
 
-    /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
-     *
-     * @param children
-     *        the children of this AST element as KeY classes. In this case the order of
-     *        the children is IMPORTANT. May contain: several of Expression (should be one, the
-     *        first is taken as parenthesized expression), Comments
-     */
-    public PassiveExpression(ExtList children) {
-        super(children);
-    }
-
     public PassiveExpression(Expression child) {
         super(child);
     }
 
     public PassiveExpression(PositionInfo pi, List<Comment> c, Expression accept) {
         super(pi, c, accept);
+    }
+
+    /**
+     * Copies the given passive expression, replacing its child while preserving position and
+     * comments.
+     *
+     * @param source the expression to copy metadata from
+     * @param expr the new child expression
+     */
+    public PassiveExpression(PassiveExpression source, Expression expr) {
+        this(source.getPositionInfo(), source.getComments().toList(), expr);
     }
 
     /**

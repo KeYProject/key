@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.List;
+
+import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.ExpressionContainer;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
@@ -11,7 +14,6 @@ import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -24,13 +26,27 @@ public class ForUpdates extends JavaNonTerminalProgramElement
         updates = ImmutableList.asArray(exprarr);
     }
 
-    public ForUpdates(ExtList ups, PositionInfo pos) {
-        super(pos);
-        Expression[] exps = new Expression[ups.size()];
-        for (int i = 0; i < exps.length; i++) {
-            exps[i] = (Expression) ups.get(i);
-        }
-        updates = ImmutableList.asArray(exps);
+    /**
+     * Creates a loop update container with explicit metadata.
+     *
+     * @param exprarr the updates
+     * @param pi the position information
+     * @param comments the comments
+     */
+    public ForUpdates(ImmutableList<Expression> exprarr, PositionInfo pi, List<Comment> comments) {
+        super(pi, comments);
+        updates = ImmutableList.asArray(exprarr);
+    }
+
+    /**
+     * Copies the given loop update container, replacing its updates while preserving position and
+     * comments.
+     *
+     * @param source the container to copy metadata from
+     * @param exprarr the new updates
+     */
+    public ForUpdates(ForUpdates source, ImmutableList<Expression> exprarr) {
+        this(exprarr, source.getPositionInfo(), source.getComments().toList());
     }
 
 

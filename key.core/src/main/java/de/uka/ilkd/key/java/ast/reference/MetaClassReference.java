@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
-import org.key_project.util.ExtList;
 
 /**
  * Meta class reference.
@@ -50,15 +49,14 @@ public class MetaClassReference extends JavaNonTerminalProgramElement
     }
 
     /**
-     * Constructor for the transformation of COMPOST ASTs to KeY.
+     * Copies the given meta-class reference, replacing its type reference while preserving
+     * position and comments.
      *
-     * @param children
-     *        the children of this AST element as KeY classes. May contain: a TypeReference
-     *        (as reference for the meta class), Comments
+     * @param source the reference to copy metadata from
+     * @param reference the new type reference
      */
-    public MetaClassReference(ExtList children) {
-        super(children);
-        typeReference = children.get(TypeReference.class);
+    public MetaClassReference(MetaClassReference source, TypeReference reference) {
+        this(source.getPositionInfo(), source.getComments().toList(), reference);
     }
 
     /**
