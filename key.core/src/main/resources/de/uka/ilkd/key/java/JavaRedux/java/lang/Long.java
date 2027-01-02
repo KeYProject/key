@@ -6,6 +6,11 @@ package java.lang;
 public final class Long extends java.lang.Number implements java.lang.Comparable {
    public final static long MIN_VALUE = 0x8000000000000000L;
    public final static long MAX_VALUE = 0x7fffffffffffffffL;
+   /*
+    * Nullable: KeY derives a non-null static invariant for every non-nullable reference field,
+    * which cannot be established for this Class stub (a non-null TYPE would make every Long
+    * method contract unusable).
+    */
    public /*@ nullable @*/ final static java.lang.Class TYPE;
    public final static int SIZE = 64;
 
@@ -44,4 +49,20 @@ public final class Long extends java.lang.Number implements java.lang.Comparable
       @ assignable \strictly_nothing;
       @*/
     public byte byteValue();
+
+   /*@ public normal_behavior
+     @ ensures x < y ==> \result < 0;
+     @ ensures x == y ==> \result == 0;
+     @ ensures x > y ==> \result > 0;
+     @ assignable \strictly_nothing;
+     @*/
+   public static int compare(long x, long y);
+
+   /*@ public normal_behavior
+     @ ensures x < 0 ==> \result == -1;
+     @ ensures x == 0 ==> \result == 0;
+     @ ensures x > 0 ==> \result == 1;
+     @ assignable \strictly_nothing;
+     @*/
+   public static int signum(long x);
 }
