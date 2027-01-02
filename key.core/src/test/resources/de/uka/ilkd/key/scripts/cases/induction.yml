@@ -1,0 +1,6 @@
+name: induction
+key: |
+  \problem { ==> \forall int n; (n >= 0 -> n >= 0) }
+script: |
+  witness (\forall int n; (n >= 0 -> n >= 0)) as="n";
+  induction "n >= 0";

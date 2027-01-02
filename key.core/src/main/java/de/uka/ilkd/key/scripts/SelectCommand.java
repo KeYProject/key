@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.scripts;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.Optional;
@@ -69,24 +70,23 @@ public class SelectCommand extends AbstractCommand {
     }
 
     private static Goal getFirstSubtreeGoal(Node node, Proof proof) {
-        Goal goal;
-        if (node.leaf() && //
-                (goal = EngineState.getGoal(proof.openGoals(), node)) != null) {
-            return goal;
-        }
-
-        if (node.childrenCount() == 0) {
-            return null;
-        }
-
-        final Iterable<Node> children = (node::childrenIterator);
-        for (Node child : children) {
-            goal = getFirstSubtreeGoal(child, proof);
-            if (goal != null) {
-                return goal;
+        // depth-first search with an explicit stack: proof trees after automatic
+        // runs are far too deep for a recursive traversal (see the taclet proofs
+        // in tacletProofs/comprehensions).
+        Deque<Node> worklist = new ArrayDeque<>();
+        worklist.push(node);
+        while (!worklist.isEmpty()) {
+            Node current = worklist.pop();
+            if (current.leaf()) {
+                Goal goal = EngineState.getGoal(proof.openGoals(), current);
+                if (goal != null) {
+                    return goal;
+                }
+            }
+            for (int i = current.childrenCount() - 1; i >= 0; i--) {
+                worklist.push(current.child(i));
             }
         }
-
         return null;
     }
 
