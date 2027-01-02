@@ -1245,6 +1245,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         SLExpression rangeTo = accept(ctx.to);
         return termFactory.arrayRef(curReceiver, fullyQualifiedName, rangeFrom, rangeTo);
     }
+
     // endregion
 
     @Override
