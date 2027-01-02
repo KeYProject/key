@@ -1,0 +1,159 @@
+name: Proof statistics drift
+
+# Keeps the committed proof-statistics baseline in sync with main. This workflow
+# deliberately does not gate PRs; the PR gate stays in Tests and reads the committed
+# baseline. When a successful main run no longer matches that baseline, this workflow
+# refreshes the baseline and opens a PR for review.
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: proof-statistics-drift
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-baseline:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Check that this is the current main run
+        id: current
+        shell: bash
+        run: |
+          if [ "$(git rev-parse HEAD)" = "${{ github.event.workflow_run.head_sha }}" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale run ${{ github.event.workflow_run.id }}; main is at $(git rev-parse HEAD)."
+          fi
+
+      - name: Require the proof suites to be green
+        id: suites
+        if: steps.current.outputs.current == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          jobs=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs?per_page=100")
+          green=true
+          for suite in testRunAllFunProofs testRunAllInfProofs testRunAllWdProofs mt-proofs; do
+            conclusion=$(printf '%s' "$jobs" | jq -r --arg suite "$suite" \
+              '.jobs[] | select(.name | contains("(" + $suite + ",")) | .conclusion' | head -n1)
+            echo "$suite: ${conclusion:-not-found}"
+            if [ "$conclusion" != "success" ]; then
+              green=false
+            fi
+          done
+          echo "green=$green" >> "$GITHUB_OUTPUT"
+          if [ "$green" != "true" ]; then
+            echo "Not all proof suites were green; skipping the baseline refresh."
+          fi
+
+      - name: Set up JDK 21
+        if: steps.current.outputs.current == 'true'
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: 21
+          distribution: 'corretto'
+
+      - name: Setup Gradle
+        if: steps.current.outputs.current == 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Download statistics from the main run
+        if: >-
+          steps.current.outputs.current == 'true' &&
+          steps.suites.outputs.green == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: 'test-results-testRunAll*'
+          path: artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download multi-core statistics from the main run
+        if: >-
+          steps.current.outputs.current == 'true' &&
+          steps.suites.outputs.green == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: 'test-results-mt-proofs'
+          path: artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refresh the baseline
+        if: >-
+          steps.current.outputs.current == 'true' &&
+          steps.suites.outputs.green == 'true'
+        shell: bash
+        run: |
+          # Always update instead of only refreshing on a failing gate: the gate tolerates
+          # smaller proofs, so a baseline that is larger than main would otherwise stay stale
+          # and later hide a regression back to the old size.
+          # Separate invocations: they must not write baseline.csv concurrently.
+          ./gradlew :key.core:updateProofStatisticsBaseline \
+            -PproofStatisticsRoot="$PWD/artifacts"
+          ./gradlew :key.core:updateProofStatisticsBaselineMt2w \
+            -PproofStatisticsRoot="$PWD/artifacts"
+          ./gradlew :key.core:updateProofStatisticsBaselineMt4w \
+            -PproofStatisticsRoot="$PWD/artifacts"
+          ./gradlew :key.core.infflow:updateProofStatisticsBaseline \
+            -PproofStatisticsRoot="$PWD/artifacts"
+          ./gradlew :key.core.wd:updateProofStatisticsBaseline \
+            -PproofStatisticsRoot="$PWD/artifacts"
+
+      - name: Check whether the baseline changed
+        id: baseline
+        if: >-
+          steps.current.outputs.current == 'true' &&
+          steps.suites.outputs.green == 'true'
+        shell: bash
+        run: |
+          if git diff --quiet -- scripts/proofstatistics/baseline.csv; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The committed baseline already matches the latest main run."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the baseline PR
+        if: >-
+          steps.current.outputs.current == 'true' &&
+          steps.suites.outputs.green == 'true' &&
+          steps.baseline.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          # A PAT (not GITHUB_TOKEN) is required so CI runs on the PR without manual approval.
+          # Falls back to GITHUB_TOKEN when the optional secret is not configured.
+          token: ${{ secrets.PROOF_STATISTICS_BASELINE_TOKEN || secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automated/proof-statistics-baseline
+          delete-branch: false
+          add-paths: scripts/proofstatistics/baseline.csv
+          commit-message: "test: refresh proof-statistics baseline"
+          title: "Refresh proof-statistics baseline"
+          body: |
+            The committed proof-statistics baseline differs from the latest successful `main` run
+            ([${{ github.event.workflow_run.id }}](${{ github.event.workflow_run.html_url }})).
+
+            This PR was generated by the `Proof statistics drift` workflow. Review the baseline diff:
+            - expected: merge it so future PRs are gated against the new reference
+            - unexpected: close it and investigate the linked main run
+
+            The normal PR gate runs on this PR and compares the suites with the refreshed baseline.
