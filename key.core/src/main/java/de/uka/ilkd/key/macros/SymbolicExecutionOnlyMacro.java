@@ -166,7 +166,8 @@ public class SymbolicExecutionOnlyMacro extends StrategyProofMacro {
                 rule instanceof JmlAssertRule ||
                 rule instanceof WhileInvariantRule ||
                 rule instanceof LoopScopeInvariantRule ||
-                rule instanceof SetStatementRule)
+                rule instanceof SetStatementRule ||
+                rule instanceof GhostLabelRule)
             return true;
 
         return false;

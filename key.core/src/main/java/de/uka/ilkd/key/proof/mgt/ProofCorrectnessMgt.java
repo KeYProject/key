@@ -91,6 +91,15 @@ public final class ProofCorrectnessMgt {
         }
         final Contract originalContract = po.getContract();
 
+        final ContractOrderManager orderManager = ContractOrderManager.tryGetInstance();
+        if (orderManager != null) {
+            return switch (orderManager.mayUse(originalContract, contract)) {
+                case FORBIDDEN -> false;
+                case WITH_MEASURED_BY -> contract.hasMby();
+                case UNRESTRICTED -> true;
+            };
+        }
+
         // get initial contracts
         ImmutableSet<Contract> contractsToBeApplied = specRepos.splitContract(contract);
         assert contractsToBeApplied != null;

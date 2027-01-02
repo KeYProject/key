@@ -18,6 +18,7 @@ import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.nparser.ParsingFacade;
+import de.uka.ilkd.key.speclang.GhostLabelSpec;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.speclang.jml.translation.Context;
 import de.uka.ilkd.key.speclang.translation.SLExpression;
@@ -65,6 +66,7 @@ public class JmlIO {
     private @Nullable LocationVariable excVar;
     private @Nullable Map<LocationVariable, JTerm> atPres;
     private @Nullable Map<LocationVariable, JTerm> atBefores;
+    private @Nullable Map<String, GhostLabelSpec> ghostLabels;
 
     /**
      * Generate an empty jml i/o instance.
@@ -182,7 +184,7 @@ public class JmlIO {
         String sourceName = ctx.getStart() == null ? null
                 : ctx.getStart().getInputStream().getSourceName();
         Translator visitor = new Translator(services, specInClass, sourceName, selfVar,
-            specMathMode, paramVars, resultVar, excVar, atPres, atBefores);
+            specMathMode, paramVars, resultVar, excVar, atPres, atBefores, ghostLabels);
         Object obj = ctx.accept(visitor);
         ImmutableList<PositionedString> newWarnings = ImmutableList.fromList(visitor.getWarnings());
         warnings = warnings.prepend(newWarnings);
@@ -422,12 +424,21 @@ public class JmlIO {
     }
 
     /**
-     * Sets class type, spec math mode and selfVar.
+     * Sets the ghost label snapshots available for labeled {@code \old} expressions.
+     */
+    public JmlIO ghostLabels(@Nullable Map<String, GhostLabelSpec> ghostLabels) {
+        this.ghostLabels = ghostLabels;
+        return this;
+    }
+
+    /**
+     * Sets class type, spec math mode, selfVar and ghost labels.
      */
     public JmlIO context(Context context) {
         this.classType(context.classType());
         this.specMathMode(context.specMathMode());
         this.selfVar(context.selfVar());
+        this.ghostLabels(context.ghostLabels());
         return this;
     }
 
@@ -438,6 +449,7 @@ public class JmlIO {
         resultVariable(null);
         atBefore(null);
         atPres(null);
+        ghostLabels(null);
         classType(null);
         selfVar(null);
         this.specMathMode = null;

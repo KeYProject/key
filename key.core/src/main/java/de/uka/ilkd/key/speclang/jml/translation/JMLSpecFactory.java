@@ -17,6 +17,7 @@ import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.HeapLDT.SplitFieldName;
@@ -99,6 +100,16 @@ public class JMLSpecFactory {
         this.tb = services.getTermBuilder();
         cf = new ContractFactory(services);
         modelFields = new LinkedHashSet<>();
+    }
+
+    private Context contextFor(IProgramMethod pm) {
+        return Context.inMethod(pm, tb)
+                .withGhostLabels(services.getSpecificationRepository().getGhostLabels(pm));
+    }
+
+    private Context contextFor(IProgramMethod pm, LocationVariable selfVar) {
+        return Context.inMethodWithSelfVar(pm, selfVar)
+                .withGhostLabels(services.getSpecificationRepository().getGhostLabels(pm));
     }
 
     private static Map<LocationVariable, JTerm> createAtPres(
@@ -409,6 +420,7 @@ public class JMLSpecFactory {
             progVar.atPreVars.put(h, lv);
             progVar.atPres.put(h, tb.var(lv));
         }
+        progVar.ghostLabelVars = collectGhostLabelVars(pm);
         return progVar;
     }
 
@@ -1339,7 +1351,7 @@ public class JMLSpecFactory {
 
         ProgramVariableCollection progVars =
             createProgramVariables(pm, paramVars(pm, textualSpecCase));
-        var context = Context.inMethodWithSelfVar(pm, progVars.selfVar);
+        var context = contextFor(pm, progVars.selfVar);
         ContractClauses clauses =
             translateJMLClauses(textualSpecCase, context, progVars, originalBehavior);
         Map<LocationVariable, JTerm> posts =
@@ -1392,7 +1404,7 @@ public class JMLSpecFactory {
             // merge_params <LATTICE-TYPE>: (<TYPE> <PLACHOLDER>) -> {<JML-FORMULA>}
             // @formatter:on
             final ProgramVariableCollection progVars = createProgramVariables(method);
-            var context = Context.inMethodWithSelfVar(method, progVars.selfVar);
+            var context = contextFor(method, progVars.selfVar);
 
             // Determine the variables in "\old(...)" expressions and register
             // remembrance variables for them
@@ -1446,7 +1458,7 @@ public class JMLSpecFactory {
             AuxiliaryContract.Variables.create(block, labels, method, services);
         final ProgramVariableCollection programVariables =
             createProgramVariables(method, block, variables);
-        var context = Context.inMethodWithSelfVar(method, programVariables.selfVar);
+        var context = contextFor(method, programVariables.selfVar);
         final ContractClauses clauses =
             translateJMLClauses(specificationCase, context, programVariables, behavior);
         return new BlockContractImpl.Creator("JML " + behavior + "block contract", block, labels,
@@ -1479,7 +1491,7 @@ public class JMLSpecFactory {
             AuxiliaryContract.Variables.create(loop, labels, method, services);
         final ProgramVariableCollection programVariables =
             createProgramVariables(method, loop, variables);
-        var context = Context.inMethod(method, tb);
+        var context = contextFor(method);
         final ContractClauses clauses =
             translateJMLClauses(specificationCase, context, programVariables, behavior);
         return new LoopContractImpl.Creator("JML " + behavior + "loop contract", loop, labels,
@@ -1514,7 +1526,7 @@ public class JMLSpecFactory {
             AuxiliaryContract.Variables.create(block, labels, method, services);
         final ProgramVariableCollection programVariables =
             createProgramVariables(method, block, variables);
-        var context = Context.inMethod(method, tb);
+        var context = contextFor(method);
         final ContractClauses clauses =
             translateJMLClauses(specificationCase, context, programVariables, behavior);
         return new LoopContractImpl.Creator("JML " + behavior + "loop contract", block, labels,
@@ -1555,7 +1567,7 @@ public class JMLSpecFactory {
      */
     public void translateJmlAssertCondition(final JmlAssert jmlAssert, final IProgramMethod pm) {
         final ProgramVariableCollection pv = createProgramVariablesForStatement(jmlAssert, pm);
-        var io = new JmlIO(services).context(Context.inMethod(pm, tb))
+        var io = new JmlIO(services).context(contextFor(pm))
                 .selfVar(pv.selfVar)
                 .parameters(pv.paramVars)
                 .resultVariable(pv.resultVar)
@@ -1568,6 +1580,69 @@ public class JMLSpecFactory {
         services.getSpecificationRepository().addStatementSpec(
             jmlAssert,
             new SpecificationRepository.JmlStatementSpec(pv, terms));
+    }
+
+    /**
+     * Translates a ghost label statement by creating snapshot variables for all heaps and all
+     * parameters and local variables visible at the label, and registering the label spec.
+     *
+     * @param statement the ghost label statement
+     * @param pm the enclosing method
+     * @throws SLTranslationException if the method already contains a ghost label with this name
+     */
+    public void translateGhostLabel(final GhostLabelStatement statement, final IProgramMethod pm)
+            throws SLTranslationException {
+        final String label = statement.getLabel();
+        if (services.getSpecificationRepository().getGhostLabels(pm).containsKey(label)) {
+            throw new SLTranslationException(
+                "Duplicate ghost label \"" + label + "\" in method " + pm.getName());
+        }
+
+        Map<LocationVariable, LocationVariable> snapshots = new LinkedHashMap<>();
+        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            snapshots.put(heap, createSnapshotVariable(heap, label, pm));
+        }
+        ImmutableList<LocationVariable> parameterSnapshots = ImmutableList.nil();
+        for (LocationVariable parameter : pm.collectParameters()) {
+            LocationVariable snapshot = createSnapshotVariable(parameter, label, pm);
+            snapshots.putIfAbsent(parameter, snapshot);
+            parameterSnapshots = parameterSnapshots.append(snapshot);
+        }
+        ImmutableList<LocationVariable> locals =
+            collectLocalVariablesVisibleTo(statement, pm);
+        if (locals != null) {
+            for (LocationVariable local : locals) {
+                snapshots.putIfAbsent(local, createSnapshotVariable(local, label, pm));
+            }
+        }
+
+        services.getSpecificationRepository().addGhostLabelSpec(pm, statement,
+            new GhostLabelSpec(label, snapshots, parameterSnapshots));
+    }
+
+    private ImmutableList<LocationVariable> collectGhostLabelVars(IProgramMethod pm) {
+        LinkedHashSet<LocationVariable> result = new LinkedHashSet<>();
+        for (GhostLabelSpec spec : services.getSpecificationRepository().getGhostLabels(pm)
+                .values()) {
+            result.addAll(spec.snapshots().values());
+        }
+        ImmutableList<LocationVariable> list = ImmutableList.nil();
+        for (LocationVariable variable : result) {
+            list = list.append(variable);
+        }
+        return list;
+    }
+
+    private LocationVariable createSnapshotVariable(LocationVariable variable, String label,
+            IProgramMethod pm) {
+        String name = tb.newName(variable.name() + "_" + label + "_" + pm.getName());
+        TypeReference type = variable.getTypeReference() != null
+                ? variable.getTypeReference()
+                : new TypeRef(new KeYJavaType(variable.sort()));
+        LocationVariable snapshot =
+            new LocationVariable(new ProgramElementName(name), type, true, false);
+        services.getNamespaces().programVariables().addSafely(snapshot);
+        return snapshot;
     }
 
     public @Nullable String checkSetStatementAssignee(JTerm assignee) {
@@ -1609,7 +1684,7 @@ public class JMLSpecFactory {
             throws SLTranslationException {
         final var pv = createProgramVariablesForStatement(statement, pm);
         KeyAst.SetStatementContext setStatementContext = statement.getParserContext();
-        var io = new JmlIO(services).context(Context.inMethod(pm, tb)).selfVar(pv.selfVar)
+        var io = new JmlIO(services).context(contextFor(pm)).selfVar(pv.selfVar)
                 .parameters(pv.paramVars)
                 .resultVariable(pv.resultVar).exceptionVariable(pv.excVar).atPres(pv.atPres)
                 .atBefore(pv.atBefores);
@@ -1708,43 +1783,46 @@ public class JMLSpecFactory {
         final int statementCount = container.getStatementCount();
         for (int i = 0; i < statementCount; i++) {
             final Statement s = container.getStatementAt(i);
-            if (s instanceof For) {
-                final ImmutableList<VariableSpecification> variables =
-                    ((For) s).getVariablesInScope();
-                for (int j = 0; j < variables.size(); j++) {
-                    result =
-                        result.prepend((LocationVariable) variables.get(j).getProgramVariable());
-                }
-            }
             if (s == statement) {
                 return result;
-            } else if (s instanceof LocalVariableDeclaration) {
-                final ImmutableList<VariableSpecification> variables =
-                    ((LocalVariableDeclaration) s).getVariables();
-                for (int j = 0; j < variables.size(); j++) {
-                    result =
-                        result.prepend((LocationVariable) variables.get(j).getProgramVariable());
+            } else if (s instanceof LocalVariableDeclaration declaration) {
+                result = prependVariables(result, declaration.getVariables());
+            } else {
+                ImmutableList<LocationVariable> visibleLocalVariables = null;
+                if (s instanceof StatementContainer nested) {
+                    visibleLocalVariables =
+                        collectLocalVariablesVisibleTo(statement, nested);
+                } else if (s instanceof BranchStatement branch) {
+                    for (int j = 0; j < branch.getBranchCount(); j++) {
+                        visibleLocalVariables =
+                            collectLocalVariablesVisibleTo(statement, branch.getBranchAt(j));
+                        if (visibleLocalVariables != null) {
+                            break;
+                        }
+                    }
                 }
-            } else if (s instanceof StatementContainer) {
-                final ImmutableList<LocationVariable> visibleLocalVariables =
-                    collectLocalVariablesVisibleTo(statement, (StatementContainer) s);
                 if (visibleLocalVariables != null) {
                     result = result.prepend(visibleLocalVariables);
-                    return result;
-                }
-            } else if (s instanceof BranchStatement branch) {
-                final int branchCount = branch.getBranchCount();
-                for (int j = 0; j < branchCount; j++) {
-                    final ImmutableList<LocationVariable> visibleLocalVariables =
-                        collectLocalVariablesVisibleTo(statement, branch.getBranchAt(j));
-                    if (visibleLocalVariables != null) {
-                        result = result.prepend(visibleLocalVariables);
-                        return result;
+                    if (s instanceof For forStatement) {
+                        result = prependVariables(result, forStatement.getVariablesInScope());
+                    } else if (s instanceof EnhancedFor enhancedFor) {
+                        result = prependVariables(result,
+                            enhancedFor.getVariableDeclaration().getVariables());
                     }
+                    return result;
                 }
             }
         }
         return null;
+    }
+
+    private static ImmutableList<LocationVariable> prependVariables(
+            ImmutableList<LocationVariable> result,
+            ImmutableList<VariableSpecification> variables) {
+        for (int j = 0; j < variables.size(); j++) {
+            result = result.prepend((LocationVariable) variables.get(j).getProgramVariable());
+        }
+        return result;
     }
 
     private LoopSpecification createJMLLoopInvariant(IProgramMethod pm, LoopStatement loop,
@@ -1763,7 +1841,7 @@ public class JMLSpecFactory {
         // create variables for self, parameters, other relevant local variables
         // (disguised as parameters to the translator) and the map for
         // atPre-Functions
-        var context = Context.inMethod(pm, tb);
+        var context = contextFor(pm);
         final ImmutableList<LocationVariable> paramVars = pm.collectParameters();
         LocationVariable resultVar = tb.resultVar(pm, false);
         LocationVariable excVar = tb.excVar(pm, false); // only for information

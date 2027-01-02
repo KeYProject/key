@@ -114,8 +114,9 @@ public class ContractFactory {
             foci.originalModifiables, foci.originalFreeModifiables, foci.originalDeps,
             foci.hasRealModifiable,
             foci.hasRealFreeModifiable, foci.originalSelfVar, foci.originalParamVars,
-            foci.originalResultVar, foci.originalExcVar, foci.originalAtPreVars, foci.globalDefs,
-            foci.id, foci.toBeSaved, foci.transaction, services);
+            foci.originalResultVar, foci.originalExcVar, foci.originalAtPreVars,
+            foci.originalGhostLabelVars, foci.globalDefs, foci.id, foci.toBeSaved,
+            foci.transaction, services);
     }
 
     /**
@@ -166,8 +167,8 @@ public class ContractFactory {
             foci.originalModifiables,
             foci.originalFreeModifiables, foci.originalDeps, foci.hasRealModifiable,
             foci.hasRealFreeModifiable, foci.originalSelfVar, foci.originalParamVars,
-            foci.originalResultVar, foci.originalExcVar, foci.originalAtPreVars, foci.globalDefs,
-            foci.id, foci.toBeSaved,
+            foci.originalResultVar, foci.originalExcVar, foci.originalAtPreVars,
+            foci.originalGhostLabelVars, foci.globalDefs, foci.id, foci.toBeSaved,
             foci.originalModifiables
                     .get(services.getTypeConverter().getHeapLDT().getSavedHeap()) != null,
             services);
@@ -190,8 +191,8 @@ public class ContractFactory {
             foci.originalModifiables, foci.originalFreeModifiables, foci.originalDeps,
             foci.hasRealModifiable, foci.hasRealFreeModifiable, foci.originalSelfVar,
             foci.originalParamVars, foci.originalResultVar, foci.originalExcVar,
-            foci.originalAtPreVars, globalDefs, foci.id, foci.toBeSaved, foci.transaction,
-            services);
+            foci.originalAtPreVars, foci.originalGhostLabelVars, globalDefs, foci.id,
+            foci.toBeSaved, foci.transaction, services);
     }
 
     public DependencyContract dep(KeYJavaType containerType, IObserverFunction pm,
@@ -445,8 +446,8 @@ public class ContractFactory {
             modifiables,
             freeModifiables, accessibles, hasModifiable, hasFreeModifiable, progVars.selfVar,
             progVars.paramVars,
-            progVars.resultVar, progVars.excVar, progVars.atPreVars, null, Contract.INVALID_ID,
-            toBeSaved, transaction, services);
+            progVars.resultVar, progVars.excVar, progVars.atPreVars, progVars.ghostLabelVars,
+            null, Contract.INVALID_ID, toBeSaved, transaction, services);
     }
 
     private static JModality.JavaModalityKind combineModalityKinds(JModality.JavaModalityKind kind,
@@ -715,8 +716,8 @@ public class ContractFactory {
             mby, posts, freePosts, axioms, modifiables, freeModifiables, deps, hasModifiable,
             hasFreeModifiable,
             t.originalSelfVar, t.originalParamVars, t.originalResultVar, t.originalExcVar,
-            t.originalAtPreVars, t.globalDefs, Contract.INVALID_ID, t.toBeSaved, t.transaction,
-            services);
+            t.originalAtPreVars, t.originalGhostLabelVars, t.globalDefs, Contract.INVALID_ID,
+            t.toBeSaved, t.transaction, services);
     }
 
     /**

@@ -88,6 +88,10 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
      * The mapping of the pre-heap variables.
      */
     final Map<LocationVariable, LocationVariable> originalAtPreVars;
+    /**
+     * Ghost label snapshot variables occurring in this contract.
+     */
+    final ImmutableList<LocationVariable> originalGhostLabelVars;
     final JTerm globalDefs;
     final int id;
     final boolean transaction;
@@ -163,6 +167,27 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             LocationVariable resultVar, LocationVariable excVar,
             Map<LocationVariable, LocationVariable> atPreVars, JTerm globalDefs, int id,
             boolean toBeSaved, boolean transaction, TermServices services) {
+        this(baseName, name, kjt, pm, specifiedIn, modalityKind, pres, freePres, mby, posts,
+            freePosts, axioms, modifiables, freeModifiables, accessibles, hasRealModifiable,
+            hasRealFreeModifiable, selfVar, paramVars, resultVar, excVar, atPreVars,
+            ImmutableList.nil(), globalDefs, id, toBeSaved, transaction, services);
+    }
+
+    FunctionalOperationContractImpl(String baseName, String name, KeYJavaType kjt,
+            IProgramMethod pm, KeYJavaType specifiedIn, JModality.JavaModalityKind modalityKind,
+            Map<LocationVariable, JTerm> pres, Map<LocationVariable, JTerm> freePres,
+            JTerm mby,
+            Map<LocationVariable, JTerm> posts, Map<LocationVariable, JTerm> freePosts,
+            Map<LocationVariable, JTerm> axioms,
+            Map<LocationVariable, JTerm> modifiables, Map<LocationVariable, JTerm> freeModifiables,
+            Map<LocationVariable, JTerm> accessibles,
+            Map<LocationVariable, Boolean> hasRealModifiable,
+            Map<LocationVariable, Boolean> hasRealFreeModifiable,
+            LocationVariable selfVar, ImmutableList<LocationVariable> paramVars,
+            LocationVariable resultVar, LocationVariable excVar,
+            Map<LocationVariable, LocationVariable> atPreVars,
+            ImmutableList<LocationVariable> ghostLabelVars, JTerm globalDefs, int id,
+            boolean toBeSaved, boolean transaction, TermServices services) {
         assert !(name == null && baseName == null);
         assert kjt != null;
         assert pm != null;
@@ -212,6 +237,8 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
         this.originalResultVar = resultVar;
         this.originalExcVar = excVar;
         this.originalAtPreVars = atPreVars;
+        this.originalGhostLabelVars =
+            ghostLabelVars == null ? ImmutableList.nil() : ghostLabelVars;
         this.globalDefs = globalDefs;
         this.id = id;
         this.transaction = transaction;
@@ -246,8 +273,8 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             newPres, newFreePres, newMby, newPosts, newFreePosts, newAxioms, newModifiables,
             newFreeModifiables,
             newAccessibles, hasRealModifiable, hasRealFreeModifiable, originalSelfVar,
-            originalParamVars, originalResultVar, originalExcVar, originalAtPreVars, newGlobalDefs,
-            id, toBeSaved, transaction, services);
+            originalParamVars, originalResultVar, originalExcVar, originalAtPreVars,
+            originalGhostLabelVars, newGlobalDefs, id, toBeSaved, transaction, services);
     }
 
     // -------------------------------------------------------------------------
@@ -305,11 +332,19 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
         }
 
         if (atPreVars != null) {
-            final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-            for (LocationVariable h : heapLDT.getAllHeaps()) {
-                if (atPreVars.get(h) != null) {
-                    assertEqualSort(originalAtPreVars.get(h), atPreVars.get(h));
-                    result.put(originalAtPreVars.get(h), atPreVars.get(h));
+            for (Entry<LocationVariable, LocationVariable> entry : atPreVars.entrySet()) {
+                LocationVariable key = entry.getKey();
+                LocationVariable value = entry.getValue();
+                if (value == null) {
+                    continue;
+                }
+                LocationVariable original = originalAtPreVars.get(key);
+                if (original == null && originalGhostLabelVars.contains(key)) {
+                    original = key;
+                }
+                if (original != null) {
+                    assertEqualSort(original, value);
+                    result.put(original, value);
                 }
             }
         }
@@ -394,11 +429,19 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
         }
 
         if (atPres != null) {
-            final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-            for (LocationVariable h : heapLDT.getAllHeaps()) {
-                if (atPres.get(h) != null) {
-                    assertEqualSort(originalAtPreVars.get(h), atPres.get(h));
-                    result.put(tb.var(originalAtPreVars.get(h)), atPres.get(h));
+            for (Entry<LocationVariable, JTerm> entry : atPres.entrySet()) {
+                LocationVariable key = entry.getKey();
+                JTerm value = entry.getValue();
+                if (value == null) {
+                    continue;
+                }
+                LocationVariable original = originalAtPreVars.get(key);
+                if (original == null && originalGhostLabelVars.contains(key)) {
+                    original = key;
+                }
+                if (original != null) {
+                    assertEqualSort(original, value);
+                    result.put(tb.var(original), value);
                 }
             }
         }
@@ -454,6 +497,11 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
     @Override
     public IProgramMethod getTarget() {
         return pm;
+    }
+
+    @Override
+    public ImmutableList<LocationVariable> getGhostLabelVars() {
+        return originalGhostLabelVars;
     }
 
     @Override
@@ -1466,7 +1514,8 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             originalAxioms, originalModifiables, originalFreeModifiables, originalDeps,
             hasRealModifiable,
             hasRealFreeModifiable, originalSelfVar, originalParamVars, originalResultVar,
-            originalExcVar, originalAtPreVars, globalDefs, newId, toBeSaved, transaction, services);
+            originalExcVar, originalAtPreVars, originalGhostLabelVars, globalDefs, newId,
+            toBeSaved, transaction, services);
     }
 
     @Override
@@ -1477,8 +1526,8 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             originalFreePosts, originalAxioms, originalModifiables, originalFreeModifiables,
             originalDeps,
             hasRealModifiable, hasRealFreeModifiable, originalSelfVar, originalParamVars,
-            originalResultVar, originalExcVar, originalAtPreVars, globalDefs, id,
-            toBeSaved && newKJT.equals(kjt), transaction, services);
+            originalResultVar, originalExcVar, originalAtPreVars, originalGhostLabelVars,
+            globalDefs, id, toBeSaved && newKJT.equals(kjt), transaction, services);
     }
 
     @Override

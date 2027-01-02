@@ -20,6 +20,7 @@ import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
 import de.uka.ilkd.key.rule.RewriteTaclet;
 import de.uka.ilkd.key.rule.Taclet;
+import de.uka.ilkd.key.rule.conditions.MayUseMethodContractCondition;
 import de.uka.ilkd.key.speclang.HeapContext;
 
 import org.key_project.logic.ChoiceExpr;
@@ -437,6 +438,12 @@ public class TacletGenerator {
         return axiomSatisfiable;
     }
 
+    /**
+     * @deprecated use
+     *             {@link #generateContractAxiomTaclets(Name, JTerm, JTerm, JTerm, JTerm, JTerm, KeYJavaType, IObserverFunction, List, LocationVariable, LocationVariable, Map, ImmutableList, ImmutableSet, boolean, boolean, String, Services)}
+     *             and pass the contract name for the contract-order condition.
+     */
+    @Deprecated
     public ImmutableSet<Taclet> generateContractAxiomTaclets(Name name, JTerm originalPre,
             JTerm originalFreePre, JTerm originalPost, JTerm originalFreePost, JTerm originalMby,
             KeYJavaType kjt, IObserverFunction target, List<LocationVariable> heaps,
@@ -445,6 +452,20 @@ public class TacletGenerator {
             ImmutableList<LocationVariable> originalParamVars,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean isAppliedOnce,
             boolean satisfiabilityGuard, Services services) {
+        return generateContractAxiomTaclets(name, originalPre, originalFreePre, originalPost,
+            originalFreePost, originalMby, kjt, target, heaps, originalSelfVar,
+            originalResultVar, atPreVars, originalParamVars, toLimit, isAppliedOnce,
+            satisfiabilityGuard, null, services);
+    }
+
+    public ImmutableSet<Taclet> generateContractAxiomTaclets(Name name, JTerm originalPre,
+            JTerm originalFreePre, JTerm originalPost, JTerm originalFreePost, JTerm originalMby,
+            KeYJavaType kjt, IObserverFunction target, List<LocationVariable> heaps,
+            LocationVariable originalSelfVar, LocationVariable originalResultVar,
+            Map<LocationVariable, LocationVariable> atPreVars,
+            ImmutableList<LocationVariable> originalParamVars,
+            ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean isAppliedOnce,
+            boolean satisfiabilityGuard, String contractName, Services services) {
 
         ImmutableList<LocationVariable> pvs = ImmutableList.nil();
         ImmutableList<JOperatorSV> svs = ImmutableList.nil();
@@ -564,6 +585,11 @@ public class TacletGenerator {
                 tacletBuilder.addVarsNotFreeIn(boundSV, paramSV);
             }
             // tacletBuilder.addVarsNotFreeIn(boundSV, resultSV);
+        }
+
+        if (contractName != null) {
+            tacletBuilder
+                    .addVariableCondition(new MayUseMethodContractCondition(contractName));
         }
 
         tacletBuilder.setFind(find);
