@@ -27,6 +27,8 @@ de.uka.ilkd.key.rule.merge.MergeProcedure#CONCRETE_RULES                       #
 de.uka.ilkd.key.proof.calculus.JavaDLSequentKit#INSTANCE                       # assigned once at class-init; reads via synchronized getInstance()
 de.uka.ilkd.key.proof.init.JavaProfile#defaultInstance                         # lazy singleton; every access inside synchronized getDefaultInstance()
 de.uka.ilkd.key.proof.init.JavaProfile#defaultInstancePermissions              # lazy singleton; every access inside synchronized getDefaultInstance()
+de.uka.ilkd.key.proof.mgt.ContractOrderManager#instance                        # lazy singleton; every access inside synchronized tryGetInstance()
+de.uka.ilkd.key.proof.mgt.ContractOrderManager#loadedFile                      # guards the instance cache; every access inside synchronized tryGetInstance()
 
 # --- written only during single-threaded setup/loading, never by proof-search workers ---
 de.uka.ilkd.key.logic.sort.ArraySort#aSH                                       # mutated only via getArraySort during type modeling at load time; NOT safe for callers during proving

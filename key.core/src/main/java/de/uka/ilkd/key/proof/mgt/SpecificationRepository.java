@@ -1044,6 +1044,7 @@ public class SpecificationRepository {
                             JTerm mbyFromContract =
                                 fop.hasMby() ? fop.getMby(selfVar, paramVars, services) : null;
                             final ClassAxiom modelMethodContractAxiom = new ContractAxiom(
+                                fop,
                                 "Contract axiom for " + pm.getName() + " in " + kjt.getFullName(),
                                 pm,
                                 kjt, ModifierKind.PRIVATE, preFromContract,
