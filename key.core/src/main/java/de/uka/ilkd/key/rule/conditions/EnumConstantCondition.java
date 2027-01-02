@@ -29,8 +29,10 @@ public final class EnumConstantCondition extends VariableConditionAdapter {
     private final SchemaVariable reference;
 
     /**
-     * the static reference condition checks if a suggested instantiation for a schema variable
-     * denotes a reference to an enum constant.
+     * Creates a condition that checks whether the schema variable is instantiated with an enum
+     * constant.
+     *
+     * @param reference the schema variable whose instantiation is checked
      */
     public EnumConstantCondition(SchemaVariable reference) {
         this.reference = reference;

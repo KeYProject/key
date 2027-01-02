@@ -18,13 +18,17 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+/**
+ * Metaoperator that turns an expression or a type reference into a type reference for its type,
+ * preserving array dimensions and annotations.
+ */
 @TransformerMeta(name = "#typeof")
 public class TypeOf extends ProgramTransformer {
 
     /**
-     * creates a typeof ProgramTransformer
+     * Creates the type-of metaoperator.
      *
-     * @param pe the instance of expression contained by the meta construct
+     * @param pe the expression or type reference contained by the meta construct
      */
     public TypeOf(ProgramElement pe) {
         super("#typeof", pe);

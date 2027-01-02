@@ -25,9 +25,11 @@ public final class FinalReferenceCondition extends VariableConditionAdapter {
     private final boolean negation;
 
     /**
-     * the static reference condition checks if a suggested instantiation for a schema variable
-     * denotes a static reference. The flag negation allows to reuse this condition for ensuring non
-     * static references.
+     * Creates a condition that checks whether the schema variable is instantiated with a final
+     * field. The flag {@code negation} inverts the result.
+     *
+     * @param reference the schema variable whose instantiation is checked
+     * @param negation whether the check should be negated
      */
     public FinalReferenceCondition(SchemaVariable reference, boolean negation) {
         this.reference = reference;

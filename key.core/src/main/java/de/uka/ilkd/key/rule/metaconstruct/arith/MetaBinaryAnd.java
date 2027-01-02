@@ -10,7 +10,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for the bitwise AND of two integer literals.
+ */
 @TransformerMeta(name = "#BinaryAnd")
 public final class MetaBinaryAnd extends MetaArithBitMaskOp {
 

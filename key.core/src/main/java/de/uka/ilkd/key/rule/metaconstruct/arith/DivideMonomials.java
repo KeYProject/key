@@ -15,7 +15,8 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 
 
 /**
- * Metaoperator for computing the result of dividing one monomial by another
+ * Metaoperator for dividing the second monomial by the first one, cancelling common variable
+ * factors and dividing the coefficients.
  */
 @TransformerMeta(name = "#divideMonomials")
 public final class DivideMonomials extends AbstractTermTransformer {
