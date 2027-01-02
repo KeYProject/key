@@ -8,6 +8,8 @@ package de.uka.ilkd.key.scripts;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 import de.uka.ilkd.key.scripts.meta.Option;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Halts the script if the expected number of open and enabled goals is not met.
  * <p>
@@ -32,9 +34,10 @@ public class AssertOpenGoalsCommand extends AbstractCommand {
             throw new ScriptException("No parameter specified!");
         }
 
-        if (state().getProof().openEnabledGoals().size() != args.goals) {
+        final int expectedGoals = args.goals;
+        if (state().getProof().openEnabledGoals().size() != expectedGoals) {
             throw new ScriptException("Assertion failed: number of open goals is "
-                + state().getProof().openGoals().size() + ", but should be " + args.goals);
+                + state().getProof().openGoals().size() + ", but should be " + expectedGoals);
         }
     }
 
@@ -58,6 +61,6 @@ public class AssertOpenGoalsCommand extends AbstractCommand {
          * The number of open and enabled goals.
          */
         @Option("goals")
-        public Integer goals;
+        public @Nullable Integer goals;
     }
 }

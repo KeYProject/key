@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
@@ -23,6 +24,10 @@ import org.key_project.prover.strategy.costbased.feature.SmallerThanFeature;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class LiteralsSmallerThanFeature extends SmallerThanFeature {
 
     private final ProjectionToTerm left, right;
@@ -50,7 +55,8 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
         final Term leftTerm = left.toTerm(app, pos, goal, mState);
         final Term rightTerm = right.toTerm(app, pos, goal, mState);
 
-        return compareTerms(leftTerm, rightTerm, pos, goal);
+        return compareTerms(Objects.requireNonNull(leftTerm), Objects.requireNonNull(rightTerm),
+            pos, goal);
     }
 
     protected boolean compareTerms(Term leftTerm, Term rightTerm,
@@ -191,28 +197,35 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
     }
 
     private class MonomialIterator implements Iterator<Term> {
-        private Term polynomial;
-        private Term nextMonomial = null;
+        private @Nullable Term polynomial;
+        private @Nullable Term nextMonomial = null;
 
+        // the constructor only calls helper methods that fill its own caches; the EISOP
+        // initialization check cannot model them, so the calls are suppressed
+        @SuppressWarnings({ "method.invocation.invalid" })
         private MonomialIterator(Term polynomial) {
             this.polynomial = polynomial;
             findNextMonomial();
         }
 
         private void findNextMonomial() {
-            while (nextMonomial == null && polynomial != null) {
-                if (polynomial.op() == numbers.getAdd()) {
-                    nextMonomial = polynomial.sub(1);
-                    polynomial = polynomial.sub(0);
+            var monomial = nextMonomial;
+            var rest = polynomial;
+            while (monomial == null && rest != null) {
+                if (rest.op() == numbers.getAdd()) {
+                    monomial = rest.sub(1);
+                    rest = rest.sub(0);
                 } else {
-                    nextMonomial = polynomial;
-                    polynomial = null;
+                    monomial = rest;
+                    rest = null;
                 }
 
-                if (nextMonomial.op() == numbers.getNumberSymbol()) {
-                    nextMonomial = null;
+                if (monomial.op() == numbers.getNumberSymbol()) {
+                    monomial = null;
                 }
             }
+            nextMonomial = monomial;
+            polynomial = rest;
         }
 
         @Override
@@ -222,7 +235,8 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
 
         @Override
         public Term next() {
-            final Term res = nextMonomial;
+            // hasNext() is the protocol witness that nextMonomial is non-null.
+            final Term res = Objects.requireNonNull(nextMonomial);
             nextMonomial = null;
             findNextMonomial();
             return res;

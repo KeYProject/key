@@ -40,10 +40,12 @@ class AuxiliaryContractOrderTest {
                 .getResource("/testcase/auxiliaryContractOrder/src")).toURI());
         final KeYEnvironment<?> env = KeYEnvironment.load(source);
         try {
-            final Contract contract =
-                env.getSpecificationRepository().getContractByName(contractName);
-            return env.createProof(contract.createProofObl(env.getInitConfig())).root().sequent()
-                    .toString();
+            final Contract contract = Objects.requireNonNull(
+                env.getSpecificationRepository().getContractByName(contractName),
+                "contract " + contractName);
+            return Objects.requireNonNull(
+                env.createProof(contract.createProofObl(env.getInitConfig())).root(),
+                "proof root").sequent().toString();
         } finally {
             env.dispose();
         }

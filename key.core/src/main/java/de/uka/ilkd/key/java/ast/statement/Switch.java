@@ -14,10 +14,14 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Switch.
  */
 
+@NullMarked
 public class Switch extends BranchStatement
         implements ExpressionContainer, VariableScope, TypeScope {
 
@@ -31,28 +35,33 @@ public class Switch extends BranchStatement
      * Expression.
      */
 
-    protected final Expression expression;
+    protected final @Nullable Expression expression;
 
 
 
     /**
      * Switch.
+     * <p>
+     * Retained for source compatibility only; a real switch always has a discriminator
+     * expression. The absent branches are encoded as an empty array, and the missing
+     * expression stays {@code null} (see {@link #getExpression()}).
      */
-
     public Switch() {
-        this.branches = null;
+        this.branches = ImmutableList.asArray(new Branch[0]);
         this.expression = null;
     }
 
     /**
      * Switch.
+     * <p>
+     * Retained for source compatibility only; a real switch always has branches, so a switch
+     * built from only its discriminator encodes the absent branches as an empty array.
      *
      * @param e
      *        an expression.
      */
-
     public Switch(Expression e) {
-        this.branches = null;
+        this.branches = ImmutableList.asArray(new Branch[0]);
         this.expression = e;
     }
 
@@ -162,10 +171,12 @@ public class Switch extends BranchStatement
     /**
      * Get expression.
      *
-     * @return the expression.
+     * @return the expression, or {@code null} for the source-compatibility stubs created by
+     *         {@link Switch#Switch()} and {@link Switch#Switch(Expression)}, which have no
+     *         discriminator.
      */
 
-    public Expression getExpression() {
+    public @Nullable Expression getExpression() {
         return expression;
     }
 

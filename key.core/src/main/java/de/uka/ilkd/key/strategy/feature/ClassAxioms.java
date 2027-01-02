@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -154,7 +155,8 @@ final class ClassAxioms {
             instantiations.put(parameter, observerTerm.sub(i));
         }
         final OpReplacer replacer = new OpReplacer(instantiations, services.getTermFactory());
-        getSchematicTerms(taclet).forEach(term -> result.add(replacer.replace(term)));
+        getSchematicTerms(taclet).forEach(term -> result.add(
+            Objects.requireNonNull(replacer.replace(term), "replaced schematic term")));
     }
 
     private static List<JTerm> getSchematicTerms(FindTaclet taclet) {
@@ -248,7 +250,9 @@ final class ClassAxioms {
          *        recent first
          */
         private void collect(JTerm term, ImmutableList<Operator> path) {
-            if (term.sort() == services.getTypeConverter().getHeapLDT().targetSort()) {
+            if (term.sort() == Objects
+                    .requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT")
+                    .targetSort()) {
                 return;
             }
             final Operator op = getUnlimitedOperator(term, services);
@@ -311,7 +315,8 @@ final class ClassAxioms {
      */
     private void collectRecursiveFields(JTerm term, Map<Operator, JTerm> objects,
             Set<Operator> result) {
-        if (services.getTypeConverter().getHeapLDT().isSelectOp(term.op())
+        if (Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT")
+                .isSelectOp(term.op())
                 && term.sub(2).arity() == 0
                 && !term.sort().extendsTrans(services.getJavaInfo().objectSort())) {
             final Operator field = term.sub(2).op();

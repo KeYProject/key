@@ -8,11 +8,13 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.util.ParserExceptionTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -39,12 +41,15 @@ public class KeYParserExceptionTest extends ParserExceptionTest {
      * If this here is not null, this file name (referring to the resources
      * directory) will be loaded.
      */
-    private static final String FIX_FILE = null; // "conflict.java";
+    // FIX_FILE is deliberately null; getFiles() then scans a directory
+    private static final @Nullable String FIX_FILE = null; // "conflict.java";
 
     /// FIXME weigl: this seems to be broken and should always result into NPE.
     // I could not observe that this fails because of an NPE (MU)
     public static Stream<Arguments> getFiles() throws URISyntaxException, IOException {
-        URL fileURL = KeYParserExceptionTest.class.getResource("exceptional");
+        URL fileURL =
+            Objects.requireNonNull(KeYParserExceptionTest.class.getResource("exceptional"),
+                "the exceptional test directory must be on the classpath");
         return getFiles(FIX_FILE, fileURL, ".key");
     }
 

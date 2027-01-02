@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.translation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -25,11 +26,13 @@ import org.key_project.logic.TermCreationException;
 import org.key_project.logic.op.Function;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Resolver for attributes (i.e., fields).
  */
+@NullMarked
 public final class SLAttributeResolver extends SLExpressionResolver {
 
     public SLAttributeResolver(JavaInfo javaInfo, SLResolverManager manager,
@@ -63,7 +66,7 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         assert type.getJavaType() instanceof TypeDeclaration
                 : "type %s is primitive, lookup for %s".formatted(type, name);
         final TypeDeclaration td = (TypeDeclaration) type.getJavaType();
-        for (MemberDeclaration md : td.getMembers()) {
+        for (MemberDeclaration md : java.util.Objects.requireNonNull(td).getMembers()) {
             if (md instanceof FieldDeclaration declaration) {
                 for (FieldSpecification fs : declaration.getFieldSpecifications()) {
                     if (fs.getProgramName().equals(name)) {
@@ -135,28 +138,31 @@ public final class SLAttributeResolver extends SLExpressionResolver {
 
 
     @Override
-    protected boolean canHandleReceiver(SLExpression receiver) {
+    protected boolean canHandleReceiver(@Nullable SLExpression receiver) {
         return receiver != null;
     }
 
 
     @Override
-    protected SLExpression doResolving(SLExpression receiver, String name, SLParameters parameters)
-            throws SLTranslationException {
+    protected @Nullable SLExpression doResolving(@Nullable SLExpression receiver, String name,
+            @Nullable SLParameters parameters) throws SLTranslationException {
         if (parameters != null) {
             return null;
         }
 
+        final SLExpression recv = Objects.requireNonNull(receiver, "no receiver");
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-        final JTerm recTerm = receiver.getTerm();
+        final JTerm recTerm = recv.getTerm();
 
         // $inv and <inv_free> are special cases
         // (because they're predicates, not boolean attributes)
-        if (name.equals(PipelineConstants.IMPLICIT_OBJECT_INVARIANT) && receiver.isTerm()) {
-            return new SLExpression(services.getTermBuilder().inv(receiver.getTerm()));
+        if (name.equals(PipelineConstants.IMPLICIT_OBJECT_INVARIANT) && recv.isTerm()) {
+            return new SLExpression(services.getTermBuilder()
+                    .inv(Objects.requireNonNull(recTerm, "no receiver term")));
         }
-        if (name.equals(PipelineConstants.IMPLICIT_OBJECT_FREE_INVARIANT) && receiver.isTerm()) {
-            return new SLExpression(services.getTermBuilder().invFree(receiver.getTerm()));
+        if (name.equals(PipelineConstants.IMPLICIT_OBJECT_FREE_INVARIANT) && recv.isTerm()) {
+            return new SLExpression(services.getTermBuilder()
+                    .invFree(Objects.requireNonNull(recTerm, "no receiver term")));
         }
 
 
@@ -167,9 +173,10 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         } catch (IllegalArgumentException e) {
             // a member of the class of the receiver
             final KeYJavaType type = receiver.getType();
-            attribute = memberField(name, type);
+            attribute = memberField(name, java.util.Objects.requireNonNull(type));
             if (attribute == null) {
-                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name, type);
+                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name,
+                    java.util.Objects.requireNonNull(type));
             }
         }
 
@@ -179,14 +186,17 @@ public final class SLAttributeResolver extends SLExpressionResolver {
                     "Reference to non-static field without receiver: " + attribute.name());
             } else if (attribute instanceof ProgramConstant) {
                 return new SLExpression(services.getTermBuilder().var(attribute),
-                    attribute.getKeYJavaType());
+                    Objects.requireNonNull(attribute.getKeYJavaType(), "no attribute type"));
             } else if (attribute == javaInfo.getArrayLength()) {
-                return new SLExpression(services.getTermBuilder().dotLength(recTerm),
-                    attribute.getKeYJavaType());
+                return new SLExpression(
+                    services.getTermBuilder().dotLength(Objects.requireNonNull(recTerm,
+                        "no receiver term")),
+                    Objects.requireNonNull(attribute.getKeYJavaType(), "no attribute type"));
             } else {
                 try {
                     final Function fieldSymbol =
-                        heapLDT.getFieldSymbolForPV((LocationVariable) attribute, services);
+                        java.util.Objects.requireNonNull(heapLDT)
+                                .getFieldSymbolForPV((LocationVariable) attribute, services);
                     JTerm attributeTerm;
                     if (attribute.isModel()) {
                         List<LocationVariable> heaps =
@@ -196,7 +206,8 @@ public final class SLAttributeResolver extends SLExpressionResolver {
                             subs[j] = services.getTermBuilder().var(heaps.get(j));
                         }
                         if (!attribute.isStatic()) {
-                            subs[heaps.size()] = recTerm;
+                            subs[heaps.size()] =
+                                Objects.requireNonNull(recTerm, "no receiver term");
                         }
                         attributeTerm = services.getTermBuilder().func(fieldSymbol, subs);
                     } else if (attribute.isStatic()) {
@@ -209,12 +220,13 @@ public final class SLAttributeResolver extends SLExpressionResolver {
                         }
                     } else if (attribute.isFinal() && FinalHeapResolution.recallIsFinalEnabled()) {
                         attributeTerm = services.getTermBuilder().finalDot(attribute.sort(),
-                            recTerm, fieldSymbol);
+                            Objects.requireNonNull(recTerm, "no receiver term"), fieldSymbol);
                     } else {
-                        attributeTerm =
-                            services.getTermBuilder().dot(attribute.sort(), recTerm, fieldSymbol);
+                        attributeTerm = services.getTermBuilder().dot(attribute.sort(),
+                            Objects.requireNonNull(recTerm, "no receiver term"), fieldSymbol);
                     }
-                    return new SLExpression(attributeTerm, attribute.getKeYJavaType());
+                    return new SLExpression(attributeTerm,
+                        Objects.requireNonNull(attribute.getKeYJavaType(), "no attribute type"));
                 } catch (TermCreationException e) {
                     throw manager.excManager.createException(
                         "Wrong attribute reference \"" + name + "\": " + e.getMessage());

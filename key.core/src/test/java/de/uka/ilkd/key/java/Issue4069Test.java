@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -27,8 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class Issue4069Test {
 
-    private static final Path RESOURCES =
-        FindResources.getTestResourcesDirectory().resolve("testcase/issues/4069");
+    private static final Path RESOURCES = Objects
+            .requireNonNull(FindResources.getTestResourcesDirectory(), "test resources")
+            .resolve("testcase/issues/4069");
 
     private static KeYEnvironment<?> load(String directory) {
         try {
@@ -56,7 +58,8 @@ class Issue4069Test {
 
     private static boolean proves(KeYEnvironment<?> env, Contract contract) throws Exception {
         Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
-        env.getProofControl().startAndWaitForAutoMode(proof);
+        Objects.requireNonNull(env.getProofControl(), "proof control")
+                .startAndWaitForAutoMode(proof);
         return proof.closed();
     }
 

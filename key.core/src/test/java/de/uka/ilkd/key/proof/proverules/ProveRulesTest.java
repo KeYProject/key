@@ -66,7 +66,8 @@ public class ProveRulesTest {
                 + " but the taclet is not registered as a lemma. It can be registered as a lemma by "
                 + "adding annotation \\lemma to the declaration of the taclet.");
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(proofFile);
-        Proof proof = env.getLoadedProof();
+        Proof proof =
+            Objects.requireNonNull(env.getLoadedProof(), "the taclet proof must have been loaded");
 
         KeyAst.ProofScript script = env.getProofScript();
         if (script != null) {
@@ -85,7 +86,8 @@ public class ProveRulesTest {
         List<Path> list = new LinkedList<>();
         for (Path file : Files.walk(directory).toList()) {
             if (Files.isRegularFile(file)) {
-                String fileName = file.getFileName().toString();
+                String fileName = Objects.requireNonNull(file.getFileName(),
+                    "a regular file always has a name").toString();
                 if (fileName.startsWith("Taclet_") && fileName.endsWith(".proof")) {
                     list.add(file);
                 }
@@ -129,7 +131,8 @@ public class ProveRulesTest {
         Map<String, Path> proofFileByTacletName = new LinkedHashMap<>();
         List<Path> proofFiles = getFilesRecursive(PROOF_DIRECTORY);
         for (Path proofFile : proofFiles) {
-            String fileName = proofFile.getFileName().toString();
+            String fileName = Objects.requireNonNull(proofFile.getFileName(),
+                "a proof file always has a name").toString();
             // Remove Taclet_* beginning and *.proof ending from fileName.
             String tacletName = fileName.substring(7, fileName.length() - 6);
             proofFileByTacletName.put(tacletName, proofFile);
@@ -143,7 +146,8 @@ public class ProveRulesTest {
         return tacletNames.stream()
                 .map(tacletName -> DynamicTest.dynamicTest(tacletName,
                     () -> loadTacletProof(tacletName,
-                        tacletObjectByTacletName.get(tacletName),
+                        Objects.requireNonNull(tacletObjectByTacletName.get(tacletName),
+                            "the taclet must have been parsed"),
                         proofFileByTacletName.get(tacletName))));
     }
 

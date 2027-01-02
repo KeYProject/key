@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.feature;
 
+import java.util.Objects;
+
 import org.key_project.logic.Term;
 import org.key_project.logic.TermOrdering;
 import org.key_project.prover.proof.ProofGoal;
@@ -32,10 +34,8 @@ public class TermSmallerThanFeature extends SmallerThanFeature {
     @Override
     protected boolean filter(ITacletApp app, PosInOccurrence pos, ProofGoal<?> goal,
             MutableState mState) {
-        final Term leftTerm = left.toTerm(app, pos, goal, mState);
-        final Term rightTerm = right.toTerm(app, pos, goal, mState);
-        assert leftTerm != null && rightTerm != null
-                : "@AssumeAssertion(nullness): Term should not be null";
+        final Term leftTerm = Objects.requireNonNull(left.toTerm(app, pos, goal, mState));
+        final Term rightTerm = Objects.requireNonNull(right.toTerm(app, pos, goal, mState));
         return lessThan(leftTerm, rightTerm, pos, goal);
     }
 }

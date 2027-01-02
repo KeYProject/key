@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.feature;
 
+
 import de.uka.ilkd.key.logic.util.TermHelper;
 
 import org.key_project.logic.sort.Sort;
@@ -31,7 +32,8 @@ public class ImplicitCastNecessary extends BinaryFeature {
         int subPos = pos.getIndex();
 
         final Sort maxSort = TermHelper.getMaxSort(pos.up().subTerm(), subPos);
-        return projection.toTerm(app, pos, goal, mState).sort().extendsTrans(maxSort);
+        return java.util.Objects.requireNonNull(projection.toTerm(app, pos, goal, mState)).sort()
+                .extendsTrans(maxSort);
     }
 
     public static Feature create(ProjectionToTerm s1) {

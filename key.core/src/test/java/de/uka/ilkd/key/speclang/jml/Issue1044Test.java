@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang.jml;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -23,24 +24,32 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
  * Reproducer for issue #1044: proving the constructor of a non-static inner class causes an
  * {@link AssertionError} while executing {@code new Outer.Inner()}.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 class Issue1044Test {
 
     @Test
     @Timeout(180)
     void innerClassConstructorCanBeProved() throws Exception {
         Path problem = Path.of(
-            Issue1044Test.class.getResource("/testcase/issues/1044/problem.key").toURI());
+            Objects.requireNonNull(
+                Issue1044Test.class.getResource("/testcase/issues/1044/problem.key"),
+                "the testcase must be on the classpath").toURI());
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("InnerClasses.Innerst");
             Contract contract = env.getSpecificationRepository().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
-                            && pm.isConstructor() && pm.getContainerType().equals(type))
+                            && pm.isConstructor() && Objects.equals(pm.getContainerType(), type))
                     .findFirst().orElseThrow(
                         () -> new AssertionError("no constructor contract for Innerst"));
             ContractPO po = contract.createProofObl(env.getInitConfig());
             Proof proof = env.createProof(po);
-            assertDoesNotThrow(() -> env.getProofControl().startAndWaitForAutoMode(proof),
+            assertDoesNotThrow(
+                () -> Objects
+                        .requireNonNull(env.getProofControl(),
+                            "the environment has a proof control")
+                        .startAndWaitForAutoMode(proof),
                 "proving the inner-class constructor must not throw an AssertionError");
         }
     }

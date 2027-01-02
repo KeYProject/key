@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang.jml.pretranslation;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
 import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
@@ -34,8 +35,12 @@ class TextualJMLSpecCaseTest {
     @Test
     void copiesKeepTheParameterNames() {
         TextualJMLSpecCase specCase = specCaseWithParameter("v");
-        assertEquals(List.of("v"), specCase.copy().getParameterNames().toList());
-        assertEquals(List.of("v"), new TextualJMLSpecCase(specCase).getParameterNames().toList());
+        assertEquals(List.of("v"),
+            Objects.requireNonNull(specCase.copy().getParameterNames(), "parameter names")
+                    .toList());
+        assertEquals(List.of("v"),
+            Objects.requireNonNull(new TextualJMLSpecCase(specCase).getParameterNames(),
+                "parameter names").toList());
         assertEquals(specCase, specCase.copy());
     }
 

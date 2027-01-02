@@ -11,6 +11,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.Services;
@@ -20,6 +21,7 @@ import de.uka.ilkd.key.smt.communication.Z3Socket;
 import de.uka.ilkd.key.smt.newsmt2.ModularSMTLib2Translator;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +42,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Alicia Appelhagen
  */
+@NullMarked
 public final class SolverTypeImplementation implements SolverType {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SolverTypeImplementation.class);
@@ -139,7 +142,7 @@ public final class SolverTypeImplementation implements SolverType {
      * The versionParameter of the solver type at hand, returned by the actual program using the
      * {@link #versionParameter} cmd parameter.
      */
-    private String installedVersion;
+    private @Nullable String installedVersion;
 
     /**
      * The names of the {@link de.uka.ilkd.key.smt.newsmt2.SMTHandler}s to be used by the
@@ -204,6 +207,9 @@ public final class SolverTypeImplementation implements SolverType {
      *        class used by the solver type at hand
      * @param preamble the preamble String for the created {@link SMTTranslator}, may be null
      */
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     public SolverTypeImplementation(String name, String info, String defaultParams,
             String defaultCommand, String versionParameter, String minimumSupportedVersion,
             long defaultTimeout, String[] delimiters, Class<?> translatorClass,
@@ -230,6 +236,8 @@ public final class SolverTypeImplementation implements SolverType {
         this.solverSocket = makeSocket();
     }
 
+    // reflection accepts null arguments (the socket takes no model extractor at construction)
+    @SuppressWarnings("argument.type.incompatible")
     private AbstractSolverSocket makeSocket() {
         try {
             return (AbstractSolverSocket) solverSocketClass
@@ -244,6 +252,8 @@ public final class SolverTypeImplementation implements SolverType {
         }
     }
 
+    // reflection accepts a null preamble; the translator falls back to its default
+    @SuppressWarnings("argument.type.incompatible")
     private SMTTranslator makeTranslator() {
         try {
             return (SMTTranslator) translatorClass
@@ -290,7 +300,7 @@ public final class SolverTypeImplementation implements SolverType {
     }
 
     private static boolean checkEnvVariable(String cmd) {
-        String path = System.getenv("PATH");
+        String path = Objects.requireNonNull(System.getenv("PATH"), "no PATH variable");
         String[] paths = path.split(File.pathSeparator);
         for (String parent : paths) {
             Path parentPath = Paths.get(parent);
@@ -435,7 +445,7 @@ public final class SolverTypeImplementation implements SolverType {
     }
 
     @Override
-    public String getInstalledVersion() {
+    public @Nullable String getInstalledVersion() {
         return installedVersion;
     }
 
@@ -532,7 +542,7 @@ public final class SolverTypeImplementation implements SolverType {
         if (!matcher.find()) {
             return null;
         }
-        String[] parts = matcher.group(1).split("\\.");
+        String[] parts = Objects.requireNonNull(matcher.group(1), "version").split("\\.");
         int[] result = new int[parts.length];
         for (int i = 0; i < parts.length; i++) {
             try {
@@ -552,7 +562,7 @@ public final class SolverTypeImplementation implements SolverType {
     }
 
     @Override
-    public @NonNull AbstractSolverSocket getSocket(ModelExtractor query) {
+    public @NonNull AbstractSolverSocket getSocket(@Nullable ModelExtractor query) {
         AbstractSolverSocket socket = solverSocket.copy();
         socket.setQuery(query);
         return socket;

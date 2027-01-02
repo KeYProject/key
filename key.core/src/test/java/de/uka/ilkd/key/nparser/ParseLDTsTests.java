@@ -6,11 +6,11 @@ package de.uka.ilkd.key.nparser;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.init.JavaProfile;
 
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 public class ParseLDTsTests {
@@ -28,8 +28,8 @@ public class ParseLDTsTests {
     private void load(String resources) throws IOException {
         Services services = new Services(new JavaProfile());
         services.activateJava(null);
-        URL url = getClass().getResource(resources);
-        Assumptions.assumeTrue(url != null);
+        URL url = Objects.requireNonNull(getClass().getResource(resources),
+            "the rule file " + resources + " must be on the classpath");
         KeyIO io = new KeyIO(services);
         io.load(url).loadComplete();
     }

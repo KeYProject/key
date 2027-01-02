@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.feature;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -125,14 +126,18 @@ public final class FramedByOwnershipFeature extends BinaryFeature {
         final Contract contract = dependencyContract(app, target, focus, services);
         // The symbol of the dependency set does not depend on the heap. It is tested before
         // the step is searched for in the sequent.
-        if (contract == null
-                || !isFootprint(dependencySet(contract, target, focus, focus.sub(0), services))) {
+        if (contract == null) {
+            return false;
+        }
+        final JTerm contractDep =
+            dependencySet(contract, target, focus, focus.sub(0), services);
+        if (contractDep == null || !isFootprint(contractDep)) {
             return false;
         }
         final IBuiltInRuleApp builtInApp = (IBuiltInRuleApp) app;
-        final List<LocationVariable> heapContext =
-            builtInApp.getHeapContext() != null ? builtInApp.getHeapContext()
-                    : HeapContext.getModifiableHeaps(services, false);
+        final List<LocationVariable> appHeapContext = builtInApp.getHeapContext();
+        final List<LocationVariable> heapContext = appHeapContext != null ? appHeapContext
+                : HeapContext.getModifiableHeaps(services, false);
         final PosInOccurrence step =
             UseDependencyContractRule.chooseStep(pos, goal, heapContext, services);
         if (step == null) {
@@ -141,9 +146,9 @@ public final class FramedByOwnershipFeature extends BinaryFeature {
         final JTerm stepHeap = (JTerm) step.subTerm().sub(0);
         final Pair<JTerm, ImmutableList<PosInOccurrence>> changedLocs = UseDependencyContractRule
                 .getChangedLocsForStep(focus.sub(0), stepHeap, goal.sequent(), services);
-        return changedLocs != null && isDisjointByOwnership(changedLocs.first,
-            dependencySet(contract, target, focus, stepHeap, services), goal.sequent(), mState,
-            services);
+        final JTerm dep = dependencySet(contract, target, focus, stepHeap, services);
+        return changedLocs != null && dep != null
+                && isDisjointByOwnership(changedLocs.first, dep, goal.sequent(), mState, services);
     }
 
     /**
@@ -167,15 +172,16 @@ public final class FramedByOwnershipFeature extends BinaryFeature {
     }
 
     /** Returns the dependency set of the observer term on the given heap. */
-    private static JTerm dependencySet(Contract contract, IObserverFunction target, JTerm focus,
-            JTerm heapTerm, Services services) {
+    private static @Nullable JTerm dependencySet(Contract contract, IObserverFunction target,
+            JTerm focus, JTerm heapTerm, Services services) {
         final int firstParam = target.isStatic() ? 1 : 2;
         final @Nullable JTerm selfTerm = target.isStatic() ? null : focus.sub(1);
         ImmutableList<JTerm> paramTerms = ImmutableList.nil();
         for (int i = firstParam; i < focus.arity(); i++) {
             paramTerms = paramTerms.append(focus.sub(i));
         }
-        final LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
+        final LocationVariable heap =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT").getHeap();
         return contract.getDep(heap, false, heapTerm, selfTerm, paramTerms, null, services);
     }
 

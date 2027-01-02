@@ -15,6 +15,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 
@@ -31,6 +32,8 @@ import org.slf4j.LoggerFactory;
 /**
  * This class tests, if design principles have been hurt. Therefore, it makes use of reflection.
  */
+// The fixture is assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class DesignTests {
 
     private static final Path BINARY_PATH;
@@ -38,16 +41,38 @@ public class DesignTests {
     private static final Logger LOGGER = LoggerFactory.getLogger(DesignTests.class);
 
     static {
-        File projectRoot = IOUtil.getClassLocation(JTerm.class);
+        File projectRoot =
+            Objects.requireNonNull(IOUtil.getClassLocation(JTerm.class), "JTerm class location");
         if ("org.key_project.core".equals(projectRoot.getName())) {
             projectRoot = new File(projectRoot, "bin");
         } else if (projectRoot.isFile()) {
-            projectRoot = new File(projectRoot.getParentFile().getParentFile().getParentFile(),
-                "key.core" + File.separator + "bin");
+            File parent = Objects.requireNonNull(projectRoot.getParentFile(),
+                "a class file always has a parent directory");
+            parent = Objects.requireNonNull(parent.getParentFile(),
+                "a class file directory always has a parent directory");
+            parent = Objects.requireNonNull(parent.getParentFile(),
+                "the build directory always has a parent directory");
+            projectRoot = new File(parent, "key.core" + File.separator + "bin");
         }
 
         PROJECT_ROOT = projectRoot.toPath();
         BINARY_PATH = Paths.get(projectRoot.toString(), "de", "uka", "ilkd", "key");
+    }
+
+    /** The package name of the given class; the unnamed package yields the empty string. */
+    private static String packageNameOf(Class<?> clazz) {
+        final Package pkg = clazz.getPackage();
+        return pkg == null ? "" : pkg.getName();
+    }
+
+    /** The directory {@code levels} levels above the given file or directory. */
+    private static File parentDirectory(File file, int levels) {
+        File current = file;
+        for (int i = 0; i < levels; i++) {
+            current = Objects.requireNonNull(current.getParentFile(),
+                "a build output directory always has a parent");
+        }
+        return current;
     }
 
     private ArrayList<Class<?>> allClasses;
@@ -57,6 +82,9 @@ public class DesignTests {
     /**
      * Creates an instance used to test if design principles have been hurt.
      */
+    // JUnit initializes the collected classes in @BeforeEach; the Initialization Checker
+    // cannot see that lifecycle.
+    @SuppressWarnings("initialization.fields.uninitialized")
     public DesignTests() {
     }
 
@@ -86,7 +114,8 @@ public class DesignTests {
                 var name = relative.substring(0, index).replace(File.separatorChar, '.');
 
                 try {
-                    acc.add(JTerm.class.getClassLoader().loadClass(name));
+                    acc.add(Objects.requireNonNull(JTerm.class.getClassLoader(),
+                        "the test class loader is available").loadClass(name));
                 } catch (ClassNotFoundException cnfe) {
                     LOGGER.error("That's weird. Cannot find class {} ", name, cnfe);
                 } catch (NoClassDefFoundError ncdfe) {
@@ -144,17 +173,18 @@ public class DesignTests {
     public void testGuiSep() {
         LinkedList<Class<?>> badClasses = new LinkedList<>();
         for (Class<?> allClass : allClasses) {
+            final Package pkg =
+                Objects.requireNonNull(allClass.getPackage(), "a loaded class has a package");
             if (de.uka.ilkd.key.rule.Rule.class.isAssignableFrom(allClass)
-                    || allClass.getPackage().getName().contains("key.rule")
-                    || allClass.getPackage().getName().contains("key.logic")
-                    || allClass.getPackage().getName().contains("key.proof")
-                    || allClass.getPackage().getName()
-                            .contains("de.uka.ilkd.key.smt.counterexample")
-                    || allClass.getPackage().getName().contains("de.uka.ilkd.key.smt.testgen")
-                    || allClass.getPackage().getName().contains("key.java")
-                    || allClass.getPackage().getName().contains("key.core")
-                    || allClass.getPackage().getName().contains("key.settings")
-                    || allClass.getPackage().getName().contains("key.strategy")) {
+                    || pkg.getName().contains("key.rule")
+                    || pkg.getName().contains("key.logic")
+                    || pkg.getName().contains("key.proof")
+                    || pkg.getName().contains("de.uka.ilkd.key.smt.counterexample")
+                    || pkg.getName().contains("de.uka.ilkd.key.smt.testgen")
+                    || pkg.getName().contains("key.java")
+                    || pkg.getName().contains("key.core")
+                    || pkg.getName().contains("key.settings")
+                    || pkg.getName().contains("key.strategy")) {
 
                 // exclude KeYMediator for the moment (contains some workarounds)
                 if (allClass.getName().contains("KeYMediator")) {

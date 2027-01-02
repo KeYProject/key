@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaAstUtils;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
@@ -35,6 +36,9 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * The program transformer {@code #evaluateArguments}. It replaces a call by a block. The block
  * evaluates the prefix and the arguments of the call into new local variables. Its last
@@ -48,6 +52,7 @@ import org.key_project.util.collection.ImmutableList;
  * assigns the call to {@code lhs}.
  */
 @TransformerMeta(name = "#evaluateArguments")
+@NullMarked
 public class EvaluateArgs extends ProgramTransformer {
 
     /**
@@ -70,10 +75,11 @@ public class EvaluateArgs extends ProgramTransformer {
      * @return the new variable
      */
     public static ProgramVariable evaluate(Expression e, List<? super LocalVariableDeclaration> l,
-            Services services, ExecutionContext ec) {
+            Services services, @Nullable ExecutionContext ec) {
 
         final VariableNamer varNamer = services.getVariableNamer();
-        final TypeReference t = new TypeRef(e.getKeYJavaType(services, ec));
+        final TypeReference t = new TypeRef(Objects.requireNonNull(
+            e.getKeYJavaType(services, ec), "no KeYJavaType for expression " + e));
         final ProgramElementName name =
             VariableNamer.parseName(varNamer.getSuggestiveNameProposalForSchemaVariable(e));
         final ProgramVariable pv = KeYJavaASTFactory.localVariable(name, t);
@@ -100,7 +106,7 @@ public class EvaluateArgs extends ProgramTransformer {
 
         List<Statement> evalstat = new LinkedList<>();
 
-        final ReferencePrefix newCalled;
+        final @Nullable ReferencePrefix newCalled;
         final ReferencePrefix invocationTarget = mr.getReferencePrefix();
 
         if (invocationTarget instanceof Expression && !(invocationTarget instanceof ThisReference
@@ -124,8 +130,8 @@ public class EvaluateArgs extends ProgramTransformer {
 
         final MethodOrConstructorReference resMR;
         if (mr instanceof MethodReference) {
-            resMR = KeYJavaASTFactory.methodCall(newCalled, ((MethodReference) mr).getMethodName(),
-                newArgs);
+            resMR = new MethodReference(ImmutableList.asArray(newArgs),
+                ((MethodReference) mr).getMethodName(), newCalled);
         } else if (mr instanceof New) {
             resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),
                 newArgs);
@@ -134,8 +140,7 @@ public class EvaluateArgs extends ProgramTransformer {
         } else if (mr instanceof ThisConstructorReference) {
             resMR = KeYJavaASTFactory.thisConstructor(newArgs);
         } else {
-            assert false : "unexpected subclass of MethodOrConstructorReference";
-            resMR = null;
+            throw new AssertionError("unexpected subclass of MethodOrConstructorReference");
         }
 
         // an explicit constructor invocation this(...) or super(...) is no expression
@@ -143,7 +148,8 @@ public class EvaluateArgs extends ProgramTransformer {
             passive ? KeYJavaASTFactory.passiveExpression((Expression) resMR) : resMR;
         if (pe instanceof Assignment<?> a && JavaAstUtils.isCopyAssignment(a)) {
             res[res.length - 1] =
-                KeYJavaASTFactory.assign(a.getExpressionAt(0), (Expression) call);
+                KeYJavaASTFactory.assign(java.util.Objects.requireNonNull(a.getExpressionAt(0)),
+                    (Expression) call);
         } else {
             res[res.length - 1] = call;
         }

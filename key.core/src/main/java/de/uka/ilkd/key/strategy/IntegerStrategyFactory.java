@@ -20,8 +20,11 @@ import de.uka.ilkd.key.strategy.termgenerator.RootsGenerator;
 import org.key_project.logic.Name;
 import org.key_project.prover.strategy.IntegerStrategy;
 
+import org.jspecify.annotations.NullMarked;
+
 /// Factory for [JavaIntegerStrategy]. Additionally, handles all strategy settings
 /// relevant to integers.
+@NullMarked
 public class IntegerStrategyFactory implements StrategyFactory {
     public static final String TOOL_TIP_ARITHMETIC_BASE = """
             <html>Basic arithmetic support:\
@@ -73,7 +76,8 @@ public class IntegerStrategyFactory implements StrategyFactory {
                             ? IntegerStrategy.ArithTreatment.DEF_OPS
                             : IntegerStrategy.ArithTreatment.BASIC;
         var cfg = new IntegerStrategy.Config(tf, arith,
-            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
+            java.util.Objects.requireNonNull(
+                strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY))
                     .equals(StrategyProperties.STOPMODE_NONCLOSE),
             proof.getServices().getTypeConverter().getIntegerLDT(),
             JMonomial::create,

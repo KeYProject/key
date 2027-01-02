@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -45,6 +46,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code select} instance with a generic sort argument, which is a different operator than every
  * concrete {@code select} instance a sequent can contain.
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class QueueRuleApplicationManagerWakeKeyTest {
 
     private static KeYEnvironment<DefaultUserInterfaceControl> env;
@@ -86,7 +89,8 @@ public class QueueRuleApplicationManagerWakeKeyTest {
             }
             parkable++;
             for (Object key : keys) {
-                assertKeyInDescriptorSpace(taclet, key);
+                assertKeyInDescriptorSpace(taclet,
+                    Objects.requireNonNull(key, "a park key is never null"));
             }
         }
         // guard against silently testing nothing, for example after a rule-base loading change
@@ -102,16 +106,19 @@ public class QueueRuleApplicationManagerWakeKeyTest {
      */
     @Test
     void parametricAssumesFirstArgumentIsKeyedByItsBase() throws Exception {
-        final Taclet taclet = env.getInitConfig().lookupActiveTaclet(
-            new org.key_project.logic.Name("referencedObjectIsCreatedRight"));
-        assertNotNull(taclet, "shipped taclet referencedObjectIsCreatedRight not found");
-        final List<?> keys =
-            ParkedBases.parkKeys(NoPosTacletApp.createNoPosTacletApp(taclet));
-        assertNotNull(keys, "expected the taclet to be parkable");
+        final Taclet taclet = Objects.requireNonNull(
+            env.getInitConfig().lookupActiveTaclet(
+                new org.key_project.logic.Name("referencedObjectIsCreatedRight")),
+            "shipped taclet referencedObjectIsCreatedRight not found");
+        final List<?> keys = Objects.requireNonNull(
+            ParkedBases.parkKeys(NoPosTacletApp.createNoPosTacletApp(taclet)),
+            "expected the taclet to be parkable");
         assertEquals(1, keys.size(), "expected one precise park key");
-        final ParkedBases.WakeKey key = (ParkedBases.WakeKey) keys.get(0);
+        final ParkedBases.WakeKey key = Objects.requireNonNull(
+            (ParkedBases.WakeKey) keys.get(0), "one park key was asserted above");
         assertEquals("ARG_OP", key.kind().toString());
-        final Object datum = key.datum();
+        final Object datum = Objects.requireNonNull(key.datum(),
+            "the ARG_OP key must hold the base function as datum");
         assertTrue(datum instanceof ParametricFunctionDecl,
             "the key must hold the base function, but holds " + datum.getClass().getName());
     }

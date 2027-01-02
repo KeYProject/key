@@ -8,6 +8,7 @@ import java.util.TimerTask;
 
 import de.uka.ilkd.key.smt.SMTSolver.ReasonOfInterruption;
 
+
 /**
  * The class controls the timer that checks for a solver whether it exceeds a pre-defined timeout.
  */

@@ -6,11 +6,18 @@ package de.uka.ilkd.key.proof.io;
 
 import java.util.List;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public final class ProblemLoaderException extends Exception {
 
     private static final long serialVersionUID = 5683051720482052601L;
-    private final AbstractProblemLoader origin;
+    /**
+     * The loader that produced this exception, or {@code null} for an exception that is not tied to
+     * a loader (e.g. a standalone test exception).
+     */
+    private final @Nullable AbstractProblemLoader origin;
 
     /**
      * Several sub-problems bundled into this single exception (e.g. all rule applications that
@@ -21,13 +28,14 @@ public final class ProblemLoaderException extends Exception {
      */
     private final List<Throwable> subExceptions;
 
-    public ProblemLoaderException(AbstractProblemLoader origin, String msg, Throwable cause) {
+    public ProblemLoaderException(@Nullable AbstractProblemLoader origin, String msg,
+            Throwable cause) {
         super(msg, cause);
         this.origin = origin;
         this.subExceptions = List.of();
     }
 
-    public ProblemLoaderException(AbstractProblemLoader origin, String msg) {
+    public ProblemLoaderException(@Nullable AbstractProblemLoader origin, String msg) {
         super(msg);
         this.origin = origin;
         this.subExceptions = List.of();
@@ -39,18 +47,18 @@ public final class ProblemLoaderException extends Exception {
      * sub-exception is kept as the {@link #getCause() cause}, and the full list is available via
      * {@link #getSubExceptions()}.
      *
-     * @param origin the loader that produced the problems
+     * @param origin the loader that produced the problems, or {@code null} if unknown
      * @param msg a summary message
      * @param subExceptions the individual problems (must not be empty)
      */
-    public ProblemLoaderException(AbstractProblemLoader origin, String msg,
+    public ProblemLoaderException(@Nullable AbstractProblemLoader origin, String msg,
             List<Throwable> subExceptions) {
         super(msg, subExceptions.isEmpty() ? null : subExceptions.get(0));
         this.origin = origin;
         this.subExceptions = List.copyOf(subExceptions);
     }
 
-    public AbstractProblemLoader getOrigin() {
+    public @Nullable AbstractProblemLoader getOrigin() {
         return origin;
     }
 

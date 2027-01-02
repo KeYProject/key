@@ -27,6 +27,7 @@ import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 import org.key_project.util.collection.ImmutableList;
 
+
 /**
  * Try to rewrite a monomial (term) <code>source</code> so that it becomes a multiple of another
  * monomial <code>target</code>, using the integer equations of the antecedent. The output of the
@@ -62,8 +63,10 @@ public class MultiplesModEquationsGenerator implements TermGenerator {
             MutableState mState) {
         final Services services = (Services) goal.proof().getServices();
 
-        final Monomial sourceM = JMonomial.create(source.toTerm(app, pos, goal, mState), services);
-        final Monomial targetM = JMonomial.create(target.toTerm(app, pos, goal, mState), services);
+        final Monomial sourceM = JMonomial.create(
+            java.util.Objects.requireNonNull(source.toTerm(app, pos, goal, mState)), services);
+        final Monomial targetM = JMonomial.create(
+            java.util.Objects.requireNonNull(target.toTerm(app, pos, goal, mState)), services);
 
         if (targetM.divides(sourceM)) {
             return toIterator(JMonomial.toTerm(targetM.reduce(sourceM), services));

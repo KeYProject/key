@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 import org.key_project.util.java.IOUtil;
 
@@ -16,7 +17,6 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.google.common.truth.Truth;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -27,10 +27,11 @@ import static org.junit.jupiter.api.Assertions.fail;
 class TextblockTransformerTest {
     @Test
     void transform() throws IOException {
-        final InputStream expected = getClass().getResourceAsStream("Textblock.expected.java");
-        final InputStream input = getClass().getResourceAsStream("Textblock.java");
-        assertNotNull(input);
-        assertNotNull(expected);
+        final InputStream expected = Objects.requireNonNull(
+            getClass().getResourceAsStream("Textblock.expected.java"),
+            "the expected output must be a resource");
+        final InputStream input = Objects.requireNonNull(
+            getClass().getResourceAsStream("Textblock.java"), "the input must be a resource");
 
         JavaParser parser = new JavaParser();
         parser.getParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.RAW);

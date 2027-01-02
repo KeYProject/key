@@ -9,6 +9,7 @@ import de.uka.ilkd.key.proof.Goal;
 import org.key_project.prover.engine.GoalChooser;
 import org.key_project.prover.engine.GoalChooserFactory;
 
+
 /**
  * creates the default goal chooser used in KeY
  */

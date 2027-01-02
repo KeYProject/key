@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
@@ -34,7 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class Issue1120Test {
 
     private static Path testcase(String resource) throws Exception {
-        Path p = Paths.get(Issue1120Test.class.getResource("/" + resource).toURI());
+        Path p = Paths.get(Objects.requireNonNull(Issue1120Test.class.getResource("/" + resource),
+            "the testcase must be on the classpath").toURI());
         assertThat(Files.exists(p)).as("missing testcase: %s", p).isTrue();
         return p;
     }

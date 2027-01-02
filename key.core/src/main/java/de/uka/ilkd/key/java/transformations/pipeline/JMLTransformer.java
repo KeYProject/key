@@ -48,7 +48,7 @@ import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.google.common.base.Strings;
 import org.antlr.v4.runtime.ParserRuleContext;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,6 +91,7 @@ import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.*;
 /// @author bubel
 /// @author pfeifer
 /// @author ulbrich
+@NullMarked
 @SuppressWarnings("OptionalGetWithoutIsPresent")
 public final class JMLTransformer extends JavaTransformerAbstract {
     public static final EnumSet<JMLModifier> JAVA_MODS =
@@ -152,7 +153,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @return the newly created FieldDeclaration
      * @throws SLTranslationException
      */
-    private @NonNull FieldDeclaration transformClassFieldDecl(TextualJMLFieldDecl decl,
+    private FieldDeclaration transformClassFieldDecl(TextualJMLFieldDecl decl,
             TypeDeclaration<?> td) throws SLTranslationException {
         NodeList<Modifier> modifiers = new NodeList<>();
         for (JMLModifier m : decl.getModifiers()) {
@@ -200,7 +201,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      *        local variable declarations!)
      * @return the newly created statement
      */
-    private @NonNull Statement transformVariableDecl(TextualJMLFieldDecl decl) {
+    private Statement transformVariableDecl(TextualJMLFieldDecl decl) {
         NodeList<Modifier> modifiers = new NodeList<>();
         for (JMLModifier m : decl.getModifiers()) {
             if (m.equals(JMLModifier.MODEL)) {
@@ -349,7 +350,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @return the new method declaration
      * @throws SLTranslationException
      */
-    private @NonNull MethodDeclaration transformMethodDecl(TextualJMLMethodDecl decl,
+    private MethodDeclaration transformMethodDecl(TextualJMLMethodDecl decl,
             @Nullable TextualJMLModifierList jmlModifiers)
             throws SLTranslationException {
         // prepend Java modifiers
@@ -428,7 +429,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      *        {@link #KEY_SOURCE_FILE} was read from that file instead
      * @throws SLTranslationException
      */
-    private void transformClassLevelComments(TypeDeclaration<?> td, URI fileName)
+    private void transformClassLevelComments(TypeDeclaration<?> td, @Nullable URI fileName)
             throws SLTranslationException {
         List<CompilationUnitMerger.ImplicitMemberJml> implicitMemberJml =
             CompilationUnitMerger.attachPendingJml(td);
@@ -484,7 +485,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @param fileName the file that the type declaration was read from
      */
     private void transformJmlComments(TypeDeclaration<?> td, List<BodyDeclaration<?>> members,
-            URI fileName) throws SLTranslationException {
+            @Nullable URI fileName) throws SLTranslationException {
         ArrayList<TextualJMLSpecCase> specCases = new ArrayList<>();
         TextualJMLModifierList jmlModifiers = null;
         // the JML comment of jmlModifiers
@@ -724,11 +725,12 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @return the file under {@link #KEY_SOURCE_FILE} if the member carries one, otherwise
      *         {@code fileName}
      */
-    private static URI sourceFile(BodyDeclaration<?> member, URI fileName) {
+    private static @Nullable URI sourceFile(BodyDeclaration<?> member,
+            @Nullable URI fileName) {
         return member.containsData(KEY_SOURCE_FILE) ? member.getData(KEY_SOURCE_FILE) : fileName;
     }
 
-    private void transformMethodLevelCommentsAt(BlockStmt blockStmt, URI fileName)
+    private void transformMethodLevelCommentsAt(BlockStmt blockStmt, @Nullable URI fileName)
             throws SLTranslationException {
         PreParser io = TransformationPipelineServices.getPreParser();
         var stmts = new ArrayList<>(blockStmt.getStatements());
@@ -766,8 +768,9 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 if (is.thenStmt().isBlockStmt()) {
                     transformMethodLevelCommentsAt(is.thenStmt().asBlockStmt(), fileName);
                 }
-                if (is.elseStmt() != null && is.elseStmt().isBlockStmt()) {
-                    transformMethodLevelCommentsAt(is.elseStmt().asBlockStmt(), fileName);
+                var elseStmt = is.elseStmt();
+                if (elseStmt != null && elseStmt.isBlockStmt()) {
+                    transformMethodLevelCommentsAt(elseStmt.asBlockStmt(), fileName);
                 }
             } else if (stmt instanceof NodeWithBody<?> b && b.getBody().isBlockStmt()) {
                 transformMethodLevelCommentsAt(b.getBody().asBlockStmt(), fileName);
@@ -901,7 +904,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
     }
 
     @Override
-    public void apply(@NonNull CompilationUnit cu) {
+    public void apply(CompilationUnit cu) {
         // abort if JML is disabled
         if (!ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
             return;

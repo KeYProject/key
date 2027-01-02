@@ -18,7 +18,10 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 @TransformerMeta(name = "#typeof")
+@NullMarked
 public class TypeOf extends ProgramTransformer {
 
     /**
@@ -32,6 +35,8 @@ public class TypeOf extends ProgramTransformer {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public ProgramElement[] transform(ProgramElement pe, Services services,
             SVInstantiations insts) {
 

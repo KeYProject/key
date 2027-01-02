@@ -16,11 +16,14 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Formal parameters require a VariableSpecificationList of {@code size() <= 1} ({@code size() == 0}
  * for abstract
  * methods) without initializer (for Java).
  */
+@NullMarked
 public class ParameterDeclaration extends VariableDeclaration {
 
 
@@ -40,6 +43,11 @@ public class ParameterDeclaration extends VariableDeclaration {
     /**
      * Parameter declaration.
      */
+    // The parameterless constructor deliberately leaves the varSpec field unset (null): it
+    // builds an "empty" parameter stub whose consumers all fail on it (getVariableSpecification
+    // throws on the stub). Every non-default constructor requires a variable specification, so
+    // the @NonNull field contract is intentionally not met only here.
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public ParameterDeclaration() {
         this.varSpec = null;
         this.varArgParameter = false;
@@ -108,7 +116,8 @@ public class ParameterDeclaration extends VariableDeclaration {
         super(children, parentIsInterfaceDeclaration);
         this.varSpec =
             ImmutableList
-                    .asArray(children.get(VariableSpecification.class));
+                    .asArray(java.util.Objects
+                            .requireNonNull(children.get(VariableSpecification.class)));
         this.varArgParameter = parameterIsVarArg;
     }
 

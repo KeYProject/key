@@ -21,6 +21,8 @@ import org.key_project.prover.strategy.costbased.TopRuleAppCost;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 
 /**
  * Checks whether the focus of the ruleApp is contained in one of the formulas added by information
@@ -29,6 +31,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author christoph
  */
+@NullMarked
 public class FocusIsSubFormulaOfInfFlowContractAppFeature implements Feature {
 
     public static final Feature INSTANCE = new FocusIsSubFormulaOfInfFlowContractAppFeature();

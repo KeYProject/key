@@ -7,6 +7,7 @@ package de.uka.ilkd.key.settings;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.nparser.ParsingFacade;
 
@@ -50,8 +51,8 @@ class SettingsTest {
         assertEquals("this is a multi\n        linestring\n        string",
             config.getString("mlstring"));
         assertEquals(List.of("a", "b", "c"), config.getStringList("stringlist"));
-        var s = config.getTable("subconfig");
-        assertNotNull(s);
+        var s = Objects.requireNonNull(config.getTable("subconfig"));
+
         assertEquals("A", s.getString("a"));
         assertEquals("B", s.getString("b"));
         assertEquals("C", s.getString("c"));

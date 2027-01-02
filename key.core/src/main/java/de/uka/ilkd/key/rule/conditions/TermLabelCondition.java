@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.conditions;
 
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.label.TermLabel;
 import de.uka.ilkd.key.logic.op.TermLabelSV;
@@ -15,12 +16,16 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This variable condition checks if an instantiation for term labels contains a specific term
  * label.
  *
  * @author Michael Kirsten
  */
+@NullMarked
 public class TermLabelCondition extends VariableConditionAdapter {
 
     private final TermLabelSV l;
@@ -34,11 +39,12 @@ public class TermLabelCondition extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
         assert instMap.getInstantiation(l) instanceof ImmutableList<?>;
         ImmutableList<?> tInsts = (ImmutableList<?>) instMap.getInstantiation(l);
-        boolean hasLabel = hasLabel(tInsts, ln);
+        boolean hasLabel = hasLabel(java.util.Objects.requireNonNull(tInsts), ln);
         return negated != hasLabel;
     }
 
@@ -49,6 +55,8 @@ public class TermLabelCondition extends VariableConditionAdapter {
      * @param name name of the label specified in this condition
      * @return true if label matches, false if not
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     static boolean hasLabel(ImmutableList<?> labels, Name name) {
         boolean found = false;
         for (Object o : labels) {

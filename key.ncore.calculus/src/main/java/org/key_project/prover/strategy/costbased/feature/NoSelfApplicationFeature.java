@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.feature;
 
+import java.util.Objects;
+
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.ITacletApp;
 import org.key_project.prover.rules.instantiation.AssumesFormulaInstantiation;
@@ -38,7 +40,7 @@ public class NoSelfApplicationFeature extends BinaryTacletAppFeature {
                 : "NoSelfApplicationFeature: Need to know the equation the taclet is used with";
 
         boolean noSelfApplication = true;
-        for (var assumesInstantiation : assumesInstantiations) {
+        for (var assumesInstantiation : Objects.requireNonNull(assumesInstantiations)) {
             noSelfApplication =
                 noSelfApplication
                         && assumesInstantiation.getSequentFormula() != pos.sequentFormula();

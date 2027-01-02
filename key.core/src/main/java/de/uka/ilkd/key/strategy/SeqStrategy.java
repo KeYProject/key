@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.strategy;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.logic.op.Equality;
 import de.uka.ilkd.key.proof.Goal;
@@ -43,6 +45,9 @@ public class SeqStrategy extends JavaAbstractFeatureStrategy implements Componen
     private final boolean stopAtFirstNonCloseableGoal;
     private final FormulaTermFeatures ff;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid", "method.invocation.invalid" })
     public SeqStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
         final TypeConverter types = getServices().getTypeConverter();
@@ -52,7 +57,8 @@ public class SeqStrategy extends JavaAbstractFeatureStrategy implements Componen
         setupCostDispatcher(costComputationDispatcher);
         setupApprovalDispatcher(approvalDispatcher);
         stopAtFirstNonCloseableGoal =
-            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
+            Objects.requireNonNull(strategyProperties.getProperty(
+                StrategyProperties.STOPMODE_OPTIONS_KEY), "no stop mode strategy property")
                     .equals(StrategyProperties.STOPMODE_NONCLOSE);
     }
 

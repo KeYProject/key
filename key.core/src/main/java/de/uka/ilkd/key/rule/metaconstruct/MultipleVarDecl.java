@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -19,11 +20,14 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Replaces a declaration of multiple variables by two variable declarations where the first one
  * declares a single variable and the second one the remaining variables.
  */
 @TransformerMeta(name = "#resolveMultipleVarDecl")
+@NullMarked
 public class MultipleVarDecl extends ProgramTransformer {
 
     public MultipleVarDecl(SchemaVariable sv) {
@@ -46,9 +50,11 @@ public class MultipleVarDecl extends ProgramTransformer {
 
         if (pe instanceof LocalVariableDeclaration) {
             LocalVariableDeclaration newVarDecl =
-                KeYJavaASTFactory.declare(modifiers, tref, headVar);
+                KeYJavaASTFactory.declare(modifiers, java.util.Objects.requireNonNull(tref),
+                    headVar);
             LocalVariableDeclaration newVarDeclList =
-                KeYJavaASTFactory.declare(modifiers, tref, tailVars);
+                KeYJavaASTFactory.declare(modifiers, java.util.Objects.requireNonNull(tref),
+                    tailVars);
             return new ProgramElement[] { KeYJavaASTFactory.block(newVarDecl, newVarDeclList) };
         }
         throw new RuntimeException(

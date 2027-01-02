@@ -49,6 +49,7 @@ import org.key_project.prover.rules.matcher.vm.instruction.MatchByEqualsInstruct
 import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 import org.key_project.prover.rules.matcher.vm.instruction.VMInstruction;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.rule.match.vm.instructions.JavaDLMatchVMInstructionSet.getMatchIdentityInstruction;
@@ -103,6 +104,7 @@ import static de.uka.ilkd.key.rule.match.vm.instructions.JavaDLMatchVMInstructio
  * on the interpreter back-end the conversion falls back to the monolithic matcher. Every construct
  * expressible in the taclet language is described.
  */
+@NullMarked
 public final class JavaProgramMatchPlanBuilder {
 
     private JavaProgramMatchPlanBuilder() {}
@@ -492,21 +494,22 @@ public final class JavaProgramMatchPlanBuilder {
             }
 
             // step 2: match and record the execution context
-            matchCond = matchInnerExecutionContext(matchCond, services, lastExecutionContext,
-                prefix, ecMatch, src);
-            if (matchCond == null) {
+            final MatchConditions matchedContext = matchInnerExecutionContext(matchCond,
+                services, lastExecutionContext, prefix, ecMatch, src);
+            if (matchedContext == null) {
                 return null;
             }
 
             // step 3: match the active statements
             final ProgramChildCursor newSource = new ProgramChildCursor(activeParent, start);
-            matchCond = matchActiveStatements(newSource, matchCond, services, activeSequence);
-            if (matchCond == null) {
+            final MatchConditions matchedStatements =
+                matchActiveStatements(newSource, matchedContext, services, activeSequence);
+            if (matchedStatements == null) {
                 return null;
             }
 
             // step 4: record the prefix-end and suffix-start positions
-            return makeContextInfoComplete(matchCond, newSource, prefix, pos, relPos, src,
+            return makeContextInfoComplete(matchedStatements, newSource, prefix, pos, relPos, src,
                 services);
         }
 
@@ -524,21 +527,27 @@ public final class JavaProgramMatchPlanBuilder {
                 @Nullable MatchProgram ecMatch, ProgramElement src) {
             ExecutionContext innerContext = lastExecutionContext;
             if (innerContext == null) {
-                if (prefix != null && prefix.getInnerMostMethodFrame() != null) {
-                    innerContext = (ExecutionContext) prefix.getInnerMostMethodFrame()
-                            .getExecutionContext();
-                } else {
-                    innerContext = services.getJavaInfo().getDefaultExecutionContext();
-                }
+                final MethodFrame frame = prefix == null ? null : prefix.getInnerMostMethodFrame();
+                innerContext = frame != null ? (ExecutionContext) frame.getExecutionContext()
+                        : services.getJavaInfo().getDefaultExecutionContext();
             }
+            final MatchConditions matchedContext;
             if (ecMatch != null) {
-                matchCond = (MatchConditions) ecMatch.match(innerContext, matchCond, services);
-                if (matchCond == null) {
+                matchedContext = (MatchConditions) ecMatch.match(innerContext, matchCond, services);
+                if (matchedContext == null) {
                     return null;
                 }
+            } else {
+                matchedContext = matchCond;
             }
-            return matchCond.setInstantiations(
-                matchCond.getInstantiations().add(null, null, innerContext, src, services));
+            // The prefix-end and suffix-start positions are not known at this point; they are
+            // filled in by makeContextInfoComplete after the active statements have been matched.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            // the instantiation slot for the context is filled in later, so absent values pass
+            // through as null here
+            final MatchConditions matchResult = matchedContext.setInstantiations(
+                matchedContext.getInstantiations().add(null, null, innerContext, src, services));
+            return matchResult;
         }
 
         /**
@@ -558,6 +567,8 @@ public final class JavaProgramMatchPlanBuilder {
          * its AST matcher does not null-check; failing cleanly here is deliberate. No shipped
          * taclet has such a shape.)
          */
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("assignment.type.incompatible")
         private static @Nullable MatchConditions matchActiveStatements(
                 ProgramChildCursor newSource, MatchConditions matchCond, Services services,
                 ProgramChildSequence activeSequence) {

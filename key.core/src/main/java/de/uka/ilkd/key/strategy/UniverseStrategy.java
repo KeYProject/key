@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.NamespaceSet;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
@@ -48,6 +50,10 @@ public class UniverseStrategy extends AbstractFeatureStrategy<Goal>
     /// handle them.
     private final @Nullable Feature dependencyContractF;
 
+    // the constructor calls helpers that configure the strategy fields; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "NullAway", "initialization.method.invocation.invalid",
+        "method.invocation.invalid" })
     public UniverseStrategy(Proof proof, StrategyProperties strategyProperties) {
         this.proof = proof;
         setupCostComputationF(costComputationDispatcher);
@@ -164,9 +170,7 @@ public class UniverseStrategy extends AbstractFeatureStrategy<Goal>
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();
         final RuleSet h = ns.lookup(new Name(p_name));
 
-        assert h != null : "Did not find the rule set " + p_name;
-
-        return h;
+        return Objects.requireNonNull(h, "Did not find the rule set " + p_name);
     }
 
     @Override

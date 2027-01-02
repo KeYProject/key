@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.rule.executor.javadl.SuccTacletExecutor;
 
@@ -20,14 +22,17 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
-import org.jspecify.annotations.NonNull;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+
 
 /**
  * A SuccTaclet represents a taclet whose find part has to match a top level formula in the
  * succedent of the sequent.
  */
-@SuppressWarnings({ "unchecked", "rawtypes" }) // inherits the deliberately raw getExecutor(), see
-                                               // Taclet
+@SuppressWarnings({ "override.receiver.invalid", "rawtypes", "unchecked" }) // inherits the
+                                                                            // deliberately raw
+                                                                            // getExecutor(), see
+// Taclet
 public class SuccTaclet extends FindTaclet {
     /**
      * creates a {@link Taclet} (old name Schematic Theory Specific Rule) with the given parameters
@@ -57,10 +62,12 @@ public class SuccTaclet extends FindTaclet {
 
     @Override
     public JTerm find() {
-        return (JTerm) ((Sequent) find).succedent().getFirst().formula();
+        return (JTerm) ((Sequent) Objects.requireNonNull(find, "succ taclet has no find part"))
+                .succedent().getFirst().formula();
     }
 
     @Override
+    @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
         executor = new SuccTacletExecutor(this);
     }
@@ -71,14 +78,16 @@ public class SuccTaclet extends FindTaclet {
     }
 
     @Override
-    public @NonNull SuccTaclet setName(@NonNull String s) {
+    public SuccTaclet setName(String s) {
         final TacletApplPart applPart =
-            new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
-                varsNotFreeIn(),
+            new TacletApplPart(assumesSequent(),
+                Objects.requireNonNull(applicationRestriction(),
+                    "succ taclets require an application restriction"),
+                varsNew(), varsNotFreeIn(),
                 varsNewDependingOn(), getVariableConditions());
         final TacletAttributes attrs = new TacletAttributes(displayName(), trigger);
         return new SuccTaclet(new Name(s), applPart, goalTemplates(), getRuleSets(), attrs,
-            (Sequent) find,
+            Objects.requireNonNull((Sequent) find, "succ taclet has no find part"),
             prefixMap, choices, tacletAnnotations);
     }
 }

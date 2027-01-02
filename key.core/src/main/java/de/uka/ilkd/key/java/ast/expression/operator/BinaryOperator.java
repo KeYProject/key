@@ -24,6 +24,10 @@ import de.uka.ilkd.key.rule.MatchConditions;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public final class BinaryOperator extends Operator
         implements ProgramElementWithKind<BinaryOperatorKind> {
     private final BinaryOperatorKind kind;
@@ -67,15 +71,17 @@ public final class BinaryOperator extends Operator
         return INFIX;
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         final TypeConverter tc = javaServ.getTypeConverter();
         if (kind.isBoolean()) {
             return javaServ.getTypeConverter().getBooleanType();
         }
 
         try {
-            return tc.getPromotedType(tc.getKeYJavaType((Expression) getChildAt(0), ec),
-                tc.getKeYJavaType((Expression) getChildAt(1), ec));
+            return tc.getPromotedType(
+                tc.getKeYJavaType((Expression) getChildAt(0), java.util.Objects.requireNonNull(ec)),
+                tc.getKeYJavaType((Expression) getChildAt(1),
+                    java.util.Objects.requireNonNull(ec)));
         } catch (Exception e) {
             throw new RuntimeException("Type promotion failed (see below). Operator was " + this,
                 e);
@@ -83,7 +89,7 @@ public final class BinaryOperator extends Operator
     }
 
     @Override
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
+    public @Nullable MatchConditions match(SourceData source, @Nullable MatchConditions matchCond) {
         final ProgramElement src = source.getSource();
         if (src instanceof BinaryOperator other) {
             if (this.kind.equals(other.getKind())) {
@@ -99,7 +105,7 @@ public final class BinaryOperator extends Operator
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (!(o instanceof BinaryOperator b))
             return false;
         if (!super.equals(o))

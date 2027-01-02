@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * spec-public value field, a usable valueOf factory and a nullable TYPE field.
  * These are the primitives the autoboxing transformation desugars to.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 class AutoboxingWrapperModelTest {
 
     private static Configuration proofSettings;

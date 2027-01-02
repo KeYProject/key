@@ -27,6 +27,10 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 interface VariablePool {
     LogicVariable getInstantiationOfLogicVar(Sort instantiation, LogicVariable lv);
 
@@ -34,14 +38,17 @@ interface VariablePool {
 }
 
 
+@NullMarked
 public class AssumptionGenerator implements TacletTranslator, VariablePool {
     protected final Map<String, LogicVariable> usedVariables = new LinkedHashMap<>();
 
     protected final Collection<TranslationListener> listener = new LinkedList<>();
 
-    protected TacletConditions conditions;
+    protected @Nullable TacletConditions conditions;
     private final Services services;
 
+    // the translator receives this generator during construction; it only stores the reference
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     private final GenericTranslator genericTranslator = new GenericTranslator(this);
 
     public AssumptionGenerator(Services services) {
@@ -49,7 +56,7 @@ public class AssumptionGenerator implements TacletTranslator, VariablePool {
 
     }
 
-    public TacletFormula translate(Taclet t, ImmutableSet<Sort> sorts, int maxGeneric)
+    public TacletFormula translate(Taclet t, @Nullable ImmutableSet<Sort> sorts, int maxGeneric)
             throws IllegalTacletException {
 
         // determine the variable conditions.
@@ -79,8 +86,8 @@ public class AssumptionGenerator implements TacletTranslator, VariablePool {
         // step: translate the generics sorts.
         result = new LinkedList<>();
         for (JTerm te : result2) {
-            result.addAll(
-                genericTranslator.translate(te, sorts, t, conditions, services, maxGeneric));
+            result.addAll(genericTranslator.translate(te, sorts, t,
+                Objects.requireNonNull(conditions), services, maxGeneric));
         }
 
         return new AssumptionFormula(t, result, "", conditions);
@@ -108,7 +115,8 @@ public class AssumptionGenerator implements TacletTranslator, VariablePool {
 
         }
 
-        term = services.getTermFactory().createTerm(term.op(), subTerms, variables, null);
+        term = services.getTermFactory().createTerm(term.op(), subTerms, variables,
+            ImmutableList.asArray());
 
         term = changeTerm(term);
 

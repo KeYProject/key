@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java.loader;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
@@ -54,7 +55,8 @@ class CompilationUnitMergerTest {
             assertThrows(BuildingExceptions.class,
                 () -> CompilationUnitMerger.merge(units, List.of()));
 
-        assertThat(exception.getMessage()).contains("Duplicate class 'A'").contains("A.java")
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("Duplicate class 'A'").contains("A.java")
                 .contains("A2.java");
     }
 
@@ -82,7 +84,8 @@ class CompilationUnitMergerTest {
     void otherTypeInAJmlFileOfAJavaTypeIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class X { }", "class X { } class Extra { }"));
-        assertThat(exception.getMessage()).contains("Type 'Extra'")
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("Type 'Extra'")
                 .contains("has no Java declaration");
     }
 
@@ -97,7 +100,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> CompilationUnitMerger.merge(source, classPath));
 
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains(
                     Paths.get("src", "A.jml") + "' specifies type 'A', which is declared in '")
                 .contains(Paths.get("lib", "A.java") + "'");
@@ -114,7 +117,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> CompilationUnitMerger.merge(source, classPath));
 
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains(
                     Paths.get("specs", "A.jml") + "' specifies type 'A', which is declared in '")
                 .contains(Paths.get("src", "A.java") + "'");
@@ -156,7 +159,8 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> CompilationUnitMerger.merge(units, List.of()));
 
-        assertThat(exception.getMessage()).contains("does not declare the public type 'U'");
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("does not declare the public type 'U'");
     }
 
     @Test
@@ -433,7 +437,7 @@ class CompilationUnitMergerTest {
     void jmlFieldWithDifferentTypeIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class T { public int x; }", "class T { public long x; }"));
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains("Java declares 'public int x', the .jml file declares 'public long x'");
     }
 
@@ -449,14 +453,16 @@ class CompilationUnitMergerTest {
     void jmlFieldWithInitializerIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class F { int x; }", "class F { int x = 5; }"));
-        assertThat(exception.getMessage()).contains("field x has an initializer");
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("field x has an initializer");
     }
 
     @Test
     void jmlMethodWithBodyIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class P { int m() { return 1; } }", "class P { int m() { return 2; } }"));
-        assertThat(exception.getMessage()).contains("method m() has a body");
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("method m() has a body");
     }
 
     @Test
@@ -476,7 +482,7 @@ class CompilationUnitMergerTest {
         // it
         BuildingExceptions implied = assertThrows(BuildingExceptions.class,
             () -> merge("interface I { int m(); }", "interface I { public abstract int m(); }"));
-        assertThat(implied.getMessage()).contains(
+        assertThat(Objects.requireNonNull(implied.getMessage(), "message")).contains(
             "Java declares 'int m()', the .jml file declares 'public abstract int m()'");
     }
 
@@ -484,7 +490,7 @@ class CompilationUnitMergerTest {
     void interfaceMethodWithOtherModifiersIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("interface I { int m(); }", "interface I { static int m(); }"));
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains("Java declares 'int m()', the .jml file declares 'static int m()'");
     }
 
@@ -492,7 +498,7 @@ class CompilationUnitMergerTest {
     void jmlDeclarationOfAnotherKindOfTypeIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class K { }", "interface K { }"));
-        assertThat(exception.getMessage()).contains(
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message")).contains(
             "Java declares 'class K extends java.lang.Object', the .jml file declares 'interface K'");
     }
 
@@ -508,16 +514,16 @@ class CompilationUnitMergerTest {
     void jmlDeclarationWithOtherSupertypesIsRejected() {
         BuildingExceptions superclass = assertThrows(BuildingExceptions.class,
             () -> merge("class A extends Number { }", "class A { }"));
-        assertThat(superclass.getMessage()).contains(
+        assertThat(Objects.requireNonNull(superclass.getMessage(), "message")).contains(
             "Java declares 'class A extends java.lang.Number', the .jml file declares 'class A extends java.lang.Object'");
         BuildingExceptions superinterfaces = assertThrows(BuildingExceptions.class,
             () -> merge("interface I extends Runnable { }", "interface I { }"));
-        assertThat(superinterfaces.getMessage()).contains(
+        assertThat(Objects.requireNonNull(superinterfaces.getMessage(), "message")).contains(
             "Java declares 'interface I extends java.lang.Runnable', the .jml file declares 'interface I'");
         BuildingExceptions nested = assertThrows(BuildingExceptions.class,
             () -> merge("class O { static class N implements Runnable { } }",
                 "class O { static class N { } }"));
-        assertThat(nested.getMessage()).contains(
+        assertThat(Objects.requireNonNull(nested.getMessage(), "message")).contains(
             "Java declares 'static class N extends java.lang.Object implements java.lang.Runnable', the .jml file declares 'static class N extends java.lang.Object'");
     }
 
@@ -529,14 +535,14 @@ class CompilationUnitMergerTest {
         BuildingExceptions other = assertThrows(BuildingExceptions.class,
             () -> merge("sealed class S permits A, B { }" + subclasses,
                 "sealed class S permits A { }" + subclasses));
-        assertThat(other.getMessage()).contains(
+        assertThat(Objects.requireNonNull(other.getMessage(), "message")).contains(
             "Java declares 'sealed class S extends java.lang.Object permits A, B', the .jml file declares 'sealed class S extends java.lang.Object permits A'");
         // JLS 9.1.4: without a permits clause, the permitted subclasses are those of the
         // compilation unit
         BuildingExceptions omitted = assertThrows(BuildingExceptions.class,
             () -> merge("sealed interface I permits A { } final class A implements I { }",
                 "sealed interface I { } final class A implements I { }"));
-        assertThat(omitted.getMessage()).contains(
+        assertThat(Objects.requireNonNull(omitted.getMessage(), "message")).contains(
             "Java declares 'sealed interface I permits A', the .jml file declares 'sealed interface I'");
     }
 
@@ -566,14 +572,15 @@ class CompilationUnitMergerTest {
         merge("enum E { A, B }", "enum E { A, B }");
         BuildingExceptions other = assertThrows(BuildingExceptions.class,
             () -> merge("enum E { A, B }", "enum E { A, C }"));
-        assertThat(other.getMessage()).contains("The JML declaration of enum constant C")
+        assertThat(Objects.requireNonNull(other.getMessage(), "message"))
+                .contains("The JML declaration of enum constant C")
                 .contains("has no corresponding Java declaration");
         // JLS 8.9.2: a constructor of an enum class without access modifier is private
         merge("enum E { A; E() { } }", "enum E { A; private E(); }");
         // JLS 8.9.1: the arguments of an enum constant implement it
         BuildingExceptions arguments = assertThrows(BuildingExceptions.class,
             () -> merge("enum E { A(1); E(int i) { } }", "enum E { A(1); E(int i); }"));
-        assertThat(arguments.getMessage()).contains(
+        assertThat(Objects.requireNonNull(arguments.getMessage(), "message")).contains(
             "The JML declaration of enum constant A has arguments. A .jml file does not implement a Java declaration.");
     }
 
@@ -581,10 +588,12 @@ class CompilationUnitMergerTest {
     void memberDeclaredTwiceInAJmlFileIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class D { int m() { return 1; } }", "class D { int m(); int m(); }"));
-        assertThat(exception.getMessage()).contains("X.jml' declares method m() twice.");
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("X.jml' declares method m() twice.");
         BuildingExceptions field = assertThrows(BuildingExceptions.class,
             () -> merge("class D { int a, b; }", "class D { int b; int a, b; }"));
-        assertThat(field.getMessage()).contains("X.jml' declares field b twice.");
+        assertThat(Objects.requireNonNull(field.getMessage(), "message"))
+                .contains("X.jml' declares field b twice.");
     }
 
     @Test
@@ -596,7 +605,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions statements = assertThrows(BuildingExceptions.class,
             () -> merge("record R(int x) { public R { } }",
                 "record R(int x) { public R { x = 5; } }"));
-        assertThat(statements.getMessage()).contains(
+        assertThat(Objects.requireNonNull(statements.getMessage(), "message")).contains(
             "The JML declaration of constructor R(int) has statements in its body. A .jml file does not implement a Java declaration.");
     }
 
@@ -613,15 +622,17 @@ class CompilationUnitMergerTest {
         BuildingExceptions fewer = assertThrows(BuildingExceptions.class,
             () -> merge("class F { private int a, b; }",
                 "class F { private /*@ spec_public @*/ int a; private int b; }"));
-        assertThat(fewer.getMessage()).contains("The .jml file declares the fields a in one field"
-            + " declaration with JML modifiers, the .java file declares a, b in one field"
-            + " declaration.");
+        assertThat(Objects.requireNonNull(fewer.getMessage(), "message"))
+                .contains("The .jml file declares the fields a in one field"
+                    + " declaration with JML modifiers, the .java file declares a, b in one field"
+                    + " declaration.");
         BuildingExceptions more = assertThrows(BuildingExceptions.class,
             () -> merge("class F { private int a; private int b; }",
                 "class F { private /*@ spec_public @*/ int a, b; }"));
-        assertThat(more.getMessage()).contains("The .jml file declares the fields a, b in one"
-            + " field declaration with JML modifiers, the .java file declares a in one field"
-            + " declaration.");
+        assertThat(Objects.requireNonNull(more.getMessage(), "message")).contains(
+            "The .jml file declares the fields a, b in one"
+                + " field declaration with JML modifiers, the .java file declares a in one field"
+                + " declaration.");
     }
 
     @Test
@@ -629,7 +640,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class I { static int f; static { f = 1; } }",
                 "class I { static int f; static { } }"));
-        assertThat(exception.getMessage()).contains(
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message")).contains(
             "The JML declaration of type I has a static initializer. A JML redeclaration of a Java class has no initializers (JML RM §17.2).");
     }
 
@@ -644,7 +655,7 @@ class CompilationUnitMergerTest {
     void jmlDeclarationOfATypeWithOtherJavaModifiersIsRejected() {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("public class P { }", "class P { }"));
-        assertThat(exception.getMessage()).contains(
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message")).contains(
             "Java declares 'public class P extends java.lang.Object', the .jml file declares 'class P extends java.lang.Object'");
     }
 
@@ -688,7 +699,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class S { @SuppressWarnings(\"x\") int m() { return 1; } }",
                 "class S { @SuppressWarnings(\"y\") int m(); }"));
-        assertThat(exception.getMessage()).contains(
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message")).contains(
             "Java declares '@java.lang.SuppressWarnings(value=\"x\") int m()', the .jml file declares '@java.lang.SuppressWarnings(value=\"y\") int m()'");
     }
 
@@ -714,7 +725,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class V { " + annotation + " int m(int @R ... xs) { return 1; } }",
                 "class V { " + annotation + " int m(int [] xs); }"));
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains(
                     "Java declares 'int m([[[]], [@V.R]] int[])', the .jml file declares 'int m(int[])'");
     }
@@ -728,7 +739,7 @@ class CompilationUnitMergerTest {
                           @ ensures \\result == 1; @*/
                         public static int m();
                     }"""));
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains(
                     "Java declares 'public int m()', the .jml file declares 'public static int m()'");
     }
@@ -738,7 +749,7 @@ class CompilationUnitMergerTest {
         BuildingExceptions exception = assertThrows(BuildingExceptions.class,
             () -> merge("class S { @Deprecated public int m() { return 1; } }",
                 "class S { public int m(); }"));
-        assertThat(exception.getMessage())
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
                 .contains(
                     "Java declares '@java.lang.Deprecated public int m()', the .jml file declares 'public int m()'");
     }
@@ -757,7 +768,8 @@ class CompilationUnitMergerTest {
                           @ ensures \\result == 22; @*/
                         int getC();
                     }"""));
-        assertThat(exception.getMessage()).contains("more than one JML specification file")
+        assertThat(Objects.requireNonNull(exception.getMessage(), "message"))
+                .contains("more than one JML specification file")
                 .contains("X.jml").contains("X1.jml");
     }
 

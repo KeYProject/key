@@ -5,6 +5,8 @@
 package org.key_project.prover.strategy.costbased.feature;
 
 
+import java.util.Objects;
+
 import org.key_project.ldt.IIntLdt;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.Operator;
@@ -44,8 +46,7 @@ public class FindRightishFeature implements Feature {
         final PIOPathIterator it = pos.iterator();
 
         while (it.next() != -1) {
-            final Term subTerm = it.getSubTerm();
-            assert subTerm != null : "@AssumeAssertion(nullness): subterm should not be null";
+            final Term subTerm = Objects.requireNonNull(it.getSubTerm());
             final var op = subTerm.op();
             final int index = it.getChild();
             if (index == 0 && op == add || index == 1 && op == equals) {

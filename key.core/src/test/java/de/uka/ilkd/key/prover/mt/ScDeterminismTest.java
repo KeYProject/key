@@ -6,6 +6,7 @@ package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -22,7 +23,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -43,6 +43,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @Tag("slow") // ~1.5 min of proving: runs in the testMt2w CI job (see build.gradle), not in the
              // default unit suite
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ScDeterminismTest {
 
     /**
@@ -95,8 +98,8 @@ public class ScDeterminismTest {
         // order the tests run in.
         MtSwitch.assertSingleThreaded();
 
-        final Path examples = FindResources.getExampleDirectory();
-        Assumptions.assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         final Path keyFile = examples.resolve(relPath);
         Assumptions.assumeTrue(Files.exists(keyFile), () -> "missing example: " + keyFile);
 
@@ -115,8 +118,8 @@ public class ScDeterminismTest {
     private static ProofFingerprint prove(Path keyFile) throws Exception {
         final KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         try {
-            final Proof proof = env.getLoadedProof();
-            assertNotNull(proof, () -> "no proof loaded for " + keyFile);
+            final Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                () -> "no proof loaded for " + keyFile);
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();

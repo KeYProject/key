@@ -7,6 +7,7 @@ package org.key_project.prover.strategy.costbased.feature.findprefix;
 import org.key_project.prover.sequent.PosInOccurrence;
 
 
+
 /// Checks, whether the position in occurrence is top level.
 ///
 /// @author christoph

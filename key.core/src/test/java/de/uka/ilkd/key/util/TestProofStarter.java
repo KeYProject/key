@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -65,8 +66,8 @@ public class TestProofStarter {
             Path file =
                 HelperClassForTests.TESTCASE_DIRECTORY.resolve("proofStarter/CC/project.key");
             env = KeYEnvironment.load(file, null, null, null);
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                "the proof file must yield a loaded proof");
             ProofStarter ps = new ProofStarter(false);
             ps.init(proof);
             HelperClassForTests.setOneStepSimplificationEnabled(proof, oneStepSimplification);

@@ -14,6 +14,8 @@ import org.key_project.logic.Term;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 
+import org.jspecify.annotations.Nullable;
+
 public class NodeData {
 
     final Map<String, RuleData> ruleName2RuleData = new HashMap<>();
@@ -21,7 +23,7 @@ public class NodeData {
     final int proofTreeDepth;
     final int astDepth;
 
-    private static int getDepth(Node node) {
+    private static int getDepth(@Nullable Node node) {
         int depth = -1;
         while (node != null) {
             node = node.parent();

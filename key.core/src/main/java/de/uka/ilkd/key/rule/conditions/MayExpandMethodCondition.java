@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.conditions;
 
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -25,6 +26,9 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * ensures that the given instantiation for the schemavariable denotes a method whose body may be
@@ -42,6 +46,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author Mattias Ulbrich, 2019
  */
+@NullMarked
 public final class MayExpandMethodCondition extends VariableConditionAdapter {
 
     /**
@@ -67,7 +72,7 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
     /**
      * Schema variable used as first argument: The receiver of the call may be null (if class local)
      */
-    private final SchemaVariable receiver;
+    private final @Nullable SchemaVariable receiver;
 
     /**
      * Schema variable used as 2nd argument: The method name
@@ -87,7 +92,7 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
      * @param args non-null program schema var for the arguments of the call
      * @param negation {@code true} iff the condition is to be negated
      */
-    public MayExpandMethodCondition(SchemaVariable receiver, SchemaVariable methname,
+    public MayExpandMethodCondition(@Nullable SchemaVariable receiver, SchemaVariable methname,
             SchemaVariable args, boolean negation) {
         this.negation = negation;
         this.receiver = receiver;
@@ -112,16 +117,19 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
 
     @SuppressWarnings("unchecked")
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement subst, SVInstantiations svInst,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
+            SVInstantiations svInst,
             Services services) {
-        Map<String, String> tacletOptions =
-            services.getProof().getSettings().getChoiceSettings().getDefaultChoices();
+        Map<String, String> tacletOptions = Objects.requireNonNull(services.getProof(),
+            "no proof available for method expansion")
+                .getSettings().getChoiceSettings().getDefaultChoices();
 
         if (tacletOptions.getOrDefault(TACLET_OPTION_KEY, "").equals(RELAXED_VALUE)) {
             return !negation;
         }
 
-        ExecutionContext ec = svInst.getContextInstantiation().activeStatementContext();
+        ExecutionContext ec = Objects.requireNonNull(svInst.getContextInstantiation(),
+            "no context instantiation").activeStatementContext();
         ReferencePrefix rp = null;
         if (receiver != null) {
             rp = svInst.getInstantiation(receiver);
@@ -130,9 +138,10 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
         MethodName mn = svInst.getInstantiation(methname);
 
         ImmutableList<Expression> ar =
-            toExpArray(svInst.getInstantiation(args));
+            toExpArray(java.util.Objects.requireNonNull(svInst.getInstantiation(args)));
         if (var == args) {
-            ar = toExpArray((ImmutableList<? extends ProgramElement>) subst);
+            ar = toExpArray(
+                java.util.Objects.requireNonNull((ImmutableList<? extends ProgramElement>) subst));
         }
 
         if (mn == null) {
@@ -149,7 +158,9 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             // no receiver: the innermost enclosing class that has the method as a member
             prefixType = mr.determineStaticPrefixType(services, ec);
         } else {
-            prefixType = services.getTypeConverter().getKeYJavaType((Expression) rp, ec);
+            prefixType = services.getTypeConverter().getKeYJavaType(
+                Objects.requireNonNull((Expression) rp, "no receiver to determine the prefix type"),
+                java.util.Objects.requireNonNull(ec));
         }
 
         if (ec != null) {
@@ -158,8 +169,11 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             // must be declared in the static context.
         } else {
             // no execution context
-            method =
-                mr.method(services, prefixType, mr.getMethodSignature(services, ec), prefixType);
+            // MethodReference#getMethodSignature tolerates a null execution context (used for
+            // the argument types); the parameter is still declared @NonNull there.
+            @SuppressWarnings("NullAway")
+            ImmutableList<KeYJavaType> signature = mr.getMethodSignature(services, ec);
+            method = mr.method(services, prefixType, signature, prefixType);
         }
 
         if (method == null) {
@@ -181,11 +195,13 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             return true;
         }
 
-        Type type = method.getContainerType().getJavaType();
+        Type type = Objects.requireNonNull(method.getContainerType(),
+            "no container type of " + method).getJavaType();
         assert type instanceof ClassType
                 : "Calling a method on sth that does not have a class type";
 
-        ClassType classType = (ClassType) type;
+        final ClassType classType = (ClassType) Objects.requireNonNull(type,
+            "no java type of " + method);
 
         return classType.isFinal();
     }

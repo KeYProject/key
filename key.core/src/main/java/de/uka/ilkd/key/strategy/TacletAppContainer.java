@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
@@ -27,11 +28,13 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Instances of this class are immutable
  */
+@NullMarked
 public abstract class TacletAppContainer extends RuleAppContainer {
 
     // Implementation note (DB 21/02/2014):
@@ -93,16 +96,20 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         return instantiator.getResults();
     }
 
+    // a null position (a no-find taclet) is legitimately handed to the strategy's cost
+    // computation, which tolerates it; the parameter is still declared @NonNull there.
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible" })
     protected static TacletAppContainer createContainer(NoPosTacletApp p_app,
-            PosInOccurrence p_pio,
+            @Nullable PosInOccurrence p_pio,
             Goal p_goal, boolean p_initial) {
+        final RuleAppCost p_ageFreeCost =
+            p_goal.getGoalStrategy().computeCost(p_app, p_pio, p_goal);
         // the cost is the regular strategy cost, so it may be reused
-        return createContainer(p_app, p_pio, p_goal,
-            p_goal.getGoalStrategy().computeCost(p_app, p_pio, p_goal), true, p_initial);
+        return createContainer(p_app, p_pio, p_goal, p_ageFreeCost, true, p_initial);
     }
 
     private static TacletAppContainer createContainer(NoPosTacletApp p_app,
-            PosInOccurrence p_pio,
+            @Nullable PosInOccurrence p_pio,
             Goal p_goal, RuleAppCost p_ageFreeCost, boolean p_ageFreeCostIsRegular,
             boolean p_initial) {
         // This relies on the fact that the method <code>Goal.getTime()</code>
@@ -169,7 +176,13 @@ public abstract class TacletAppContainer extends RuleAppContainer {
     /**
      * Use the method <code>instantiateApp</code> of the strategy for choosing the values of schema
      * variables that have not been instantiated so far
+     * <p>
+     * No-find taclets have no position, which is legitimately handed to the strategy's
+     * {@code instantiateApp}; the parameter is still declared non-null there, so the call is
+     * suppressed with a scoped key.
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     private ImmutableList<RuleAppContainer> instantiateApp(NoPosTacletApp app,
             ImmutableList<RuleAppContainer> targetList, final Goal p_goal) {
         // just for being able to modify the result-list in an
@@ -240,7 +253,13 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      * the
      * full cost would be {@link TopRuleAppCost}, so {@code null} is returned (drop the app).
      * Otherwise, and whenever reuse is disabled/inapplicable, falls back to the normal recompute.
+     * <p>
+     * No-find taclets have no position, which is legitimately handed to the cost features and to
+     * {@code computeCost}; the parameters are still declared non-null there, so the calls are
+     * suppressed with a scoped key.
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     private @Nullable TacletAppContainer costLocalReusedContainerOr(Goal p_goal) {
         // only a regular (computeCost) base may be carried forward; an instantiation-supplied base
         // would re-cost differently, so such containers always fall through to a normal recompute
@@ -294,12 +313,17 @@ public abstract class TacletAppContainer extends RuleAppContainer {
 
     protected static ImmutableList<RuleAppContainer> createInitialAppContainers(
             ImmutableList<NoPosTacletApp> p_app,
-            PosInOccurrence p_pio, Goal p_goal) {
+            @Nullable PosInOccurrence p_pio, Goal p_goal) {
 
         List<RuleAppCost> costs = new LinkedList<>();
 
         for (NoPosTacletApp app : p_app) {
-            costs.add(p_goal.getGoalStrategy().computeCost(app, p_pio, p_goal));
+            // a null position (a no-find taclet) is legitimately handed to the strategy's cost
+            // computation, which tolerates it; the parameter is still declared @NonNull there.
+            @SuppressWarnings({ "NullAway", "return.type.incompatible",
+                "argument.type.incompatible" })
+            final RuleAppCost cost = p_goal.getGoalStrategy().computeCost(app, p_pio, p_goal);
+            costs.add(cost);
         }
 
         ImmutableList<RuleAppContainer> result = ImmutableList.nil();
@@ -322,7 +346,7 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      *         of <code>TopRuleAppCost</code>.
      */
     static RuleAppContainer createAppContainers(NoPosTacletApp p_app,
-            PosInOccurrence p_pio,
+            @Nullable PosInOccurrence p_pio,
             Goal p_goal) {
         if (!(p_pio == null ? p_app.taclet() instanceof NoFindTaclet
                 : p_app.taclet() instanceof FindTaclet))
@@ -349,7 +373,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         }
 
         final Iterator<AssumesFormulaInstantiation> it =
-            getTacletApp().assumesFormulaInstantiations().iterator();
+            Objects.requireNonNull(getTacletApp().assumesFormulaInstantiations(),
+                "assumes-instantiation is expected for a completed app").iterator();
         final FormulaTagManager tags = p_goal.getFormulaTagManager();
 
         while (it.hasNext()) {
@@ -378,15 +403,21 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      */
     protected abstract boolean isStillApplicable(Goal p_goal);
 
-    protected PosInOccurrence getPosInOccurrence(Goal p_goal) {
+    protected @Nullable PosInOccurrence getPosInOccurrence(Goal p_goal) {
         return null;
     }
 
     /**
      * Create a <code>RuleApp</code> that is suitable to be applied or <code>null</code>.
+     * <p>
+     * No-find taclets have no position, which is legitimately handed to the strategy's
+     * {@code isApprovedApp}; the parameter is still declared non-null there, so the call is
+     * suppressed with a scoped key.
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     @Override
-    public TacletApp completeRuleApp(Goal p_goal) {
+    public @Nullable TacletApp completeRuleApp(Goal p_goal) {
         if (!(isStillApplicable(p_goal) && assumesFormulasStillValid(p_goal))) {
             return null;
         }

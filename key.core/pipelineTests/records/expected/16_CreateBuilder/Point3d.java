@@ -33,11 +33,11 @@ final class Point3d extends Record {
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     Point3d(int x, int y, int z) {
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:245
         this.x = x;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:245
         this.y = y;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:245
         this.z = z;
     }
 
@@ -91,11 +91,11 @@ final class Point3d extends Record {
 
     void $init(int x, int y, int z) {
         super.$init();
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:245
         this.x = x;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:245
         this.y = y;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:245
         this.z = z;
     }
 
@@ -106,35 +106,35 @@ final class Point3d extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:203
+                    //Created by ClassInitializeMethodBuilder.java:207
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:227
+                //Created by ClassInitializeMethodBuilder.java:233
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:178
+                }//Created by ClassInitializeMethodBuilder.java:180
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:140
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:141
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:140
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:141
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:233
+                //Created by ClassInitializeMethodBuilder.java:239
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:235
+                //Created by ClassInitializeMethodBuilder.java:241
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:237
+                //Created by ClassInitializeMethodBuilder.java:243
                 @($classInitialized) = true;
             }
         }
@@ -142,26 +142,26 @@ final class Point3d extends Record {
 
     protected void $prepare() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.x = 0;
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.y = 0;
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.z = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.x = 0;
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.y = 0;
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.z = 0;
     }
 
     public Point3d $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;

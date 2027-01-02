@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.match.vm;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.parser.ParserException;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.rule.FindTaclet;
 import de.uka.ilkd.key.rule.MatchConditions;
@@ -17,6 +20,7 @@ import org.key_project.logic.Name;
 import org.key_project.prover.rules.instantiation.MatchResultInfo;
 import org.key_project.prover.rules.matcher.vm.MatchProgram;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link #compiledBoundVariableMatching() bound variables} (quantifiers / renaming), which the
  * compiler handles cursor-free.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class CompiledMatchProgramTest {
 
     private static final MatchResultInfo EMPTY = MatchConditions.EMPTY_MATCHCONDITIONS;
@@ -52,17 +59,20 @@ public class CompiledMatchProgramTest {
         final ProofAggregate pa = HelperClassForTests.parse(
             HelperClassForTests.TESTCASE_DIRECTORY.resolve("tacletmatch")
                     .resolve("tacletMatch1.key"));
-        services = pa.getFirstProof().getServices();
-        propositional = findTaclet(pa, "taclet_match_rule_1");
-        function = findTaclet(pa, "taclet_match_rule_2");
-        binder = findTaclet(pa, "taclet_match_rule_3");
+        final Proof proof =
+            Objects.requireNonNull(pa.getFirstProof(), "the archive has the test proof");
+        services = proof.getServices();
+        propositional = findTaclet(proof, "taclet_match_rule_1");
+        function = findTaclet(proof, "taclet_match_rule_2");
+        binder = findTaclet(proof, "taclet_match_rule_3");
     }
 
-    private static FindTaclet findTaclet(ProofAggregate pa, String name) {
-        final Taclet t =
-            pa.getFirstProof().getInitConfig().lookupActiveTaclet(new Name(name));
+    private static FindTaclet findTaclet(Proof proof, String name) {
+        final Taclet t = Objects
+                .requireNonNull(proof.getInitConfig(), "the proof has an init config")
+                .lookupActiveTaclet(new Name(name));
         assertTrue(t instanceof FindTaclet, name + " must be a find taclet");
-        return (FindTaclet) t;
+        return (FindTaclet) Objects.requireNonNull(t, name + " must be a find taclet");
     }
 
     /** compiles the find expression; the taclets here are all within the framework's coverage. */
@@ -72,7 +82,8 @@ public class CompiledMatchProgramTest {
         return p;
     }
 
-    private MatchResultInfo match(MatchProgram p, String term) throws ParserException {
+    // returns null if the term does not match
+    private @Nullable MatchResultInfo match(MatchProgram p, String term) throws ParserException {
         return p.match(services.getTermBuilder().parseTerm(term), EMPTY, services);
     }
 
@@ -81,14 +92,19 @@ public class CompiledMatchProgramTest {
         final MatchProgram p = compile(propositional);
 
         final JTerm toMatch = services.getTermBuilder().parseTerm("A & B");
-        final MatchResultInfo mc = p.match(toMatch, EMPTY, services);
-        assertNotNull(mc, "compiled matcher should match A & B");
-        assertSame(toMatch.sub(0), mc.getInstantiations().lookupValue(new Name("phi")));
-        assertSame(toMatch.sub(1), mc.getInstantiations().lookupValue(new Name("psi")));
+        final MatchResultInfo mc = Objects.requireNonNull(p.match(toMatch, EMPTY, services),
+            "compiled matcher should match A & B");
+        assertSame(toMatch.sub(0),
+            Objects.requireNonNull(mc.getInstantiations().lookupValue(new Name("phi")),
+                "phi is instantiated"));
+        assertSame(toMatch.sub(1),
+            Objects.requireNonNull(mc.getInstantiations().lookupValue(new Name("psi")),
+                "psi is instantiated"));
 
         for (String matching : new String[] { "(!A | (A<->B)) & B", "A & (B & A)",
             "(\\forall int x; x>=0) & A" }) {
-            assertNotNull(match(p, matching), "compiled matcher should match " + matching);
+            Objects.requireNonNull(match(p, matching),
+                "compiled matcher should match " + matching);
         }
         // failure cases
         for (String nonMatching : new String[] { "A | (B & A)", "A",
@@ -102,7 +118,8 @@ public class CompiledMatchProgramTest {
         final MatchProgram p = compile(function);
 
         for (String matching : new String[] { "f(1, 1, 2)", "f(c, c, d)" }) {
-            assertNotNull(match(p, matching), "compiled matcher should match " + matching);
+            Objects.requireNonNull(match(p, matching),
+                "compiled matcher should match " + matching);
         }
         // failure cases: wrong shape / different head symbol / repeated-SV mismatch
         for (String nonMatching : new String[] { "f(1,2,1)", "g(1,1,2)", "h(1,1)", "c",
@@ -115,7 +132,7 @@ public class CompiledMatchProgramTest {
     public void compiledBoundVariableMatching() throws ParserException {
         final MatchProgram p = compile(binder);
 
-        assertNotNull(match(p, "\\forall int x; x + 1 > 0"),
+        Objects.requireNonNull(match(p, "\\forall int x; x + 1 > 0"),
             "compiled matcher should match the bound-variable pattern");
         // failure case: the body shape differs (1 + x rather than x + 1)
         assertNull(match(p, "\\forall int x; 1 + x > 0"),

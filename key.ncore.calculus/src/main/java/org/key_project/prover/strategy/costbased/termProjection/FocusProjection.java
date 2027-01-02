@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.termProjection;
 
+import java.util.Objects;
+
 import org.key_project.logic.Term;
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.RuleApp;
@@ -11,12 +13,15 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.WeakStableCost;
 
+import org.jspecify.annotations.NullMarked;
+
 /// Projection of a rule application to its focus (the term or formula that the rule operates on,
 /// that for taclets is described using `\find`, and that can be modified by the rule).
 /// Optionally, the projection can walk "upwards" towards the root of the term/formula
 // WeakStable, not Stable: with stepsUpwards > 0 (e.g. FocusProjection.create(1)) this walks up
 // from the find subterm, so it reads the surrounding find formula -- valid only while that
 // formula is unchanged.
+@NullMarked
 @WeakStableCost
 public class FocusProjection implements ProjectionToTerm {
     private final int stepsUpwards;
@@ -41,7 +46,7 @@ public class FocusProjection implements ProjectionToTerm {
 
         int n = stepsUpwards;
         while (n-- > 0 && !pos.isTopLevel()) {
-            pos = pos.up();
+            pos = Objects.requireNonNull(pos.up());
         }
 
         return pos.subTerm();

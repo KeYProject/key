@@ -31,7 +31,8 @@ public class SingletonProofCollectionUnit extends ProofCollectionUnit {
 
     @Override
     String getName() throws IOException {
-        return file.getKeYFile().getFileName().toString();
+        return java.util.Objects.requireNonNull(
+            java.util.Objects.requireNonNull(file.getKeYFile()).getFileName()).toString();
     }
 
 }

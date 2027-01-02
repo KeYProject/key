@@ -7,6 +7,7 @@ package de.uka.ilkd.key.prover.mt;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Node;
@@ -22,6 +23,7 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.rules.RuleSet;
 import org.key_project.prover.rules.Taclet;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * statements &mdash; instead of waiting for a merge that can never happen. Without that fallback
  * every goal reaching a merge point waits forever and the run stalls with the goals stuck there.
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtMergePointTest {
 
     private static final int WORKERS = 2;
@@ -70,7 +75,8 @@ public class MtMergePointTest {
             ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsSnapshot);
             final KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
             try {
-                final Proof proof = env.getLoadedProof();
+                final Proof proof =
+                    Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
                 final ProofStarter starter = new ProofStarter(false);
                 starter.init(proof);
                 // The scenario under guard: the user's stored preference is 'merge'.
@@ -83,7 +89,8 @@ public class MtMergePointTest {
 
                 boolean mergeRuleApplied = false;
                 boolean mergePointDeleted = false;
-                for (Iterator<Node> it = proof.root().subtreeIterator(); it.hasNext();) {
+                final Node root = Objects.requireNonNull(proof.root(), "the proof has a root node");
+                for (Iterator<Node> it = root.subtreeIterator(); it.hasNext();) {
                     final Node n = it.next();
                     final RuleApp app = n.getAppliedRuleApp();
                     if (app == null) {
@@ -116,7 +123,9 @@ public class MtMergePointTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

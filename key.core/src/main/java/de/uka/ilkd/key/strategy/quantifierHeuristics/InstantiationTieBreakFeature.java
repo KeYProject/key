@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.GenPolTieBreak;
@@ -21,6 +23,9 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.quantifierHeuristics.TriggerTreatment;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Orders quantifier instantiation candidates whose predicted cost is equal, so the choice within a
  * cost band falls to the content of the instance instead of the position of the quantified formula.
@@ -32,11 +37,12 @@ import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm
  * bands, so the prediction
  * itself is never overridden.
  */
+@NullMarked
 public class InstantiationTieBreakFeature implements Feature {
 
     private final ProjectionToTerm varInst;
     /** the resolved tie-break, or {@code null} for the classic option */
-    private final QuantifierInstantiationTieBreak strategy;
+    private final @Nullable QuantifierInstantiationTieBreak strategy;
 
     private InstantiationTieBreakFeature(ProjectionToTerm var,
             QuantifierInstantiationTieBreak strategy) {
@@ -58,7 +64,8 @@ public class InstantiationTieBreakFeature implements Feature {
             case StrategyProperties.TRIGGERS_CLASSIC -> null;
             default -> PolarityTieBreak.INSTANCE;
         };
-        return new InstantiationTieBreakFeature(varInst, strategy);
+        return new InstantiationTieBreakFeature(varInst,
+            java.util.Objects.requireNonNull(strategy));
     }
 
     @Override
@@ -74,7 +81,8 @@ public class InstantiationTieBreakFeature implements Feature {
 
         final Term formula = pos.sequentFormula().formula();
         final Term instance = varInst.toTerm(app, pos, jgoal, mState);
-        return Instantiation.computeTieBreak(instance, formula, goal.sequent(), jgoal,
-            (Services) goal.proof().getServices(), TriggerTreatment.BEST, strategy);
+        return Instantiation.computeTieBreak(Objects.requireNonNull(instance), formula,
+            goal.sequent(), jgoal, (Services) goal.proof().getServices(),
+            TriggerTreatment.BEST, strategy);
     }
 }

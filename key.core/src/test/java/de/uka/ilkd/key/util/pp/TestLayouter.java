@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.util.pp;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,23 +14,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Unit-Test the {@link Layouter} class.
  */
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestLayouter {
     /**
      * A layouter which breaks everything
      */
-    Layouter<Void> narrow;
+    Layouter<Object> narrow;
     /**
      * A layouter which breaks nothing
      */
-    Layouter<Void> wide;
+    Layouter<Object> wide;
     /**
      * A layouter which breaks nothing
      */
-    Layouter<Void> six;
+    Layouter<Object> six;
     /**
      * A layouter which breaks nothing
      */
-    Layouter<Void> marking;
+    Layouter<Object> marking;
 
     int[] marks;
     int markPtr;
@@ -45,9 +48,9 @@ public class TestLayouter {
     }
 
 
-    class MarkingBackend extends StringBackend<Void> {
+    class MarkingBackend extends StringBackend<Object> {
         @Override
-        public void mark(Void o) {
+        public void mark(@Nullable Object o) {
             marks[markPtr++] = count();
         }
     }

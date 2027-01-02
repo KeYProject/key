@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -22,6 +23,7 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,13 +33,14 @@ import org.jspecify.annotations.Nullable;
  * the taclet is applied, not on the matching. A known limitation: it is unclear whether certain
  * instantiations are lost due to too strict type checks in EqualityConstraint.
  */
+@NullMarked
 class TwoSidedMatching {
 
     private final UniTrigger trigger;
-    private final Term triggerWithMVs;
+    private final @Nullable Term triggerWithMVs;
     private final Substitution targetSubstWithMVs;
     private final Substitution triggerSubstWithMVs;
-    private final Term targetWithMVs;
+    private final @Nullable Term targetWithMVs;
     /** The if-then-else metavariables of the trigger, computed on the first match. */
     private @Nullable Set<IfThenElseMetavariable> ifThenElseMetavariables;
 
@@ -82,7 +85,8 @@ class TwoSidedMatching {
     }
 
     private ImmutableSet<Substitution> getAllSubstitutions(Term target, Services services) {
-        ImmutableSet<Substitution> allsubs = match(triggerWithMVs, target, services);
+        ImmutableSet<Substitution> allsubs =
+            match(Objects.requireNonNull(triggerWithMVs), target, services);
         final var op = target.op();
         if (!(op instanceof JModality || op instanceof UpdateApplication)) {
             for (int i = 0; i < target.arity(); i++) {
@@ -138,7 +142,7 @@ class TwoSidedMatching {
      */
     // deprecated without a replacement, see match
     @SuppressWarnings("deprecation")
-    private static JTerm getBoundTerm(EqualityConstraint unifier, Metavariable mv) {
+    private static @Nullable JTerm getBoundTerm(EqualityConstraint unifier, Metavariable mv) {
         JTerm term = unifier.getDirectInstantiation(mv);
         while (term != null && term.op() instanceof Metavariable next) {
             term = unifier.getDirectInstantiation(next);
@@ -152,11 +156,12 @@ class TwoSidedMatching {
      * The result is empty if this term is null or a metavariable for some variable.
      */
     private ImmutableMap<QuantifiableVariable, Term> collectGroundInstances(
-            Function<Metavariable, JTerm> instantiation, Services services) {
+            Function<Metavariable, @Nullable JTerm> instantiation, Services services) {
         ImmutableMap<QuantifiableVariable, Term> instances = DefaultImmutableMap.nilMap();
         for (final QuantifiableVariable variable : trigger.getUniVariables()) {
             final Term mv = triggerSubstWithMVs.getSubstitutedTerm(variable);
-            final Term instance = instantiation.apply((Metavariable) mv.op());
+            final Term instance =
+                instantiation.apply((Metavariable) Objects.requireNonNull(mv).op());
             if (instance == null || instance.op() instanceof Metavariable) {
                 return DefaultImmutableMap.nilMap();
             }
@@ -181,7 +186,8 @@ class TwoSidedMatching {
             return false;
         }
         if (ifThenElseMetavariables == null) {
-            ifThenElseMetavariables = IfThenElseMetavariable.collectFrom(triggerWithMVs, services);
+            ifThenElseMetavariables = IfThenElseMetavariable.collectFrom(
+                Objects.requireNonNull(triggerWithMVs, "trigger with metavariables"), services);
         }
         if (ifThenElseMetavariables.isEmpty()) {
             return true;

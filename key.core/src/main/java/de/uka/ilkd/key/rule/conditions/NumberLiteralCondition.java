@@ -12,6 +12,8 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Variable condition that checks whether the instantiation of a schema variable is a decimal number
  * literal, i.e. whether the arithmetic meta constructs (such as {@code #add}) can decode it.
@@ -31,7 +33,8 @@ public final class NumberLiteralCondition extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement subst, SVInstantiations svInst,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
+            SVInstantiations svInst,
             Services services) {
         if (var != term) {
             return true;

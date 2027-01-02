@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.parser;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaService;
 import de.uka.ilkd.key.java.Services;
@@ -26,6 +27,8 @@ import org.slf4j.LoggerFactory;
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class TestTermParser extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestTermParser.class);
 
@@ -70,13 +73,14 @@ public class TestTermParser extends AbstractTestTermParser {
             );
         }
 
-        elem = lookup_sort("elem");
-        list = lookup_sort("list");
-        head = lookup_func("head");
-        tail = lookup_func("tail");
-        nil = lookup_func("nil");
-        cons = lookup_func("cons");
-        isempty = lookup_func("isempty");
+        elem = Objects.requireNonNull(lookup_sort("elem"), "the elem sort must be declared");
+        list = Objects.requireNonNull(lookup_sort("list"), "the list sort must be declared");
+        head = Objects.requireNonNull(lookup_func("head"), "the head function must be declared");
+        tail = Objects.requireNonNull(lookup_func("tail"), "the tail function must be declared");
+        nil = Objects.requireNonNull(lookup_func("nil"), "the nil function must be declared");
+        cons = Objects.requireNonNull(lookup_func("cons"), "the cons function must be declared");
+        isempty = Objects
+                .requireNonNull(lookup_func("isempty"), "the isempty predicate must be declared");
 
         // The declaration parser cannot parse LogicVariables; these
         // are normally declared in quantifiers, so we introduce them
@@ -491,36 +495,20 @@ public class TestTermParser extends AbstractTestTermParser {
 
     @Test
     public void testIfThenElse() throws Exception {
-        JTerm t = null, t2 = null;
-
-        String s1 = "\\if (3=4) \\then (1) \\else (2)";
-        try {
-            t = parseTerm(s1);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t = parseTerm("\\if (3=4) \\then (1) \\else (2)");
         assertTrue(
             t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
                     && t.sub(1).equals(parseTerm("1")) && t.sub(2).equals(parseTerm("2")),
             "Failed parsing integer if-then-else term");
 
-        String s2 = "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)";
-        try {
-            t2 = parseTerm(s2);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t2 = parseTerm(
+            "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)");
         assertTrue(
             t2.op() == IfThenElse.IF_THEN_ELSE && t2.sub(0).equals(parseTerm("3=4 & 1=1"))
                     && t2.sub(1).equals(t) && t2.sub(2).equals(parseTerm("2")),
             "Failed parsing nested integer if-then-else term");
 
-        String s3 = "\\if (3=4) \\then (1=2) \\else (2=3)";
-        try {
-            t = parseTerm(s3);
-        } catch (Exception e) {
-            fail();
-        }
+        t = parseTerm("\\if (3=4) \\then (1=2) \\else (2=3)");
         assertTrue(
             t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
                     && t.sub(1).equals(parseTerm("1=2")) && t.sub(2).equals(parseTerm("2=3")),

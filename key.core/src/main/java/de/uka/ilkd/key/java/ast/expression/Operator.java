@@ -15,15 +15,19 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Operator base class.
  *
  * @author AL
  */
 
+@NullMarked
 public abstract class Operator extends JavaNonTerminalProgramElement
         implements Expression, ExpressionContainer {
-    protected final ImmutableListArray<Expression> children;
+    protected final @Nullable ImmutableListArray<Expression> children;
 
     /**
      * Relative positioning of the operator.
@@ -33,7 +37,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     public static final int POSTFIX = 2;
 
     protected Operator() {
-        this.children = null;
+        this(new Expression[0]);
     }
 
     /**
@@ -85,13 +89,15 @@ public abstract class Operator extends JavaNonTerminalProgramElement
         this.children = ImmutableList.asArray(arguments);
     }
 
-    public Operator(PositionInfo pi, List<Comment> comments, ImmutableList<Expression> children) {
+    public Operator(@Nullable PositionInfo pi, @Nullable List<Comment> comments,
+            ImmutableList<Expression> children) {
         super(pi, comments);
         // NewArray passes no argument list; the field then stays null as it did before
         this.children = children == null ? null : ImmutableList.asArray(children);
     }
 
-    public Operator(PositionInfo pi, List<Comment> c, Expression lhs, Expression rhs) {
+    public Operator(@Nullable PositionInfo pi, @Nullable List<Comment> c, Expression lhs,
+            Expression rhs) {
         this(pi, c, ImmutableList.of(lhs, rhs));
     }
 
@@ -132,7 +138,8 @@ public abstract class Operator extends JavaNonTerminalProgramElement
 
     public SourceElement getFirstElement() {
         return switch (getNotation()) {
-            case INFIX, POSTFIX -> children.get(0).getFirstElement();
+            case INFIX, POSTFIX ->
+                java.util.Objects.requireNonNull(children).get(0).getFirstElement();
             default -> this;
         };
     }
@@ -140,14 +147,16 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     @Override
     public SourceElement getFirstElementIncludingBlocks() {
         return switch (getNotation()) {
-            case INFIX, POSTFIX -> children.get(0).getFirstElementIncludingBlocks();
+            case INFIX, POSTFIX ->
+                java.util.Objects.requireNonNull(children).get(0).getFirstElementIncludingBlocks();
             default -> this;
         };
     }
 
     public SourceElement getLastElement() {
         return switch (getNotation()) {
-            case INFIX, PREFIX -> children.get(getArity() - 1).getLastElement();
+            case INFIX, PREFIX ->
+                java.util.Objects.requireNonNull(children).get(getArity() - 1).getLastElement();
             default -> this;
         };
     }
@@ -206,6 +215,8 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     }
 
     /** return arguments */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getArguments() {
         return children;
     }
@@ -223,6 +234,6 @@ public abstract class Operator extends JavaNonTerminalProgramElement
             + services.getTypeConverter().getKeYJavaType(this, ec).getName() + ")";
     }
 
-    public abstract KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec);
+    public abstract KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec);
 
 }

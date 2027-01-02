@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy.feature;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.JTerm;
@@ -55,7 +56,9 @@ class ClassAxiomsTest {
             final Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
             final TermBuilder tb = proof.getServices().getTermBuilder();
             final JTerm object = tb.func(new JFunction(new Name("o"),
-                proof.getServices().getJavaInfo().getKeYJavaType("C").getSort()));
+                Objects.requireNonNull(Objects.requireNonNull(
+                    proof.getServices().getJavaInfo().getKeYJavaType("C"), "type C").getSort(),
+                    "sort of C")));
             final List<JTerm> terms =
                 new ClassAxioms(proof.openGoals().head()).getAddedTerms(tb.inv(object));
             assertFalse(terms.isEmpty());

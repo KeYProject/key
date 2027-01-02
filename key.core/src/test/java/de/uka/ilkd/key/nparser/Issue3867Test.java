@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.nparser;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.rule.TacletForTests;
 import de.uka.ilkd.key.util.ExceptionTools;
@@ -14,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,12 +45,12 @@ class Issue3867Test {
         Throwable ex = assertThrows(Throwable.class, () -> load(src));
 
         Location loc = assertDoesNotThrow(() -> ExceptionTools.getLocation(ex));
-        assertNotNull(loc, "a location should be reported");
-        assertEquals(4, loc.getPosition().line(),
+        assertEquals(4, Objects.requireNonNull(loc, "a location should be reported").getPosition()
+                .line(),
             "the error should point at the unterminated modality (line 4), not the later "
                 + "'\\endmodality' on line 5");
 
-        String msg = ExceptionTools.getMessage(ex);
+        String msg = Objects.requireNonNull(ExceptionTools.getMessage(ex), "error message");
         assertTrue(msg.contains("endmodality") || msg.toLowerCase().contains("not terminated"),
             "message should mention the missing \\endmodality, got: " + msg);
     }

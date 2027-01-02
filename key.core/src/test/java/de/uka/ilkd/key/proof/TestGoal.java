@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.proof;
 
 import java.lang.reflect.Method;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
@@ -27,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * class tests the goal, especially the split and set back mechanism.
  */
 
+// The fixture is assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestGoal {
 
     private Proof proof;
@@ -38,6 +41,8 @@ public class TestGoal {
     }
 
     @AfterEach
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset after each test
     public void tearDown() {
         proof.dispose();
         proof = null;
@@ -124,7 +129,7 @@ public class TestGoal {
         assertNotNull(initConfig.getJustifInfo().getJustification(onFirst));
         assertNotNull(initConfig.getJustifInfo().getJustification(onResidual));
 
-        proof.pruneProof(proof.root());
+        proof.pruneProof(Objects.requireNonNull(proof.root(), "the proof has a root node"));
 
         assertNull(initConfig.getJustifInfo().getJustification(onFirst),
             "justification of taclet introduced on the firstLeaf branch must be removed on prune");

@@ -5,6 +5,7 @@
 package org.key_project.prover.strategy.costbased.termgenerator;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Term;
@@ -62,7 +63,7 @@ public abstract class SubtermGenerator
             MutableState mState) {
         final Term completeTermInst = completeTerm.toTerm(app, pos, goal, mState);
         assert completeTermInst != null : "@AssumeAssertion(nullness): Term should not be null";
-        return completeTermInst;
+        return Objects.requireNonNull(completeTermInst);
     }
 
     private boolean descendFurther(Term t, MutableState mState, LogicServices services) {

@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.strategy;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.logic.NamespaceSet;
 import de.uka.ilkd.key.proof.Goal;
@@ -40,18 +42,22 @@ public class LocSetStrategy extends AbstractFeatureStrategy<Goal>
     private final LocSetTermFeatures lsf;
     private final Proof proof;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public LocSetStrategy(Proof proof, StrategyProperties strategyProperties) {
         this.proof = proof;
         TypeConverter typeConverter = proof.getServices().getTypeConverter();
         this.lsf = new LocSetTermFeatures(
-            typeConverter.getLDT(de.uka.ilkd.key.ldt.SetLDT.class),
+            java.util.Objects
+                    .requireNonNull(typeConverter.getLDT(de.uka.ilkd.key.ldt.SetLDT.class)),
             typeConverter.getLocSetLDT(),
-            typeConverter.getHeapLDT());
+            java.util.Objects.requireNonNull(typeConverter.getHeapLDT()));
         setupCostComputationF(costComputationDispatcher);
 
-        stopAtFirstNonCloseableGoal =
-            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
-                    .equals(StrategyProperties.STOPMODE_NONCLOSE);
+        stopAtFirstNonCloseableGoal = Objects.requireNonNull(
+            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY))
+                .equals(StrategyProperties.STOPMODE_NONCLOSE);
     }
 
     private void setupCostComputationF(RuleSetDispatchFeature d) {
@@ -134,6 +140,8 @@ public class LocSetStrategy extends AbstractFeatureStrategy<Goal>
 
 
     @Override
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

@@ -11,11 +11,14 @@ import de.uka.ilkd.key.smt.newsmt2.SExpr.Type;
 
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * This class is a collection of static functions to construct SExpr objects.
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 public class SExprs {
 
     private SExprs() {
@@ -137,19 +140,21 @@ public class SExprs {
 
         if (type == Type.UNIVERSE) {
             // Use the injection to go to universe
-            if (orgType.injection() == null) {
+            final String injection = orgType.injection();
+            if (injection == null) {
                 throw new SMTTranslationException(
                     "Cannot inject from " + orgType + " into U: " + exp);
             }
-            return new SExpr(orgType.injection(), type, exp);
+            return new SExpr(injection, type, exp);
         }
 
         if (orgType == Type.UNIVERSE) {
             // Use the projection to go to other type
-            if (type.projection() == null) {
+            final String projection = type.projection();
+            if (projection == null) {
                 throw new SMTTranslationException("Cannot project from U to " + type + ": " + exp);
             }
-            return new SExpr(type.projection(), type, exp);
+            return new SExpr(projection, type, exp);
         }
 
         throw new SMTTranslationException(

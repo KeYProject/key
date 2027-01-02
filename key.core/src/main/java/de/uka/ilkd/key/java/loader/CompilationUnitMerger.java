@@ -392,7 +392,8 @@ public final class CompilationUnitMerger {
         Set<String> keys = new LinkedHashSet<>();
         if (java instanceof EnumDeclaration javaEnum && jml instanceof EnumDeclaration jmlEnum) {
             for (EnumConstantDeclaration constant : jmlEnum.getEntries()) {
-                String key = JmlCorrespondence.key(constant);
+                String key = Objects.requireNonNull(JmlCorrespondence.key(constant),
+                    "enum constant key");
                 if (!keys.add(key)) {
                     issues.add(declaredTwice(key, constant, jmlUnit));
                     continue;
@@ -885,10 +886,11 @@ public final class CompilationUnitMerger {
     }
 
     private static boolean isJml(CompilationUnit unit) {
-        return unit.getStorage()
-                .map(storage -> storage.getPath().getFileName().toString()
-                        .toLowerCase(Locale.ROOT).endsWith(".jml"))
-                .orElse(false);
+        return unit.getStorage().map(storage -> {
+            final var fileName = storage.getPath().getFileName();
+            return fileName != null
+                    && fileName.toString().toLowerCase(Locale.ROOT).endsWith(".jml");
+        }).orElse(false);
     }
 
     private static String source(CompilationUnit unit) {

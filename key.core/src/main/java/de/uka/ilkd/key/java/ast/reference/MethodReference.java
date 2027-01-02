@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.reference;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -23,6 +24,7 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author <TT>AutoDoc</TT>
  */
+@NullMarked
 public class MethodReference extends JavaNonTerminalProgramElement
         implements MethodOrConstructorReference, ReferenceSuffix,
         ExpressionStatement, TypeReferenceContainer, NameReference {
@@ -37,7 +40,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
     /**
      * Access path.
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
     /**
      * Name.
@@ -49,7 +52,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      */
     protected final ImmutableListArray<? extends Expression> arguments;
 
-    public MethodReference(ExtList args, MethodName n, ReferencePrefix p, PositionInfo pos) {
+    public MethodReference(ExtList args, MethodName n, @Nullable ReferencePrefix p,
+            PositionInfo pos) {
         super(pos);
         this.prefix = p;
         name = n;
@@ -59,27 +63,28 @@ public class MethodReference extends JavaNonTerminalProgramElement
     }
 
     public MethodReference(ImmutableList<? extends Expression> args, MethodName n,
-            ReferencePrefix p) {
+            @Nullable ReferencePrefix p) {
         this.prefix = p;
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
-        checkArguments();
+        checkArguments(arguments);
     }
 
-    public MethodReference(ImmutableList<Expression> args, MethodName n, ReferencePrefix p,
+    public MethodReference(ImmutableList<Expression> args, MethodName n,
+            @Nullable ReferencePrefix p,
             PositionInfo pos) {
         super(pos);
         this.prefix = p;
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
-        checkArguments();
+        checkArguments(arguments);
     }
 
-    public MethodReference(ExtList children, MethodName n, ReferencePrefix p) {
+    public MethodReference(ExtList children, MethodName n, @Nullable ReferencePrefix p) {
         this(ImmutableList.of(children.collect(Expression.class)), n, p,
-            children.get(PositionInfo.class));
+            java.util.Objects.requireNonNull(children.get(PositionInfo.class)));
     }
 
     public MethodReference(ExtList children, MethodName n, ReferencePrefix p, PositionInfo pos,
@@ -87,7 +92,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
         this(ImmutableList.of(children.collect(Expression.class)), n, p, pos);
     }
 
-    public MethodReference(PositionInfo pi, List<Comment> c, ReferencePrefix prefix,
+    public MethodReference(PositionInfo pi, List<Comment> c, @Nullable ReferencePrefix prefix,
             MethodName name, ImmutableList<Expression> args) {
         super(pi, c);
         this.arguments = ImmutableList.asArray(args);
@@ -95,8 +100,12 @@ public class MethodReference extends JavaNonTerminalProgramElement
         this.prefix = prefix;
     }
 
-    protected void checkArguments() {
-        ImmutableList<? extends Expression> args = getArguments();
+    /**
+     * Checks that none of the given arguments is null.
+     *
+     * @param args the arguments to check
+     */
+    protected static void checkArguments(ImmutableList<? extends Expression> args) {
         for (Expression arg : args) {
             if (arg == null) {
                 throw new NullPointerException();
@@ -121,7 +130,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @return the reference prefix.
      */
     @Override
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 
@@ -244,7 +253,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      *
      * @return the string.
      */
-    public final String getName() {
+    public final @Nullable String getName() {
         return (name == null) ? null : name.toString();
     }
 
@@ -253,7 +262,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      *
      * @return the identifier.
      */
-    public ProgramElementName getProgramElementName() {
+    public @Nullable ProgramElementName getProgramElementName() {
         if (name instanceof ProgramElementName peName) {
             return peName;
         } else if (name instanceof ProgramSV sv) {
@@ -288,7 +297,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
     /**
      * determines the arguments types and constructs a signature of the current method
      */
-    public ImmutableList<KeYJavaType> getMethodSignature(Services services, ExecutionContext ec) {
+    public ImmutableList<KeYJavaType> getMethodSignature(Services services,
+            @Nullable ExecutionContext ec) {
         ImmutableList<KeYJavaType> signature = ImmutableList.nil();
         if (arguments != null) {
             final TypeConverter typeConverter = services.getTypeConverter();
@@ -309,15 +319,18 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the static type of the prefix
      */
-    public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
-        KeYJavaType prefixType;
+    public KeYJavaType determineStaticPrefixType(Services services, @Nullable ExecutionContext ec) {
+        final KeYJavaType prefixType;
         if (prefix == null) {
-            prefixType = classToSearch(services, ec);
+            prefixType = classToSearch(services, java.util.Objects.requireNonNull(ec));
         } else {
             if (prefix instanceof Expression) {
-                prefixType = ((Expression) prefix).getKeYJavaType(services, ec);
+                prefixType =
+                    Objects.requireNonNull(((Expression) prefix).getKeYJavaType(services, ec),
+                        "no KeYJavaType for the prefix");
             } else {
-                prefixType = ((TypeReference) prefix).getKeYJavaType();
+                prefixType = Objects.requireNonNull(((TypeReference) prefix).getKeYJavaType(),
+                    "no KeYJavaType for the prefix");
             }
         }
         return prefixType;
@@ -334,6 +347,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the class to search for the method
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
         final EnclosingClasses.Found<IProgramMethod> found =
             memberOfEnclosingClass(services, ec);
@@ -341,7 +356,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
             return found.owner();
         }
         final KeYJavaType context = ec.getTypeReference().getKeYJavaType();
-        final IProgramMethod pm = lookup(services, context, ec);
+        final IProgramMethod pm = lookup(services, java.util.Objects.requireNonNull(context), ec);
         return pm == null ? context : pm.getContainerType();
     }
 
@@ -357,11 +372,13 @@ public class MethodReference extends JavaNonTerminalProgramElement
     private EnclosingClasses.@Nullable Found<IProgramMethod> memberOfEnclosingClass(
             Services services, ExecutionContext ec) {
         final JavaInfo javaInfo = services.getJavaInfo();
-        return javaInfo.enclosingClasses().innermost(ec.getTypeReference().getKeYJavaType(),
+        return javaInfo.enclosingClasses().innermost(
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()),
             type -> {
                 final IProgramMethod pm = lookup(services, type, ec);
-                return pm != null && javaInfo.isMember(type, pm, pm.getContainerType()) ? pm
-                        : null;
+                return pm != null && javaInfo.isMember(type, pm,
+                    java.util.Objects.requireNonNull(pm.getContainerType())) ? pm
+                            : null;
             });
     }
 
@@ -369,7 +386,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
     private @Nullable IProgramMethod lookup(Services services, KeYJavaType type,
             ExecutionContext ec) {
         return services.getJavaInfo().getProgramMethod(type, name.toString(),
-            getMethodSignature(services, ec), ec.getTypeReference().getKeYJavaType());
+            getMethodSignature(services, ec),
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()));
     }
 
     /**
@@ -384,6 +402,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the called method, or null if none is found
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
         final IProgramMethod pm = lookup(services, refPrefixType, ec);
@@ -405,15 +425,16 @@ public class MethodReference extends JavaNonTerminalProgramElement
      *        the IList<KeYJavaType> of the arguments types
      * @return the found program method
      */
-    public IProgramMethod method(Services services, KeYJavaType classType,
+    public @Nullable IProgramMethod method(Services services, KeYJavaType classType,
             ImmutableList<KeYJavaType> signature, KeYJavaType context) {
         final String methodName = name.toString();
         return services.getJavaInfo().getProgramMethod(classType, methodName, signature, context);
     }
 
     public boolean implicit() {
-        return getProgramElementName().toString()
-                .charAt(0) == JavaDLFieldNames.IMPLICIT_NAME_PREFIX;
+        final ProgramElementName peName = Objects.requireNonNull(getProgramElementName(),
+            "method has no program element name");
+        return peName.toString().charAt(0) == JavaDLFieldNames.IMPLICIT_NAME_PREFIX;
     }
 
     public MethodName getMethodName() {
@@ -431,21 +452,24 @@ public class MethodReference extends JavaNonTerminalProgramElement
         v.performActionOnMethodReference(this);
     }
 
-    public KeYJavaType getKeYJavaType(Services services, ExecutionContext ec) {
-        IProgramMethod meth = method(services, determineStaticPrefixType(services, ec), ec);
+    public KeYJavaType getKeYJavaType(Services services, @Nullable ExecutionContext ec) {
+        final ExecutionContext context = Objects.requireNonNull(ec,
+            "execution context required for method reference");
+        IProgramMethod meth = method(services, determineStaticPrefixType(services, context),
+            context);
         if (meth == null) {
             throw new IllegalStateException(
                 "Could not determine type for method " + name.toString());
         }
-        return meth.getReturnType();
+        return Objects.requireNonNull(meth.getReturnType(), "method has no return type");
 
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ) {
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ) {
         return getKeYJavaType();
     }
 
-    public KeYJavaType getKeYJavaType() {
+    public @Nullable KeYJavaType getKeYJavaType() {
         Debug.fail("");
         return null;
     }

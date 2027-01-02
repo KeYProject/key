@@ -17,6 +17,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The TermFactory is the <em>only</em> way to create terms using constructors of class Term or any
@@ -27,12 +29,15 @@ import org.jspecify.annotations.NonNull;
  * This class is used to encapsulate knowledge about the internal term structures. See
  * {@link TermBuilder} for more convenient methods to create terms.
  */
+@NullMarked
 public final class TermFactory {
 
 
     private static final ImmutableListArray<JTerm> NO_SUBTERMS =
         ImmutableList.asArray();
-    private final GenerationalCache<JTerm, JTerm> cache;
+    private static final ImmutableListArray<QuantifiableVariable> NO_BOUND_VARS =
+        ImmutableList.asArray();
+    private final @Nullable GenerationalCache<JTerm, JTerm> cache;
 
 
     // -------------------------------------------------------------------------
@@ -58,9 +63,9 @@ public final class TermFactory {
      * Master method for term creation. Should be the only place where terms are created in the
      * entire system.
      */
-    public JTerm createTerm(@NonNull Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars,
-            ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(@NonNull Operator op, @Nullable ImmutableList<JTerm> subs,
+            @Nullable ImmutableList<QuantifiableVariable> boundVars,
+            @Nullable ImmutableList<TermLabel> labels) {
         if (op == null) {
             throw new TermCreationException("Given operator is null.");
         }
@@ -73,40 +78,42 @@ public final class TermFactory {
     }
 
     public JTerm createTerm(Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars) {
+            @Nullable ImmutableList<QuantifiableVariable> boundVars) {
 
         return createTerm(op, subs, boundVars, null);
     }
 
-    public JTerm createTerm(@NonNull Operator op, JTerm... subs) {
-        return createTerm(op, createSubtermArray(subs), null, null);
+    public JTerm createTerm(@Nullable Operator op, JTerm... subs) {
+        return createTerm(java.util.Objects.requireNonNull(op), createSubtermArray(subs), null,
+            null);
     }
 
     public JTerm createTerm(Operator op, JTerm[] subs,
-            ImmutableList<QuantifiableVariable> boundVars,
-            ImmutableList<TermLabel> labels) {
+            @Nullable ImmutableList<QuantifiableVariable> boundVars,
+            @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, createSubtermArray(subs), boundVars, labels);
     }
 
-    public JTerm createTerm(Operator op, JTerm[] subs, TermLabel label) {
-        return createTerm(op, subs, null, ImmutableList.ofFixedSize(label));
+    public JTerm createTerm(Operator op, JTerm[] subs, @Nullable TermLabel label) {
+        return createTerm(op, subs, null,
+            label == null ? null : ImmutableList.ofFixedSize(label));
     }
 
-    public JTerm createTerm(Operator op, JTerm[] subs, ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(Operator op, JTerm[] subs, @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, createSubtermArray(subs), null, labels);
     }
 
-    public JTerm createTerm(Operator op, JTerm sub, ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(Operator op, JTerm sub, @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, ImmutableList.ofFixedSize(sub), null, labels);
     }
 
     public JTerm createTerm(Operator op, JTerm sub1, JTerm sub2,
-            ImmutableList<TermLabel> labels) {
+            @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, new JTerm[] { sub1, sub2 }, labels);
     }
 
 
-    public JTerm createTerm(Operator op, ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(Operator op, @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, NO_SUBTERMS, null, labels);
     }
 
@@ -118,14 +125,17 @@ public final class TermFactory {
         return subs == null || subs.length == 0 ? NO_SUBTERMS : ImmutableList.ofFixedSize(subs);
     }
 
-    private JTerm doCreateTerm(Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars,
-            ImmutableList<TermLabel> labels, String origin) {
+    private JTerm doCreateTerm(Operator op, @Nullable ImmutableList<JTerm> subs,
+            @Nullable ImmutableList<QuantifiableVariable> boundVars,
+            @Nullable ImmutableList<TermLabel> labels, String origin) {
 
+        final ImmutableList<JTerm> subsNonNull = subs == null ? NO_SUBTERMS : subs;
+        final ImmutableList<QuantifiableVariable> boundVarsNonNull =
+            boundVars != null ? boundVars : NO_BOUND_VARS;
         final TermImpl newTerm =
             (labels == null || labels.isEmpty()
-                    ? new TermImpl(op, subs, boundVars)
-                    : new LabeledTermImpl(op, subs, boundVars, labels, origin));
+                    ? new TermImpl(op, subsNonNull, boundVarsNonNull)
+                    : new LabeledTermImpl(op, subsNonNull, boundVarsNonNull, labels, origin));
         // Check if caching is possible. It is not possible if a non-empty JavaBlock is available
         // in the term or in one of its children because the meta information like PositionInfos
         // may be different.
@@ -149,7 +159,7 @@ public final class TermFactory {
      * @param junctor the left-associative operator to combine the terms together
      * @param terms a list of non-null temrs
      */
-    public @NonNull JTerm createTerm(@NonNull Operator junctor, @NonNull List<JTerm> terms) {
+    public JTerm createTerm(Operator junctor, List<JTerm> terms) {
         if (terms.size() == 1) {
             return terms.get(0);
         } else if (terms.size() == 2) {

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang.jml;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 
@@ -22,7 +23,10 @@ class Issue992Test {
     @Test
     void multiDimensionalArrayInLoopAssignable() throws Exception {
         Path problem =
-            Path.of(Issue992Test.class.getResource("/testcase/issues/992/problem.key").toURI());
+            Path.of(
+                Objects.requireNonNull(
+                    Issue992Test.class.getResource("/testcase/issues/992/problem.key"),
+                    "the testcase must be on the classpath").toURI());
         assertDoesNotThrow(() -> KeYEnvironment.load(problem, null, null, null),
             "a[*][*] should be allowed in the assignable clause of a loop invariant");
     }

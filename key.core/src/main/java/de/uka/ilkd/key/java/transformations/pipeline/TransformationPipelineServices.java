@@ -155,7 +155,7 @@ public class TransformationPipelineServices {
      * @return the default value of the given type
      *         according to JLS Sect. 4.5.5
      */
-    public Expression getDefaultValue(Type type) {
+    public @Nullable Expression getDefaultValue(Type type) {
         if (type instanceof ReferenceType) {
             return new NullLiteralExpr();
         } else if (type instanceof PrimitiveType ptype) {
@@ -181,7 +181,7 @@ public class TransformationPipelineServices {
         return null;
     }
 
-    public ClassOrInterfaceType getType(String... names) {
+    public @Nullable ClassOrInterfaceType getType(String... names) {
         ClassOrInterfaceType type = null;
         for (String name : names) {
             type = new ClassOrInterfaceType(type, name);
@@ -189,7 +189,7 @@ public class TransformationPipelineServices {
         return type;
     }
 
-    public Name getName(String... names) {
+    public @Nullable Name getName(String... names) {
         Name type = null;
         for (String name : names) {
             type = new Name(type, name);
@@ -215,6 +215,13 @@ public class TransformationPipelineServices {
         return new ClassOrInterfaceType(null, decl.getName(), null);
     }
 
+    /**
+     * The component type of a resolved array type always materializes here: it is either an array
+     * itself, a reference type, or a primitive type, each handled by a branch above, so this
+     * method cannot return {@code null} for it. The {@code @Nullable} return type only reflects
+     * the fall-through for non-Java types.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable Type getType(ResolvedType type) {
         if (type.isArray()) {
             // TODO weigl type.arrayLevel()
@@ -442,6 +449,8 @@ public class TransformationPipelineServices {
      * @param replacement the node that replaces it
      * @return the replacement
      */
+    // the wildcard DataKey in getDataKeys() cannot infer the type parameter of copyData
+    @SuppressWarnings("type.arguments.not.inferred")
     public static <N extends Node> N withData(Node replaced, N replacement) {
         for (DataKey<?> key : replaced.getDataKeys()) {
             copyData(key, replaced, replacement);
@@ -456,7 +465,7 @@ public class TransformationPipelineServices {
 
     @SuppressWarnings("unchecked") // Node.clone() erases the element type; N is the caller-chosen
     // element type and cannot be verified statically
-    public static <N extends Node> NodeList<N> cloneList(NodeList<N> list) {
+    public static @Nullable <N extends Node> NodeList<N> cloneList(@Nullable NodeList<N> list) {
         if (list == null) {
             return null;
         }
@@ -467,7 +476,7 @@ public class TransformationPipelineServices {
         return new NodeList<>(seq);
     }
 
-    public Expression getDefaultValue(ResolvedType type) {
+    public @Nullable Expression getDefaultValue(ResolvedType type) {
         if (type.isPrimitive()) {
             var p = type.asPrimitive();
             if (p.isBoolean()) {
@@ -547,7 +556,7 @@ public class TransformationPipelineServices {
      */
     public static class TransformerCache {
         private final NodeList<CompilationUnit> cUnits = new NodeList<>();
-        private Set<TypeDeclaration<?>> classDeclarations;
+        private @Nullable Set<TypeDeclaration<?>> classDeclarations;
 
         public TransformerCache(List<CompilationUnit> cUnits) {
             this.cUnits.addAll(cUnits);
@@ -557,32 +566,38 @@ public class TransformationPipelineServices {
             if (classDeclarations == null) {
                 init();
             }
-            return classDeclarations;
+            return Objects.requireNonNull(classDeclarations,
+                "classDeclarations are initialized by init()");
         }
 
         private void init() {
+            classDeclarations = new HashSet<>();
             class FindTypes extends VoidVisitorAdapter<Void> {
                 @Override
                 public void visit(EnumDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
 
                 @Override
                 public void visit(ClassOrInterfaceDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
 
                 @Override
                 public void visit(RecordDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
 
                 @Override
                 public void visit(AnnotationDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
             }
@@ -628,7 +643,7 @@ public class TransformationPipelineServices {
         return CaptureVariableCollector.collect(n).get(n);
     }
 
-    public List<ResolvedValueDeclaration> getLocalVarsExternalToAnonClass(LambdaExpr n) {
+    public @Nullable List<ResolvedValueDeclaration> getLocalVarsExternalToAnonClass(LambdaExpr n) {
         return CaptureVariableCollector.collect(n).get(n);
     }
 

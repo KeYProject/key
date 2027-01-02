@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic.label;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 import de.uka.ilkd.key.util.HelperClassForTests;
 
@@ -29,7 +30,7 @@ class OriginTermLabelTest {
         } catch (TermLabelException e) {
             fail(e);
         }
-        assertNotNull(label, "No parser error, but also no label.");
-        assertEquals(OriginTermLabel.SpecType.USER_INTERACTION, label.getOrigin().specType);
+        OriginTermLabel parsed = Objects.requireNonNull(label, "No parser error, and a label");
+        assertEquals(OriginTermLabel.SpecType.USER_INTERACTION, parsed.getOrigin().specType);
     }
 }

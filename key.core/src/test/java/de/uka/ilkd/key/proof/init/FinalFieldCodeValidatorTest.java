@@ -9,6 +9,7 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -41,8 +42,8 @@ class FinalFieldCodeValidatorTest {
 
     private Stream<DynamicTest> testContracts(boolean shouldfail, String directory)
             throws ProblemLoaderException, URISyntaxException {
-        URL url = getClass().getResource(directory);
-        assert url != null : directory + " not found.";
+        URL url = Objects.requireNonNull(getClass().getResource(directory),
+            directory + " not found.");
         assert "file".equals(url.getProtocol()) : "Test cases must be in file system";
         Path dir = Paths.get(url.toURI());
         KeYEnvironment<DefaultUserInterfaceControl> env =

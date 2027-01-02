@@ -139,7 +139,8 @@ public final class EnclosingClasses {
     public KeYJavaType ownerOfMemberClass(KeYJavaType memberClass, KeYJavaType context) {
         final KeYJavaType declaring = enclosingClass(memberClass);
         final KeYJavaType owner = declaring == null ? null
-                : innermostClassWithMember(context, (TypeDeclaration) memberClass.getJavaType(),
+                : innermostClassWithMember(context,
+                    java.util.Objects.requireNonNull((TypeDeclaration) memberClass.getJavaType()),
                     declaring);
         if (owner == null) {
             throw new IllegalArgumentException("No enclosing class of " + context.getFullName()
@@ -162,7 +163,7 @@ public final class EnclosingClasses {
     public @Nullable JTerm instance(JTerm self, KeYJavaType type, KeYJavaType owner) {
         JTerm result = self;
         KeYJavaType current = type;
-        while (!current.equals(owner)) {
+        while (!java.util.Objects.requireNonNull(current).equals(owner)) {
             final ProgramVariable field =
                 javaInfo.getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, current);
             if (field == null) {

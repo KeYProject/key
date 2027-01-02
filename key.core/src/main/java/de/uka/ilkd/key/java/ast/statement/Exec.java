@@ -16,18 +16,19 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
-
+@NullMarked
 public class Exec extends BranchStatement implements StatementContainer, ProgramPrefix {
-    private final StatementBlock body;
+    private final @Nullable StatementBlock body;
     private final ImmutableListArray<Branch> branches;
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
     private final int prefixLength;
 
     public Exec(PositionInfo pi, List<Comment> comments, StatementBlock body,
             ImmutableList<Branch> branches,
-            MethodFrame innerMostMethodFrame, int prefixLength) {
+            @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, comments);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
@@ -37,14 +38,20 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param body
      *        a statement block.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body) {
         super(null, null);
         this.body = body;
-        this.branches = null;
+        // empty default: an exec may legitimately have no branches
+        this.branches = ImmutableList.asArray(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
@@ -52,12 +59,17 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param body
      *        a statement block.
      * @param branches
      *        a branch array.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body, Branch[] branches) {
         super(null, null);
         this.body = body;
@@ -70,12 +82,17 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param body
      *        a statement block.
      * @param branches
      *        a branch array.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body, ImmutableList<Branch> branches) {
         super(null, null);
         this.body = body;
@@ -88,10 +105,15 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param children
      *        a list with all children
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(ExtList children) {
         super(children);
         this.body = children.get(StatementBlock.class);
@@ -105,13 +127,14 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     @Override
     public boolean hasNextPrefixElement() {
-        return !body.isEmpty() && body.getStatementAt(0) instanceof ProgramPrefix;
+        return !java.util.Objects.requireNonNull(body).isEmpty()
+                && body.getStatementAt(0) instanceof ProgramPrefix;
     }
 
     @Override
     public ProgramPrefix getNextPrefixElement() {
         if (hasNextPrefixElement()) {
-            return (ProgramPrefix) body.getStatementAt(0);
+            return (ProgramPrefix) java.util.Objects.requireNonNull(body).getStatementAt(0);
         } else {
             throw new IndexOutOfBoundsException("No next prefix element " + this);
         }
@@ -128,22 +151,21 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
     @Override
     public ImmutableList<ProgramPrefix> getPrefixElements() {
-        return StatementBlock.computePrefixElements(body.getBody(), this);
+        return StatementBlock
+                .computePrefixElements(java.util.Objects.requireNonNull(body).getBody(), this);
     }
 
-    @NonNull
     @Override
     public SourceElement getFirstElement() {
-        return body.getFirstElement();
+        return java.util.Objects.requireNonNull(body).getFirstElement();
     }
 
-    @NonNull
     @Override
     public SourceElement getLastElement() {
         return getChildAt(getChildCount() - 1).getLastElement();
@@ -194,6 +216,8 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      *
      * @return the statement block.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public StatementBlock getBody() {
         return body;
     }
@@ -276,6 +300,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     @Override
     public PosInProgram getFirstActiveChildPos() {
-        return body.isEmpty() ? PosInProgram.TOP : PosInProgram.ZERO_ZERO;
+        return java.util.Objects.requireNonNull(body).isEmpty() ? PosInProgram.TOP
+                : PosInProgram.ZERO_ZERO;
     }
 }

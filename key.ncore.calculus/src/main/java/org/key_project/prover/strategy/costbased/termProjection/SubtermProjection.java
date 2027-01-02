@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.termProjection;
 
+import java.util.Objects;
+
 import org.key_project.logic.PosInTerm;
 import org.key_project.logic.Term;
 import org.key_project.prover.proof.ProofGoal;
@@ -34,8 +36,8 @@ public class SubtermProjection implements ProjectionToTerm {
     @Override
     public Term toTerm(RuleApp app, PosInOccurrence pos, ProofGoal<?> goal,
             MutableState mState) {
-        final Term completeTermInst = completeTerm.toTerm(app, pos, goal, mState);
-        assert completeTermInst != null : "@AssumeAssertion(nullness): Term should not be null";
+        final Term completeTermInst =
+            Objects.requireNonNull(completeTerm.toTerm(app, pos, goal, mState));
         return pit.getSubTerm(completeTermInst);
     }
 }

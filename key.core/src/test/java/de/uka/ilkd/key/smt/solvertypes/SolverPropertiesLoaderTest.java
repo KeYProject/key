@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.smt.solvertypes;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.settings.Configuration;
 
 import org.junit.jupiter.api.Test;
@@ -20,8 +22,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadCVC4() {
-        var cvc4 = config.getSection("CVC4");
-        assertNotNull(cvc4);
+        var cvc4 = Objects.requireNonNull(config.getSection("CVC4"),
+            "CVC4 must be configured");
         assertEquals("de.uka.ilkd.key.smt.communication.CVC4Socket", cvc4.getString("socketClass"));
         assertEquals("CVC4", cvc4.getString("name"));
         assertTrue(cvc4.getBool("experimental"));
@@ -52,8 +54,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadCVC4Legacy() {
-        var cvc4 = config.getSection("CVC4Legacy");
-        assertNotNull(cvc4);
+        var cvc4 = Objects.requireNonNull(config.getSection("CVC4Legacy"),
+            "CVC4Legacy must be configured");
         assertEquals("de.uka.ilkd.key.smt.communication.CVC4Socket", cvc4.getString("socketClass"));
         assertEquals("CVC4 (Legacy Translation)", cvc4.getString("name"));
         assertEquals("de.uka.ilkd.key.smt.SmtLib2Translator", cvc4.getString("translatorClass"));
@@ -67,8 +69,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadCVC5() {
-        var cvc5 = config.getSection("CVC5");
-        assertNotNull(cvc5);
+        var cvc5 = Objects.requireNonNull(config.getSection("CVC5"),
+            "CVC5 must be configured");
         assertEquals("de.uka.ilkd.key.smt.communication.Cvc5Socket", cvc5.getString("socketClass"));
         assertEquals("cvc5", cvc5.getString("name"));
         assertEquals("--no-interactive --produce-models --lang smt2", cvc5.getString("params"));
@@ -99,10 +101,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadPrincess() {
-        var princess = config.getSection("Princess");
-
-
-        assertNotNull(princess);
+        var princess = Objects.requireNonNull(config.getSection("Princess"),
+            "Princess must be configured");
         assertEquals("2021-11-15", princess.getString("minVersion"));
         assertEquals("Princess", princess.getString("name"));
         assertFalse(princess.getBool("experimental", false));
@@ -133,10 +133,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadZ3() {
-        var z3 = config.getSection("Z3");
-
-
-        assertNotNull(z3);
+        var z3 = Objects.requireNonNull(config.getSection("Z3"),
+            "Z3 must be configured");
         assertEquals("Z3 version 4.4.1", z3.getString("minVersion"));
         assertEquals("Z3", z3.getString("name"));
         assertFalse(z3.getBool("experimental", false));
@@ -166,8 +164,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadZ3CE() {
-        var z3 = config.getSection("Z3_CE");
-        assertNotNull(z3);
+        var z3 = Objects.requireNonNull(config.getSection("Z3_CE"),
+            "Z3_CE must be configured");
         assertEquals("Z3_CE", z3.getString("name"));
         assertEquals("de.uka.ilkd.key.smt.communication.Z3CESocket", z3.getString("socketClass"));
         assertEquals("de.uka.ilkd.key.smt.SmtLib2Translator", z3.getString("translatorClass"));
@@ -179,9 +177,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadZ3FP() {
-        var z3 = config.getSection("Z3_FloatingPoint");
-
-        assertNotNull(z3);
+        var z3 = Objects.requireNonNull(config.getSection("Z3_FloatingPoint"),
+            "Z3_FloatingPoint must be configured");
         assertEquals("Z3_FP", z3.getString("name"));
         assertEquals("-in -smt2", z3.getString("params"));
         assertEquals("--version", z3.getString("version"));
@@ -197,10 +194,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadZ3QF() {
-        var z3 = config.getSection("Z3_QF");
-
-
-        assertNotNull(z3);
+        var z3 = Objects.requireNonNull(config.getSection("Z3_QF"),
+            "Z3_QF must be configured");
         assertEquals("Z3_QF", z3.getString("name"));
         assertEquals("-in -smt2", z3.getString("params"));
         assertEquals("--version", z3.getString("version"));
@@ -228,8 +223,8 @@ class SolverPropertiesLoaderTest {
 
     @Test
     void loadZ3Legacy() {
-        var z3 = config.getSection("Z3Legacy");
-        assertNotNull(z3);
+        var z3 = Objects.requireNonNull(config.getSection("Z3Legacy"),
+            "Z3Legacy must be configured");
         assertEquals("Z3 (Legacy Translation)", z3.getString("name"));
         assertEquals("de.uka.ilkd.key.smt.SmtLib2Translator", z3.getString("translatorClass"));
         assertTrue(z3.getBool("experimental"));

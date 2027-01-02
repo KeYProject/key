@@ -7,6 +7,7 @@ package de.uka.ilkd.key.prover.mt;
 import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -22,7 +23,6 @@ import de.uka.ilkd.key.util.ProofStarter;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -85,7 +85,8 @@ public class ListenerSuspensionTest {
     void proofClosedIsRedeliveredToSuspendedListenersAfterTheRun() throws Exception {
         KeYEnvironment<?> env = load("prop_chain.key");
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             CountingTreeObserver observer = new CountingTreeObserver();
             proof.addProofTreeListener(observer);
 
@@ -109,7 +110,8 @@ public class ListenerSuspensionTest {
     void nonEssentialObserverIsSilencedWhileSuspended() throws Exception {
         KeYEnvironment<?> env = load("prop_chain.key");
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             CountingObserver observer = new CountingObserver();
             proof.addRuleAppListener(observer);
 
@@ -131,7 +133,8 @@ public class ListenerSuspensionTest {
     void observerIsReattachedAfterSuspensionScope() throws Exception {
         KeYEnvironment<?> env = load("prop_chain.key");
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             CountingObserver observer = new CountingObserver();
             proof.addRuleAppListener(observer);
 
@@ -156,7 +159,8 @@ public class ListenerSuspensionTest {
     void essentialObserverKeepsFiringWhileSuspended() throws Exception {
         KeYEnvironment<?> env = load("prop_chain.key");
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             EssentialCountingObserver essential = new EssentialCountingObserver();
             proof.addRuleAppListener(essential);
 
@@ -180,7 +184,8 @@ public class ListenerSuspensionTest {
         ProofFingerprint baseline;
         KeYEnvironment<?> env1 = load("prop_split.key");
         try {
-            Proof proof = env1.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env1.getLoadedProof(), "the proof must have been loaded");
             try (var ignored = proof.suspendNonEssentialListeners()) {
                 runToCompletion(proof);
             }
@@ -193,7 +198,8 @@ public class ListenerSuspensionTest {
         ProofFingerprint withSuspendedObserver;
         KeYEnvironment<?> env2 = load("prop_split.key");
         try {
-            Proof proof = env2.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env2.getLoadedProof(), "the proof must have been loaded");
             proof.addRuleAppListener(new CountingObserver());
             try (var ignored = proof.suspendNonEssentialListeners()) {
                 runToCompletion(proof);
@@ -216,8 +222,9 @@ public class ListenerSuspensionTest {
     }
 
     private static KeYEnvironment<?> load(String file) throws Exception {
-        URL url = ListenerSuspensionTest.class.getResource(CORPUS_DIR + file);
-        assertNotNull(url, () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
+        URL url = Objects.requireNonNull(ListenerSuspensionTest.class.getResource(CORPUS_DIR
+                + file),
+            () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
         Path keyFile = Paths.get(url.toURI());
         return KeYEnvironment.load(JavaProfile.getDefaultInstance(), keyFile, null, null, null,
             true);

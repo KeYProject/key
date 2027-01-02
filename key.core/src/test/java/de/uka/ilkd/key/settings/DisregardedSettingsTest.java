@@ -8,7 +8,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +26,8 @@ public class DisregardedSettingsTest {
     @Test
     void disregardedProofIndependentSettingsAreNotWritten() throws IOException {
         Assumptions.assumeTrue(PathConfig.DISREGARD_SETTINGS);
-        final Path file = PathConfig.currentPaths.proofIndependentSettings;
+        final Path file = Objects.requireNonNull(PathConfig.currentPaths,
+            "current paths").proofIndependentSettings;
         final FileState before = FileState.of(file);
         ProofIndependentSettings.DEFAULT_INSTANCE.saveSettings();
         before.assertUnchanged(file);
@@ -39,7 +42,8 @@ public class DisregardedSettingsTest {
         before.assertUnchanged(file);
     }
 
-    private record FileState(boolean exists, FileTime modified, byte[] content) {
+    private record FileState(boolean exists, @Nullable FileTime modified,
+            byte @Nullable [] content) {
         static FileState of(Path file) throws IOException {
             if (!Files.exists(file)) {
                 return new FileState(false, null, null);

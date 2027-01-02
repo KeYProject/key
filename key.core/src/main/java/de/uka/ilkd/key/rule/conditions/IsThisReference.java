@@ -15,6 +15,9 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.ParsableVariable;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * The variable condition that holds if a schema variable is instantiated with an unqualified this
@@ -22,6 +25,7 @@ import org.key_project.logic.op.sv.SchemaVariable;
  * qualified this reference {@code T.this} does not satisfy the condition. Its value is a stored
  * enclosing instance. No assumption excludes null for a stored enclosing instance.
  */
+@NullMarked
 public final class IsThisReference extends VariableConditionAdapter {
 
     private final boolean negated;
@@ -40,7 +44,8 @@ public final class IsThisReference extends VariableConditionAdapter {
 
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
         if (var != this.var) {
             return true;

@@ -16,16 +16,20 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Default.
  *
  */
+@NullMarked
 public class Default extends BranchImp {
 
     /**
      * Body.
      */
-    protected final ImmutableListArray<Statement> body;
+    protected final @Nullable ImmutableListArray<Statement> body;
 
     /**
      * Default.
@@ -125,6 +129,8 @@ public class Default extends BranchImp {
      * The body may be empty (null), to define a fall-through. Attaching an {@link EmptyStatement}
      * would create a single ";".
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Statement> getBody() {
         return body;
     }

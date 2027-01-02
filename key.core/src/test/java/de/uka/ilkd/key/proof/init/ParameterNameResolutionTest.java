@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -21,7 +22,8 @@ class ParameterNameResolutionTest {
 
     private static void load(String dir) throws Exception {
         Path p = Paths.get(
-            ParameterNameResolutionTest.class.getResource(dir).toURI());
+            Objects.requireNonNull(ParameterNameResolutionTest.class.getResource(dir),
+                "the test directory " + dir + " must exist").toURI());
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(p, null, null, null);
         env.dispose();
