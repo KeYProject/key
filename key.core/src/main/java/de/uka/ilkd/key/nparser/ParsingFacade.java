@@ -207,6 +207,40 @@ public final class ParsingFacade {
         return new KeyAst.Term(term);
     }
 
+    /**
+     * Lexes a character stream into the default-channel tokens consumed by both parsers. The EOF
+     * token is omitted.
+     *
+     * @param stream the input stream
+     * @return the tokens on the default channel
+     */
+    public static List<Token> lexTokens(CharStream stream) {
+        JavaKeYLexer lexer = createLexer(stream);
+        CommonTokenStream tokenStream = new CommonTokenStream(lexer);
+        tokenStream.fill();
+        List<Token> result = new ArrayList<>();
+        for (Token token : tokenStream.getTokens()) {
+            if (token.getChannel() == Token.DEFAULT_CHANNEL && token.getType() != Token.EOF) {
+                result.add(token);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Parses an expression from an already lexed token list. The token positions and source name
+     * are preserved.
+     *
+     * @param tokens the tokens to parse
+     * @return the parsed expression
+     */
+    public static KeyAst.Term parseExpression(List<Token> tokens) {
+        JavaKeYParser p = createParser(new ListTokenSource(tokens));
+        JavaKeYParser.TermContext term = p.termEOF().term();
+        p.getErrorReporter().throwException();
+        return new KeyAst.Term(term);
+    }
+
     public static KeyAst.Seq parseSequent(CharStream stream) {
         JavaKeYParser p = createParser(stream);
         KeyAst.Seq seq = new KeyAst.Seq(p.seqEOF().seq());
